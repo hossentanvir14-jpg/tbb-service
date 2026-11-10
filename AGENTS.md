@@ -36,3 +36,4 @@ use the editor.
 - Every subpage is served by the single dynamic route `src/routes/$slug.tsx`; menu order = `pages` array order. Why: page list stays data-driven and matches the original menu.
 - Content images are CDN assets in `src/assets/site/*.asset.json`, keyed by filename stem (e.g. `24-01`) and resolved with `imageUrl()`. Why: keeps binaries out of the repo.
 - `src/test/site-content.test.ts` guards page count/order, internal links, contact numbers and photos. Why: catches accidental content loss.
+- UI libraries used by the shell (Radix dialog, cva, clsx, tailwind-merge, lucide) are listed in `vite.optimizeDeps.include`. Why: late discovery triggers a mid-session re-optimize that loads two React copies and blanks the preview.

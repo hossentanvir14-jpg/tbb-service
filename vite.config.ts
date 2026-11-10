@@ -15,4 +15,17 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    // Pre-bundle the portal's UI libraries at startup. Discovering them later makes Vite
+    // re-optimize mid-session, which can load two React copies and blank the preview.
+    optimizeDeps: {
+      include: [
+        "@radix-ui/react-dialog",
+        "class-variance-authority",
+        "clsx",
+        "tailwind-merge",
+        "lucide-react",
+      ],
+    },
+  },
 });
