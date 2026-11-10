@@ -1,23 +1,171 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ArrowRight, ArrowUpRight, Check, Copy, Phone, Sparkles, Wallet } from "lucide-react";
+import { useState } from "react";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import heroImage from "@/assets/herbal-hero.jpg";
+import { ResourceButton, SmartLink } from "@/components/portal/RichText";
+import { home, imageUrl, pages, SITE_NAME } from "@/lib/site";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "PKG Service Portal — পাইকারিঘর" },
+      {
+        name: "description",
+        content: "Hair, Face, Body, Lip & Maju product pages, FAQ, SOP, guidelines and helpline numbers for the পাইকারিঘর service team.",
+      },
+      { property: "og:title", content: "PKG Service Portal — পাইকারিঘর" },
+      {
+        property: "og:description",
+        content: "Product details, FAQ, SOP and guidelines for the পাইকারিঘর service team.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function photoFor(href: string) {
+  const p = pages.find((x) => `/${x.slug}` === href);
+  return p?.photo ? imageUrl(p.photo) : undefined;
+}
+
+function GroupCard({ label, links, index }: { label: string; links: { label: string; href: string }[]; index: number }) {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
+    <section
+      className="animate-rise flex flex-col rounded-2xl border border-border bg-card p-5 shadow-card"
+      style={{ animationDelay: `${index * 60}ms` }}
     >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+      <h3 className="mb-3 flex items-center justify-between font-display text-xl font-semibold">
+        {label}
+        <span className="rounded-full bg-primary-soft px-2.5 text-xs font-medium text-secondary-foreground">
+          {links.length}
+        </span>
+      </h3>
+      <ul className={links.length > 3 ? "grid gap-1.5 sm:grid-cols-2" : "space-y-1.5"}>
+        {links.map((l) => {
+          const photo = photoFor(l.href);
+          return (
+            <li key={l.label + l.href}>
+              <SmartLink
+                href={l.href}
+                className="group flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-accent"
+              >
+                {photo ? (
+                  <img src={photo} alt="" loading="lazy" className="size-10 shrink-0 rounded-lg object-cover" />
+                ) : (
+                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-gold-soft text-gold">
+                    <Sparkles className="size-4" />
+                  </span>
+                )}
+                <span className="flex-1 leading-snug">{l.label}</span>
+                <ArrowRight className="size-4 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />
+              </SmartLink>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function ContactCard({ label, number }: { label: string; number: string }) {
+  const [copied, setCopied] = useState(false);
+  const isPay = /payment/i.test(label);
+  const Icon = isPay ? Wallet : Phone;
+  return (
+    <div className="flex items-center gap-4 rounded-2xl border border-sidebar-border bg-sidebar-accent/70 p-4">
+      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-gold-gradient text-sidebar-primary-foreground">
+        <Icon className="size-5" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm text-sidebar-muted">{label}</p>
+        <p className="font-display text-xl font-semibold tracking-wide">{number}</p>
+      </div>
+      <button
+        type="button"
+        aria-label={`Copy ${label}`}
+        onClick={() => {
+          void navigator.clipboard?.writeText(number);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1400);
+        }}
+        className="rounded-lg p-2 text-sidebar-muted transition-colors hover:bg-sidebar hover:text-sidebar-primary"
+      >
+        {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+      </button>
+    </div>
+  );
+}
+
+function Index() {
+  // The original homepage shows the "Non-Voice Order Cancel Guideline" button twice; show it once.
+  const resources = home.resources.filter(
+    (r, i, arr) => arr.findIndex((x) => x.label === r.label && x.href === r.href) === i,
+  );
+  return (
+    <div className="pb-16">
+      <section className="relative overflow-hidden bg-forest text-primary-foreground">
+        <img
+          src={heroImage}
+          alt=""
+          width={1600}
+          height={640}
+          className="absolute inset-0 h-full w-full object-cover object-right opacity-90"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-sidebar via-sidebar/85 to-transparent" />
+        <div className="relative mx-auto max-w-6xl px-5 py-14 md:px-10 md:py-20">
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-sidebar-primary/40 bg-sidebar/60 px-3 py-1 text-sm text-sidebar-primary">
+            <span className="size-1.5 rounded-full bg-sidebar-primary" /> পাইকারিঘর
+          </p>
+          <h1 className="max-w-xl font-display text-4xl font-bold tracking-tight md:text-6xl">{SITE_NAME}</h1>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-6xl space-y-14 px-5 pt-10 md:px-10">
+        <section>
+          <div className="grid gap-4 md:grid-cols-2">
+            {home.productGroups.map((g, i) => (
+              <GroupCard key={g.label} label={g.label} links={g.links} index={i} />
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {home.faqGroups.map((g, i) => (
+              <GroupCard key={g.label} label={g.label} links={g.links} index={i + 4} />
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {resources.map((r) => (
+              <ResourceButton key={r.label} label={r.label} href={r.href} />
+            ))}
+          </div>
+          <SmartLink
+            href={home.special.href}
+            className="group mt-5 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-forest p-6 text-primary-foreground shadow-lift"
+          >
+            <span className="flex items-center gap-3 font-display text-2xl font-semibold">
+              <Sparkles className="size-6 text-gold" />
+              {home.special.label}
+            </span>
+            <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+          </SmartLink>
+        </section>
+
+        <section className="rounded-3xl bg-sidebar p-5 text-sidebar-foreground shadow-lift md:p-8">
+          <div className="grid gap-3 md:grid-cols-2">
+            {home.contacts.map((c) => (
+              <ContactCard key={c.label} label={c.label} number={c.number} />
+            ))}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

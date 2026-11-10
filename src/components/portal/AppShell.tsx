@@ -1,0 +1,139 @@
+import { Link, useRouterState } from "@tanstack/react-router";
+import { Home, Menu, Search } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+import { logoUrl, pages, SITE_NAME } from "@/lib/site";
+import { KIND_ICON } from "./kind-icons";
+import { SearchDialog } from "./SearchDialog";
+
+function Brand() {
+  return (
+    <Link to="/" className="flex items-center gap-3">
+      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-sidebar-foreground shadow-card">
+        {logoUrl && <img src={logoUrl} alt="পাইকারিঘর" className="size-9 object-contain" />}
+      </span>
+      <span className="leading-tight">
+        <span className="block font-display text-lg font-semibold tracking-tight">{SITE_NAME}</span>
+        <span className="block text-xs text-sidebar-muted">পাইকারিঘর</span>
+      </span>
+    </Link>
+  );
+}
+
+function NavList({ onNavigate }: { onNavigate?: () => void }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const item = "flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.92rem] leading-snug transition-colors";
+  const idle = "text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
+  const on = "bg-sidebar-primary font-medium text-sidebar-primary-foreground";
+  return (
+    <nav aria-label="Site" className="space-y-0.5">
+      <Link to="/" onClick={onNavigate} className={cn(item, pathname === "/" ? on : idle)}>
+        <Home className="size-4 shrink-0" />
+        Home
+      </Link>
+      <div className="ms-4 space-y-0.5 border-s border-sidebar-border ps-2 pt-1">
+        {pages.map((p) => {
+          const Icon = KIND_ICON[p.kind];
+          const active = pathname === `/${p.slug}`;
+          return (
+            <Link
+              key={p.slug}
+              to="/$slug"
+              params={{ slug: p.slug }}
+              onClick={onNavigate}
+              className={cn(item, active ? on : idle)}
+            >
+              <Icon className={cn("size-3.5 shrink-0", active ? "" : "text-sidebar-muted")} />
+              <span>{p.title}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+function SearchTrigger({ onClick, className }: { onClick: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "flex w-full items-center gap-2 rounded-lg border border-sidebar-border bg-sidebar-accent/60 px-3 py-2 text-sm text-sidebar-muted transition-colors hover:text-sidebar-foreground",
+        className,
+      )}
+    >
+      <Search className="size-4" />
+      <span className="flex-1 text-left">Search this site</span>
+      <kbd className="rounded border border-sidebar-border px-1.5 text-[10px]">Ctrl K</kbd>
+    </button>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  return (
+    <div className="min-h-screen lg:ps-80">
+      <aside className="fixed inset-y-0 start-0 z-30 hidden w-80 flex-col bg-sidebar text-sidebar-foreground lg:flex">
+        <div className="space-y-4 border-b border-sidebar-border p-5">
+          <Brand />
+          <SearchTrigger onClick={() => setSearchOpen(true)} />
+        </div>
+        <div className="scrollbar-thin flex-1 overflow-y-auto px-3 py-4">
+          <NavList />
+        </div>
+      </aside>
+
+      <header className="sticky top-0 z-20 flex items-center gap-2 bg-sidebar px-4 py-3 text-sidebar-foreground shadow-card lg:hidden">
+        <button
+          type="button"
+          aria-label="Open menu"
+          onClick={() => setMenuOpen(true)}
+          className="rounded-lg p-2 hover:bg-sidebar-accent"
+        >
+          <Menu className="size-5" />
+        </button>
+        <div className="flex-1">
+          <Brand />
+        </div>
+        <button
+          type="button"
+          aria-label="Search this site"
+          onClick={() => setSearchOpen(true)}
+          className="rounded-lg p-2 hover:bg-sidebar-accent"
+        >
+          <Search className="size-5" />
+        </button>
+      </header>
+
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent side="left" className="w-[86vw] max-w-sm overflow-y-auto border-sidebar-border bg-sidebar p-4 text-sidebar-foreground">
+          <SheetTitle className="sr-only">Menu</SheetTitle>
+          <div className="mb-4 pe-8">
+            <Brand />
+          </div>
+          <NavList onNavigate={() => setMenuOpen(false)} />
+        </SheetContent>
+      </Sheet>
+
+      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
+
+      <main className="paper-grain min-h-screen">{children}</main>
+    </div>
+  );
+}

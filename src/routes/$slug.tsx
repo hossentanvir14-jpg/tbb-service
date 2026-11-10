@@ -1,0 +1,100 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
+
+import { KIND_ICON } from "@/components/portal/kind-icons";
+import { PageContent } from "@/components/portal/PageContent";
+import { getPage, imageUrl, KIND_LABEL, pages, SITE_NAME } from "@/lib/site";
+
+export const Route = createFileRoute("/$slug")({
+  loader: ({ params }) => {
+    const page = getPage(params.slug);
+    if (!page) throw notFound();
+    return { slug: page.slug };
+  },
+  head: ({ loaderData }) => {
+    const page = loaderData ? getPage(loaderData.slug) : undefined;
+    if (!page) return { meta: [{ title: `Page not found — ${SITE_NAME}` }, { name: "robots", content: "noindex" }] };
+    const title = `${page.title} — ${SITE_NAME}`;
+    const description = `${page.title} · ${KIND_LABEL[page.kind]} · পাইকারিঘর ${SITE_NAME}`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "article" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
+  component: PageView,
+});
+
+function PageView() {
+  const { slug } = Route.useLoaderData();
+  const page = getPage(slug)!;
+  const idx = pages.findIndex((p) => p.slug === slug);
+  const prev = pages[idx - 1];
+  const next = pages[idx + 1];
+  const Icon = KIND_ICON[page.kind];
+  const photo = page.photo ? imageUrl(page.photo) : undefined;
+
+  return (
+    <article className="pb-16">
+      <header className="relative overflow-hidden bg-forest text-primary-foreground">
+        <div className="relative mx-auto flex max-w-6xl items-center gap-6 px-5 py-10 md:px-10 md:py-14">
+          <div className="min-w-0 flex-1">
+            <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-sm text-sidebar-muted">
+              <Link to="/" className="hover:text-sidebar-primary">
+                Home
+              </Link>
+              <ChevronRight className="size-3.5" />
+              <span className="truncate text-sidebar-foreground">{page.title}</span>
+            </nav>
+            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-sidebar/60 px-3 py-1 text-xs font-medium text-sidebar-primary">
+              <Icon className="size-3.5" />
+              {KIND_LABEL[page.kind]}
+            </span>
+            <h1 className="font-display text-3xl font-bold tracking-tight md:text-5xl">{page.title}</h1>
+          </div>
+          {photo && (
+            <img
+              src={photo}
+              alt={page.title}
+              className="hidden size-36 shrink-0 rotate-2 rounded-2xl border-4 border-sidebar-primary/40 object-cover shadow-lift sm:block md:size-48"
+            />
+          )}
+        </div>
+      </header>
+
+      <div key={slug} className="animate-rise mx-auto max-w-6xl px-5 pt-8 md:px-10">
+        <PageContent page={page} />
+
+        <nav className="mt-12 grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
+          {prev ? (
+            <Link
+              to="/$slug"
+              params={{ slug: prev.slug }}
+              className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-card transition-colors hover:border-primary/40"
+            >
+              <ArrowLeft className="size-4 text-primary transition-transform group-hover:-translate-x-0.5" />
+              <span className="truncate">{prev.title}</span>
+            </Link>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <Link
+              to="/$slug"
+              params={{ slug: next.slug }}
+              className="group flex items-center justify-end gap-3 rounded-xl border border-border bg-card p-4 text-right shadow-card transition-colors hover:border-primary/40"
+            >
+              <span className="truncate">{next.title}</span>
+              <ArrowRight className="size-4 text-primary transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          )}
+        </nav>
+      </div>
+    </article>
+  );
+}

@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All portal text, labels, links and image keys live in `src/content/site.json` (word-for-word capture of the original Google Site); components only render it. Why: content must stay identical to the original while design changes.
+- Content is a page → nodes (`row` / `fields` / `table`) → blocks → inline segments model typed in `src/lib/site.ts`; segment tone `c` keeps the original text colour meaning and maps to `--tone-*` tokens. Why: one renderer serves all 31 pages.
+- Every subpage is served by the single dynamic route `src/routes/$slug.tsx`; menu order = `pages` array order. Why: page list stays data-driven and matches the original menu.
+- Content images are CDN assets in `src/assets/site/*.asset.json`, keyed by filename stem (e.g. `24-01`) and resolved with `imageUrl()`. Why: keeps binaries out of the repo.
+- `src/test/site-content.test.ts` guards page count/order, internal links, contact numbers and photos. Why: catches accidental content loss.
