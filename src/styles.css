@@ -16,8 +16,8 @@
  */
 
 @theme inline {
-  --font-display: "Anek Bangla", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Hind Siliguri", "Anek Bangla", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Nirmala UI", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Nirmala UI", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
