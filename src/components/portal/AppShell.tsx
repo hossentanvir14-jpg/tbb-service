@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, Menu, Search } from "lucide-react";
+import { Home, Menu, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -75,6 +75,19 @@ function SearchTrigger({ onClick, className }: { onClick: () => void; className?
 export function AppShell({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    setCollapsed(window.localStorage.getItem("pkg-sidebar-hidden") === "1");
+  }, []);
+
+  const toggleSidebar = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      window.localStorage.setItem("pkg-sidebar-hidden", next ? "1" : "0");
+      return next;
+    });
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -82,22 +95,58 @@ export function AppShell({ children }: { children: ReactNode }) {
         e.preventDefault();
         setSearchOpen(true);
       }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+        e.preventDefault();
+        toggleSidebar();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   return (
-    <div className="min-h-screen lg:ps-80">
-      <aside className="fixed inset-y-0 start-0 z-30 hidden w-80 flex-col bg-sidebar text-sidebar-foreground lg:flex">
+    <div className={cn("min-h-screen transition-[padding] duration-300", collapsed ? "lg:ps-0" : "lg:ps-80")}>
+      <aside
+        aria-hidden={collapsed}
+        inert={collapsed}
+        className={cn(
+          "fixed inset-y-0 start-0 z-30 hidden w-80 flex-col bg-sidebar text-sidebar-foreground transition-transform duration-300 lg:flex",
+          collapsed && "-translate-x-full",
+        )}
+      >
         <div className="space-y-4 border-b border-sidebar-border p-5">
-          <Brand />
+          <div className="flex items-start justify-between gap-2">
+            <Brand />
+            <button
+              type="button"
+              aria-label="Hide menu"
+              title="Hide menu (Ctrl B)"
+              onClick={toggleSidebar}
+              className="rounded-lg p-2 text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+            >
+              <PanelLeftClose className="size-5" />
+            </button>
+          </div>
           <SearchTrigger onClick={() => setSearchOpen(true)} />
         </div>
         <div className="scrollbar-thin flex-1 overflow-y-auto px-3 py-4">
           <NavList />
         </div>
       </aside>
+
+      <button
+        type="button"
+        aria-label="Show menu"
+        title="Show menu (Ctrl B)"
+        onClick={toggleSidebar}
+        className={cn(
+          "fixed start-4 top-4 z-30 hidden items-center gap-2 rounded-lg bg-sidebar px-3 py-2 text-sm font-medium text-sidebar-foreground shadow-card transition-opacity hover:bg-sidebar-accent",
+          collapsed ? "lg:flex" : "pointer-events-none opacity-0",
+        )}
+      >
+        <PanelLeftOpen className="size-5" />
+        Menu
+      </button>
 
       <header className="sticky top-0 z-20 flex items-center gap-2 bg-sidebar px-4 py-3 text-sidebar-foreground shadow-card lg:hidden">
         <button
