@@ -12,7 +12,7 @@ describe("Site content preserved from the original", () => {
   });
 
   it("every internal link points to an existing page", () => {
-    const internal = allLinks().filter((h) => h.startsWith("/") && h !== "/");
+    const internal = allLinks().filter((h) => h.startsWith("/") && h !== "/" && h !== "/break-portal");
     expect(internal.length).toBeGreaterThan(0);
     for (const h of internal) expect(getPage(h.slice(1)), h).toBeDefined();
   });
@@ -41,5 +41,19 @@ describe("Site content preserved from the original", () => {
   it("every product page photo and gallery image is available", () => {
     for (const p of pages.filter((x) => x.photo)) expect(imageUrl(p.photo!), p.slug).toBeTruthy();
     expect(pages.filter((p) => p.kind === "product").every((p) => p.photo)).toBe(true);
+  });
+
+  it("homepage no longer has the Delivery Charge button", () => {
+    expect(home.resources.map((r) => r.label)).not.toContain("Paikarighor Delivery Charge");
+  });
+
+  it("Break Portal sits above Special Offer Campaign and shows the live break portal", () => {
+    const keys = Object.keys(home);
+    expect(keys.indexOf("breakPortal")).toBe(keys.indexOf("special") - 1);
+    expect(home.breakPortal).toEqual({
+      label: "Break Portal",
+      href: "/break-portal",
+      embed: "https://pushsell-break-portal.lovable.app/",
+    });
   });
 });

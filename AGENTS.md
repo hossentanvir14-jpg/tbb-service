@@ -37,3 +37,4 @@ use the editor.
 - Content images are CDN assets in `src/assets/site/*.asset.json`, keyed by filename stem (e.g. `24-01`) and resolved with `imageUrl()`. Why: keeps binaries out of the repo.
 - `src/test/site-content.test.ts` guards page count/order, internal links, contact numbers and photos. Why: catches accidental content loss.
 - UI libraries used by the shell (Radix dialog, cva, clsx, tailwind-merge, lucide) are listed in `vite.optimizeDeps.include`. Why: late discovery triggers a mid-session re-optimize that loads two React copies and blanks the preview.
+- The Break Portal is a separate live app embedded by iframe on `src/routes/break-portal.tsx` (URL in `site.json` → `home.breakPortal.embed`), never rebuilt here. Why: its break queue and agent list are shared live data that must stay identical for every agent.

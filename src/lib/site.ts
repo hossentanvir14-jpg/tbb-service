@@ -34,6 +34,8 @@ export type HomeData = {
   productGroups: { label: string; links: LinkItem[] }[];
   faqGroups: { label: string; links: LinkItem[] }[];
   resources: LinkItem[];
+  /** Break Portal band shown above Special Offer Campaign; `embed` is the live portal shown inside the page. */
+  breakPortal: LinkItem & { embed: string };
   special: LinkItem;
   contacts: { label: string; number: string }[];
   source: string;

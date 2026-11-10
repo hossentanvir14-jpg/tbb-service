@@ -166,14 +166,15 @@
 "href": "/non-voice-order-cancel-guideline"
 },
 {
-"label": "Paikarighor Delivery Charge",
-"href": "https://docs.google.com/document/d/1I1Jzj1Zpvu9XoDGlKMU6vK4qmbmNM9MRtfvbrdGnaoE/edit?tab=t.0"
-},
-{
 "label": "Our Official Website Link",
 "href": "https://paikarighor.com/"
 }
 ],
+"breakPortal": {
+"label": "Break Portal",
+"href": "/break-portal",
+"embed": "https://pushsell-break-portal.lovable.app/"
+},
 "special": {
 "label": "Special Offer Campaign",
 "href": "/special-offer-campaign"

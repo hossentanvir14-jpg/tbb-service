@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight, Check, Copy, Phone, Sparkles, Wallet } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Coffee, Copy, Phone, Sparkles, Wallet } from "lucide-react";
 import { useState } from "react";
 
 import heroImage from "@/assets/herbal-hero.jpg";
@@ -147,8 +147,18 @@ function Index() {
             ))}
           </div>
           <SmartLink
-            href={home.special.href}
+            href={home.breakPortal.href}
             className="group mt-5 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-forest p-6 text-primary-foreground shadow-lift"
+          >
+            <span className="flex items-center gap-3 font-display text-2xl font-semibold">
+              <Coffee className="size-6 text-gold" />
+              {home.breakPortal.label}
+            </span>
+            <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+          </SmartLink>
+          <SmartLink
+            href={home.special.href}
+            className="group mt-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-forest p-6 text-primary-foreground shadow-lift"
           >
             <span className="flex items-center gap-3 font-display text-2xl font-semibold">
               <Sparkles className="size-6 text-gold" />
