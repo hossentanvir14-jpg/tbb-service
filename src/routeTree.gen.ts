@@ -11,7 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SlugRouteImport } from './routes/$slug'
-import { Route as BreakPortalRouteImport } from './routes/break-portal'
+import { Route as DeliveryCourierCheckRouteImport } from './routes/delivery-courier-check'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,40 +23,40 @@ const SlugRoute = SlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BreakPortalRoute = BreakPortalRouteImport.update({
-  id: '/break-portal',
-  path: '/break-portal',
+const DeliveryCourierCheckRoute = DeliveryCourierCheckRouteImport.update({
+  id: '/delivery-courier-check',
+  path: '/delivery-courier-check',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
-  '/break-portal': typeof BreakPortalRoute
+  '/delivery-courier-check': typeof DeliveryCourierCheckRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
-  '/break-portal': typeof BreakPortalRoute
+  '/delivery-courier-check': typeof DeliveryCourierCheckRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
-  '/break-portal': typeof BreakPortalRoute
+  '/delivery-courier-check': typeof DeliveryCourierCheckRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$slug' | '/break-portal'
+  fullPaths: '/' | '/$slug' | '/delivery-courier-check'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$slug' | '/break-portal'
-  id: '__root__' | '/' | '/$slug' | '/break-portal'
+  to: '/' | '/$slug' | '/delivery-courier-check'
+  id: '__root__' | '/' | '/$slug' | '/delivery-courier-check'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SlugRoute: typeof SlugRoute
-  BreakPortalRoute: typeof BreakPortalRoute
+  DeliveryCourierCheckRoute: typeof DeliveryCourierCheckRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -75,11 +75,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/break-portal': {
-      id: '/break-portal'
-      path: '/break-portal'
-      fullPath: '/break-portal'
-      preLoaderRoute: typeof BreakPortalRouteImport
+    '/delivery-courier-check': {
+      id: '/delivery-courier-check'
+      path: '/delivery-courier-check'
+      fullPath: '/delivery-courier-check'
+      preLoaderRoute: typeof DeliveryCourierCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -88,7 +88,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SlugRoute: SlugRoute,
-  BreakPortalRoute: BreakPortalRoute,
+  DeliveryCourierCheckRoute: DeliveryCourierCheckRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

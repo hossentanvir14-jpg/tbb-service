@@ -1,0 +1,2464 @@
+{
+ "hianThanas": [
+  {
+   "en": "Tongi East Police Station",
+   "bn": "টঙ্গী পূর্ব",
+   "aliases": [
+    "tongi east police station",
+    "tongi east ps",
+    "tongi east thana",
+    "tongi east",
+    "tongi purba",
+    "tongi purbo",
+    "টঙ্গী পূর্ব থানা",
+    "টঙ্গী পূর্ব",
+    "টঙ্গি পূর্ব",
+    "tongi purb",
+    "tongi purvo",
+    "tongi poorbo"
+   ],
+   "subAreas": [
+    {
+     "en": "Tongi Bazar",
+     "bn": "টঙ্গী বাজার",
+     "partial": false,
+     "aliases": [
+      "tongi bazar",
+      "tongi bazer",
+      "tongi market",
+      "টঙ্গী বাজার"
+     ]
+    },
+    {
+     "en": "Tongi Station Road",
+     "bn": "টঙ্গী স্টেশন রোড",
+     "partial": false,
+     "aliases": [
+      "tongi station road",
+      "station road tongi",
+      "station road",
+      "টঙ্গী স্টেশন রোড",
+      "স্টেশন রোড"
+     ]
+    },
+    {
+     "en": "Cherag Ali",
+     "bn": "চেরাগ আলী",
+     "partial": false,
+     "aliases": [
+      "cherag ali",
+      "cheragali",
+      "cherag ali market",
+      "চেরাগ আলী"
+     ]
+    },
+    {
+     "en": "College Gate",
+     "bn": "কলেজ গেট",
+     "partial": false,
+     "aliases": [
+      "college gate",
+      "tongi college gate",
+      "কলেজ গেট",
+      "টঙ্গী কলেজ গেট"
+     ]
+    },
+    {
+     "en": "Tongi Bridge Area",
+     "bn": "টঙ্গী ব্রিজ এলাকা",
+     "partial": false,
+     "aliases": [
+      "tongi bridge area",
+      "tongi bridge",
+      "টঙ্গী ব্রিজ",
+      "টঙ্গী ব্রিজ এলাকা"
+     ]
+    },
+    {
+     "en": "Tongi Pilot School Area",
+     "bn": "টঙ্গী পাইলট স্কুল এলাকা",
+     "partial": false,
+     "aliases": [
+      "tongi pilot school",
+      "pilot school tongi",
+      "tongi pilot school area",
+      "টঙ্গী পাইলট স্কুল"
+     ]
+    },
+    {
+     "en": "Tongi Government College Area",
+     "bn": "টঙ্গী সরকারি কলেজ এলাকা",
+     "partial": false,
+     "aliases": [
+      "tongi government college",
+      "tongi govt college",
+      "govt college tongi",
+      "টঙ্গী সরকারি কলেজ"
+     ]
+    },
+    {
+     "en": "Auchpara (Partial)",
+     "bn": "আউচপাড়া (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "auchpara",
+      "auch para",
+      "আউচপাড়া",
+      "আউচ পাড়া"
+     ]
+    }
+   ]
+  },
+  {
+   "en": "Turag Police Station",
+   "bn": "তুরাগ",
+   "aliases": [
+    "turag police station",
+    "turag ps",
+    "turag thana",
+    "turag",
+    "তুরাগ থানা",
+    "তুরাগ",
+    "turaag"
+   ],
+   "subAreas": [
+    {
+     "en": "Diabari",
+     "bn": "দিয়াবাড়ি",
+     "partial": false,
+     "aliases": [
+      "diabari",
+      "diyabari",
+      "diabari metro",
+      "uttara diabari",
+      "দিয়াবাড়ি",
+      "দিয়াবাড়ী"
+     ]
+    },
+    {
+     "en": "Ranavola",
+     "bn": "রানাভোলা",
+     "partial": false,
+     "aliases": [
+      "ranavola",
+      "rana bhola",
+      "ranabhola",
+      "রানাভোলা"
+     ]
+    },
+    {
+     "en": "Nishat Nagar",
+     "bn": "নিশাতনগর",
+     "partial": false,
+     "aliases": [
+      "nishat nagar",
+      "nishatnagar",
+      "নিশাতনগর",
+      "নিশাত নগর"
+     ]
+    },
+    {
+     "en": "Bawnia",
+     "bn": "বাউনিয়া",
+     "partial": false,
+     "aliases": [
+      "bawnia",
+      "baunia",
+      "বাউনিয়া"
+     ]
+    },
+    {
+     "en": "Kamarpara",
+     "bn": "কামারপাড়া",
+     "partial": false,
+     "aliases": [
+      "kamarpara",
+      "kamar para",
+      "কামারপাড়া"
+     ]
+    },
+    {
+     "en": "Dhowr",
+     "bn": "ধউর",
+     "partial": false,
+     "aliases": [
+      "dhowr",
+      "dhour",
+      "dhour bridge",
+      "ধউর",
+      "ধৌর"
+     ]
+    },
+    {
+     "en": "Rajabari",
+     "bn": "রাজাবাড়ি",
+     "partial": false,
+     "aliases": [
+      "rajabari",
+      "turag rajabari",
+      "রাজাবাড়ি",
+      "রাজাবাড়ী"
+     ]
+    },
+    {
+     "en": "Beribadh Area",
+     "bn": "বেড়িবাঁধ এলাকা",
+     "partial": false,
+     "aliases": [
+      "beribadh",
+      "beribandh",
+      "turag beribadh",
+      "বেড়িবাঁধ",
+      "বেড়িবাঁধ এলাকা"
+     ]
+    },
+    {
+     "en": "Ashulia Road (Partial)",
+     "bn": "আশুলিয়া রোড (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "ashulia road",
+      "ashulia highway",
+      "আশুলিয়া রোড"
+     ]
+    }
+   ]
+  },
+  {
+   "en": "Uttara East Police Station",
+   "bn": "উত্তরা পূর্ব",
+   "aliases": [
+    "uttara east police station",
+    "uttara east ps",
+    "uttara east thana",
+    "uttara east",
+    "uttara purbo",
+    "uttara purba",
+    "উত্তরা পূর্ব থানা",
+    "উত্তরা পূর্ব",
+    "uttara purb",
+    "uttara purvo",
+    "uttara poorbo"
+   ],
+   "subAreas": [
+    {
+     "en": "Uttara Sector 1",
+     "bn": "উত্তরা সেক্টর ১",
+     "partial": false,
+     "aliases": [
+      "uttara sector 1",
+      "sector 1",
+      "sector-1",
+      "sec 1",
+      "sec-1",
+      "সেক্টর ১",
+      "উত্তরা সেক্টর ১"
+     ]
+    },
+    {
+     "en": "Uttara Sector 3",
+     "bn": "উত্তরা সেক্টর ৩",
+     "partial": false,
+     "aliases": [
+      "uttara sector 3",
+      "sector 3",
+      "sector-3",
+      "sec 3",
+      "sec-3",
+      "সেক্টর ৩",
+      "উত্তরা সেক্টর ৩"
+     ]
+    },
+    {
+     "en": "Uttara Sector 5",
+     "bn": "উত্তরা সেক্টর ৫",
+     "partial": false,
+     "aliases": [
+      "uttara sector 5",
+      "sector 5",
+      "sector-5",
+      "sec 5",
+      "sec-5",
+      "সেক্টর ৫",
+      "উত্তরা সেক্টর ৫"
+     ]
+    },
+    {
+     "en": "Uttara Sector 7",
+     "bn": "উত্তরা সেক্টর ৭",
+     "partial": false,
+     "aliases": [
+      "uttara sector 7",
+      "sector 7",
+      "sector-7",
+      "sec 7",
+      "sec-7",
+      "সেক্টর ৭",
+      "উত্তরা সেক্টর ৭"
+     ]
+    },
+    {
+     "en": "Uttara Sector 9",
+     "bn": "উত্তরা সেক্টর ৯",
+     "partial": false,
+     "aliases": [
+      "uttara sector 9",
+      "sector 9",
+      "sector-9",
+      "sec 9",
+      "sec-9",
+      "সেক্টর ৯",
+      "উত্তরা সেক্টর ৯"
+     ]
+    },
+    {
+     "en": "Jashimuddin Road",
+     "bn": "জসীমউদ্দীন রোড",
+     "partial": false,
+     "aliases": [
+      "jashimuddin road",
+      "jasimuddin road",
+      "jasimuddin",
+      "jashimuddin",
+      "জসীমউদ্দীন রোড",
+      "জসিমউদ্দিন"
+     ]
+    },
+    {
+     "en": "House Building (Partial)",
+     "bn": "হাউস বিল্ডিং (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "house building",
+      "housebuilding",
+      "uttara house building",
+      "হাউস বিল্ডিং"
+     ]
+    },
+    {
+     "en": "Rabindra Sarani",
+     "bn": "রবীন্দ্র সরণি",
+     "partial": false,
+     "aliases": [
+      "rabindra sarani",
+      "robindra sarani",
+      "robindro shoroni",
+      "রবীন্দ্র সরণি",
+      "রবীন্দ্র সরনি"
+     ]
+    },
+    {
+     "en": "Azampur (Partial)",
+     "bn": "আজমপুর (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "azampur",
+      "ajampur",
+      "azampur bus stand",
+      "আজমপুর"
+     ]
+    }
+   ]
+  },
+  {
+   "en": "Uttara West Police Station",
+   "bn": "উত্তরা পশ্চিম",
+   "aliases": [
+    "uttara west police station",
+    "uttara west ps",
+    "uttara west thana",
+    "uttara west",
+    "uttara paschim",
+    "uttara poschim",
+    "উত্তরা পশ্চিম থানা",
+    "উত্তরা পশ্চিম",
+    "uttara poshchim",
+    "uttara pashchim",
+    "uttara poschhim",
+    "uttara pashchhim"
+   ],
+   "subAreas": [
+    {
+     "en": "Uttara Sector 11",
+     "bn": "উত্তরা সেক্টর ১১",
+     "partial": false,
+     "aliases": [
+      "uttara sector 11",
+      "sector 11",
+      "sector-11",
+      "sec 11",
+      "sec-11",
+      "সেক্টর ১১",
+      "উত্তরা সেক্টর ১১"
+     ]
+    },
+    {
+     "en": "Uttara Sector 12",
+     "bn": "উত্তরা সেক্টর ১২",
+     "partial": false,
+     "aliases": [
+      "uttara sector 12",
+      "sector 12",
+      "sector-12",
+      "sec 12",
+      "sec-12",
+      "সেক্টর ১২",
+      "উত্তরা সেক্টর ১২"
+     ]
+    },
+    {
+     "en": "Uttara Sector 13",
+     "bn": "উত্তরা সেক্টর ১৩",
+     "partial": false,
+     "aliases": [
+      "uttara sector 13",
+      "sector 13",
+      "sector-13",
+      "sec 13",
+      "sec-13",
+      "সেক্টর ১৩",
+      "উত্তরা সেক্টর ১৩"
+     ]
+    },
+    {
+     "en": "Uttara Sector 14",
+     "bn": "উত্তরা সেক্টর ১৪",
+     "partial": false,
+     "aliases": [
+      "uttara sector 14",
+      "sector 14",
+      "sector-14",
+      "sec 14",
+      "sec-14",
+      "সেক্টর ১৪",
+      "উত্তরা সেক্টর ১৪"
+     ]
+    },
+    {
+     "en": "Uttara Sector 15 (Partial)",
+     "bn": "উত্তরা সেক্টর ১৫ (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "uttara sector 15",
+      "sector 15",
+      "sector-15",
+      "sec 15",
+      "sec-15",
+      "সেক্টর ১৫",
+      "উত্তরা সেক্টর ১৫"
+     ]
+    },
+    {
+     "en": "Sonargaon Janapath",
+     "bn": "সোনারগাঁও জনপথ",
+     "partial": false,
+     "aliases": [
+      "sonargaon janapath",
+      "sonargaon jonopoth",
+      "সোনারগাঁও জনপথ",
+      "সোনারগাও জনপথ"
+     ]
+    },
+    {
+     "en": "Abdullahpur (Partial)",
+     "bn": "আব্দুল্লাহপুর (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "abdullahpur",
+      "abdullapur",
+      "আব্দুল্লাহপুর",
+      "আব্দুল্লাপুর"
+     ]
+    },
+    {
+     "en": "Masterpara",
+     "bn": "মাস্টারপাড়া",
+     "partial": false,
+     "aliases": [
+      "masterpara",
+      "master para",
+      "মাস্টারপাড়া",
+      "মাস্টার পাড়া"
+     ]
+    }
+   ]
+  },
+  {
+   "en": "North Khan Police Station",
+   "bn": "উত্তরখান",
+   "aliases": [
+    "north khan police station",
+    "north khan ps",
+    "north khan thana",
+    "north khan",
+    "northkhan",
+    "uttarkhan police station",
+    "uttarkhan thana",
+    "uttarkhan",
+    "uttar khan",
+    "উত্তরখান থানা",
+    "উত্তরখান",
+    "উওরখান",
+    "uttor khan",
+    "uttara khan",
+    "uttorkhan"
+   ],
+   "subAreas": [
+    {
+     "en": "Kachkura",
+     "bn": "কাচকুড়া",
+     "partial": false,
+     "aliases": [
+      "kachkura",
+      "kanchkura",
+      "কাচকুড়া",
+      "কাঁচকুড়া"
+     ]
+    },
+    {
+     "en": "Mollartek",
+     "bn": "মোল্লারটেক",
+     "partial": false,
+     "aliases": [
+      "mollartek",
+      "mollar tek",
+      "মোল্লারটেক"
+     ]
+    },
+    {
+     "en": "Shah Kabir Mazar Road",
+     "bn": "শাহ কবির মাজার রোড",
+     "partial": false,
+     "aliases": [
+      "shah kabir mazar road",
+      "shah kabir mazar",
+      "শাহ কবির মাজার রোড",
+      "শাহ কবির মাজার"
+     ]
+    },
+    {
+     "en": "Fakirerpool (North Khan)",
+     "bn": "ফকিরেরপুল (উত্তরখান)",
+     "partial": false,
+     "aliases": [
+      "fakirerpool north khan",
+      "fakirapool north khan",
+      "ফকিরেরপুল উত্তরখান"
+     ]
+    },
+    {
+     "en": "Doyalpur",
+     "bn": "দয়ালপুর",
+     "partial": false,
+     "aliases": [
+      "doyalpur",
+      "dayalpur",
+      "দয়ালপুর"
+     ]
+    },
+    {
+     "en": "North Khan Residential Area",
+     "bn": "উত্তরখান আবাসিক এলাকা",
+     "partial": false,
+     "aliases": [
+      "north khan residential",
+      "north khan r/a",
+      "northkhan residential",
+      "উত্তরখান আবাসিক এলাকা",
+      "উত্তরখান আবাসিক"
+     ]
+    },
+    {
+     "en": "Namapara (Partial)",
+     "bn": "নামাপাড়া (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "namapara north khan",
+      "নামাপাড়া"
+     ]
+    }
+   ]
+  },
+  {
+   "en": "South Khan Police Station",
+   "bn": "দক্ষিণখান",
+   "aliases": [
+    "south khan police station",
+    "south khan ps",
+    "south khan thana",
+    "south khan",
+    "southkhan",
+    "dakshinkhan police station",
+    "dakshinkhan thana",
+    "dakshinkhan",
+    "dakshin khan",
+    "dokshinkhan",
+    "দক্ষিণখান থানা",
+    "দক্ষিণখান",
+    "দখিনখান",
+    "dokkhin khan",
+    "dokkhhin khan",
+    "dokhin khan",
+    "dakhin khan",
+    "dokshin khan",
+    "dakkhin khan"
+   ],
+   "subAreas": [
+    {
+     "en": "Ashkona",
+     "bn": "আশকোনা",
+     "partial": false,
+     "aliases": [
+      "ashkona",
+      "askona",
+      "আশকোনা"
+     ]
+    },
+    {
+     "en": "Gawair",
+     "bn": "গাওয়াইর",
+     "partial": false,
+     "aliases": [
+      "gawair",
+      "gowair",
+      "গাওয়াইর",
+      "গাওয়াইর"
+     ]
+    },
+    {
+     "en": "Chalabon",
+     "bn": "চালাবন",
+     "partial": false,
+     "aliases": [
+      "chalabon",
+      "chala bon",
+      "চালাবন"
+     ]
+    },
+    {
+     "en": "Mollartek (Partial)",
+     "bn": "মোল্লারটেক (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "mollartek south khan",
+      "mollar tek south khan",
+      "মোল্লারটেক"
+     ]
+    },
+    {
+     "en": "Faydabad",
+     "bn": "ফায়দাবাদ",
+     "partial": false,
+     "aliases": [
+      "faydabad",
+      "faidabad",
+      "ফায়দাবাদ",
+      "ফায়দাবাদ"
+     ]
+    },
+    {
+     "en": "Dakshinkhan Bazar",
+     "bn": "দক্ষিণখান বাজার",
+     "partial": false,
+     "aliases": [
+      "dakshinkhan bazar",
+      "south khan bazar",
+      "দক্ষিণখান বাজার"
+     ]
+    },
+    {
+     "en": "Helal Market Area",
+     "bn": "হেলাল মার্কেট এলাকা",
+     "partial": false,
+     "aliases": [
+      "helal market",
+      "helal market area",
+      "হেলাল মার্কেট"
+     ]
+    },
+    {
+     "en": "Mazar Road Area (South Khan)",
+     "bn": "মাজার রোড এলাকা (দক্ষিণখান)",
+     "partial": false,
+     "aliases": [
+      "mazar road south khan",
+      "দক্ষিণখান মাজার রোড"
+     ]
+    }
+   ]
+  },
+  {
+   "en": "Airport Police Station",
+   "bn": "বিমানবন্দর",
+   "aliases": [
+    "airport police station",
+    "airport ps",
+    "airport thana",
+    "airport",
+    "bimanbandar police station",
+    "bimanbandar thana",
+    "bimanbandar",
+    "biman bondor",
+    "বিমানবন্দর থানা",
+    "বিমানবন্দর",
+    "বিমান বন্দর",
+    "biman bandar",
+    "biman bandor",
+    "bimanbondor",
+    "bimanbondar"
+   ],
+   "subAreas": [
+    {
+     "en": "Hazrat Shahjalal International Airport",
+     "bn": "হযরত শাহজালাল আন্তর্জাতিক বিমানবন্দর",
+     "partial": false,
+     "aliases": [
+      "hazrat shahjalal international airport",
+      "shahjalal airport",
+      "dhaka airport",
+      "হযরত শাহজালাল আন্তর্জাতিক বিমানবন্দর"
+     ]
+    },
+    {
+     "en": "Airport Railway Station",
+     "bn": "বিমানবন্দর রেলস্টেশন",
+     "partial": false,
+     "aliases": [
+      "airport railway station",
+      "airport rail station",
+      "বিমানবন্দর রেলস্টেশন",
+      "বিমানবন্দর রেলওয়ে স্টেশন"
+     ]
+    },
+    {
+     "en": "Kawla",
+     "bn": "কাউলা",
+     "partial": false,
+     "aliases": [
+      "kawla",
+      "kaola",
+      "কাউলা",
+      "কাওলা"
+     ]
+    },
+    {
+     "en": "Airport Road",
+     "bn": "বিমানবন্দর রোড",
+     "partial": false,
+     "aliases": [
+      "airport road",
+      "airport highway",
+      "বিমানবন্দর রোড"
+     ]
+    },
+    {
+     "en": "Hajj Camp",
+     "bn": "হজ ক্যাম্প",
+     "partial": false,
+     "aliases": [
+      "hajj camp",
+      "haji camp",
+      "হজ ক্যাম্প",
+      "হাজী ক্যাম্প"
+     ]
+    },
+    {
+     "en": "Civil Aviation Residential Area",
+     "bn": "সিভিল এভিয়েশন আবাসিক এলাকা",
+     "partial": false,
+     "aliases": [
+      "civil aviation residential",
+      "civil aviation",
+      "সিভিল এভিয়েশন আবাসিক এলাকা",
+      "সিভিল এভিয়েশন"
+     ]
+    },
+    {
+     "en": "Airport Staff Quarter",
+     "bn": "বিমানবন্দর স্টাফ কোয়ার্টার",
+     "partial": false,
+     "aliases": [
+      "airport staff quarter",
+      "staff quarter airport",
+      "বিমানবন্দর স্টাফ কোয়ার্টার"
+     ]
+    },
+    {
+     "en": "Nikunja (Partial)",
+     "bn": "নিকুঞ্জ (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "nikunja airport",
+      "নিকুঞ্জ"
+     ]
+    }
+   ]
+  },
+  {
+   "en": "Khilkhet Police Station",
+   "bn": "খিলক্ষেত",
+   "aliases": [
+    "khilkhet police station",
+    "khilkhet ps",
+    "khilkhet thana",
+    "khilkhet",
+    "খিলক্ষেত থানা",
+    "খিলক্ষেত",
+    "খিলখেত",
+    "khil khet",
+    "khil khett",
+    "khilkkhet",
+    "khilkshet"
+   ],
+   "subAreas": [
+    {
+     "en": "Khilkhet Bazar",
+     "bn": "খিলক্ষেত বাজার",
+     "partial": false,
+     "aliases": [
+      "khilkhet bazar",
+      "khilkhet railgate",
+      "খিলক্ষেত বাজার"
+     ]
+    },
+    {
+     "en": "Nikunja 1",
+     "bn": "নিকুঞ্জ ১",
+     "partial": false,
+     "aliases": [
+      "nikunja 1",
+      "nikunja-1",
+      "nikunjo 1",
+      "নিকুঞ্জ ১",
+      "নিকুঞ্জ-১"
+     ]
+    },
+    {
+     "en": "Nikunja 2",
+     "bn": "নিকুঞ্জ ২",
+     "partial": false,
+     "aliases": [
+      "nikunja 2",
+      "nikunja-2",
+      "nikunjo 2",
+      "নিকুঞ্জ ২",
+      "নিকুঞ্জ-২"
+     ]
+    },
+    {
+     "en": "Namapara",
+     "bn": "নামাপাড়া",
+     "partial": false,
+     "aliases": [
+      "namapara khilkhet",
+      "khilkhet namapara",
+      "নামাপাড়া খিলক্ষেত",
+      "নামাপাড়া"
+     ]
+    },
+    {
+     "en": "Pukurpar",
+     "bn": "পুকুরপাড়",
+     "partial": false,
+     "aliases": [
+      "pukurpar",
+      "pukur par",
+      "পুকুরপাড়"
+     ]
+    },
+    {
+     "en": "Patira",
+     "bn": "পাতিরা",
+     "partial": false,
+     "aliases": [
+      "patira",
+      "পাতিরা"
+     ]
+    },
+    {
+     "en": "Joar Sahara (Partial)",
+     "bn": "জোয়ার সাহারা (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "joar sahara",
+      "jowar sahara",
+      "জোয়ার সাহারা",
+      "জোয়ার সাহারা"
+     ]
+    },
+    {
+     "en": "Khilkhet Residential Area",
+     "bn": "খিলক্ষেত আবাসিক এলাকা",
+     "partial": false,
+     "aliases": [
+      "khilkhet residential area",
+      "khilkhet r/a",
+      "খিলক্ষেত আবাসিক এলাকা",
+      "খিলক্ষেত আবাসিক"
+     ]
+    }
+   ]
+  },
+  {
+   "en": "Bhatara Police Station",
+   "bn": "ভাটারা",
+   "aliases": [
+    "bhatara police station",
+    "bhatara ps",
+    "bhatara thana",
+    "bhatara",
+    "vatara police station",
+    "vatara ps",
+    "vatara thana",
+    "vatara",
+    "ভাটারা থানা",
+    "ভাটারা",
+    "vhatara"
+   ],
+   "subAreas": [
+    {
+     "en": "Bashundhara Residential Area",
+     "bn": "বসুন্ধরা আবাসিক এলাকা",
+     "partial": false,
+     "aliases": [
+      "bashundhara residential area",
+      "bashundhara residential",
+      "bashundhara r/a",
+      "bashundhara ra",
+      "bashundhara",
+      "bashundhara block",
+      "evercare hospital area",
+      "বসুন্ধরা আবাসিক এলাকা",
+      "বসুন্ধরা আবাসিক",
+      "বসুন্ধরা",
+      "বসুন্ধরা আর/এ"
+     ]
+    },
+    {
+     "en": "Shahjadpur",
+     "bn": "শাহজাদপুর",
+     "partial": false,
+     "aliases": [
+      "shahjadpur bhatara",
+      "shahzadpur bhatara",
+      "শাহজাদপুর"
+     ]
+    },
+    {
+     "en": "Nurerchala",
+     "bn": "নুরেরচালা",
+     "partial": false,
+     "aliases": [
+      "nurerchala",
+      "nurer chala",
+      "নুরেরচালা",
+      "নূরের চালা"
+     ]
+    },
+    {
+     "en": "Beraid",
+     "bn": "বেরাইদ",
+     "partial": false,
+     "aliases": [
+      "beraid",
+      "beraed",
+      "বেরাইদ"
+     ]
+    },
+    {
+     "en": "Satarkul",
+     "bn": "সাতারকুল",
+     "partial": false,
+     "aliases": [
+      "satarkul",
+      "satar kul",
+      "সাতারকুল",
+      "সাঁতারকুল"
+     ]
+    },
+    {
+     "en": "Jagannathpur",
+     "bn": "জগন্নাথপুর",
+     "partial": false,
+     "aliases": [
+      "jagannathpur",
+      "jogonnathpur",
+      "জগন্নাথপুর"
+     ]
+    },
+    {
+     "en": "Notun Bazar (Partial)",
+     "bn": "নতুন বাজার (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "notun bazar",
+      "natun bazar",
+      "notunbazar",
+      "নতুন বাজার"
+     ]
+    },
+    {
+     "en": "Merul Badda (Partial)",
+     "bn": "মেরুল বাড্ডা (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "merul badda bhatara",
+      "মেরুল বাড্ডা"
+     ]
+    }
+   ]
+  },
+  {
+   "en": "Badda Police Station",
+   "bn": "বাড্ডা",
+   "aliases": [
+    "badda police station",
+    "badda ps",
+    "badda thana",
+    "badda",
+    "বাড্ডা থানা",
+    "বাড্ডা"
+   ],
+   "subAreas": [
+    {
+     "en": "North Badda",
+     "bn": "উত্তর বাড্ডা",
+     "partial": false,
+     "aliases": [
+      "north badda",
+      "uttar badda",
+      "উত্তর বাড্ডা"
+     ]
+    },
+    {
+     "en": "Middle Badda",
+     "bn": "মধ্য বাড্ডা",
+     "partial": false,
+     "aliases": [
+      "middle badda",
+      "moddho badda",
+      "মধ্য বাড্ডা"
+     ]
+    },
+    {
+     "en": "South Badda",
+     "bn": "দক্ষিণ বাড্ডা",
+     "partial": false,
+     "aliases": [
+      "south badda",
+      "dakshin badda",
+      "দক্ষিণ বাড্ডা"
+     ]
+    },
+    {
+     "en": "East Badda",
+     "bn": "পূর্ব বাড্ডা",
+     "partial": false,
+     "aliases": [
+      "east badda",
+      "purba badda",
+      "purbo badda",
+      "পূর্ব বাড্ডা"
+     ]
+    },
+    {
+     "en": "Merul Badda",
+     "bn": "মেরুল বাড্ডা",
+     "partial": false,
+     "aliases": [
+      "merul badda",
+      "merul",
+      "brac university merul",
+      "মেরুল বাড্ডা",
+      "মেরুল"
+     ]
+    },
+    {
+     "en": "Uttar Badda",
+     "bn": "উত্তর বাড্ডা",
+     "partial": false,
+     "aliases": [
+      "uttar badda",
+      "north badda"
+     ]
+    },
+    {
+     "en": "DIT Project",
+     "bn": "ডিআইটি প্রজেক্ট",
+     "partial": false,
+     "aliases": [
+      "dit project",
+      "dit project badda",
+      "dit badda",
+      "ডিআইটি প্রজেক্ট",
+      "ডিআইটি প্রজেক্ট বাড্ডা"
+     ]
+    },
+    {
+     "en": "Aftabnagar (Partial)",
+     "bn": "আফতাবনগর (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "aftabnagar",
+      "aftab nagar",
+      "east west university aftabnagar",
+      "আফতাবনগর",
+      "আফতাব নগর"
+     ]
+    },
+    {
+     "en": "Badda Link Road",
+     "bn": "বাড্ডা লিংক রোড",
+     "partial": false,
+     "aliases": [
+      "badda link road",
+      "link road badda",
+      "বাড্ডা লিংক রোড"
+     ]
+    }
+   ]
+  },
+  {
+   "en": "Gulshan Police Station",
+   "bn": "গুলশান",
+   "aliases": [
+    "gulshan police station",
+    "gulshan ps",
+    "gulshan thana",
+    "gulshan",
+    "গুলশান থানা",
+    "গুলশান",
+    "gulshaan",
+    "gul san",
+    "gulshon"
+   ],
+   "subAreas": [
+    {
+     "en": "Gulshan 1",
+     "bn": "গুলশান ১",
+     "partial": false,
+     "aliases": [
+      "gulshan 1",
+      "gulshan-1",
+      "gulshan 1 circle",
+      "গুলশান ১",
+      "গুলশান-১"
+     ]
+    },
+    {
+     "en": "Gulshan 2",
+     "bn": "গুলশান ২",
+     "partial": false,
+     "aliases": [
+      "gulshan 2",
+      "gulshan-2",
+      "gulshan 2 circle",
+      "গুলশান ২",
+      "গুলশান-২"
+     ]
+    },
+    {
+     "en": "Baridhara",
+     "bn": "বারিধারা",
+     "partial": false,
+     "aliases": [
+      "baridhara",
+      "baridhara residential",
+      "বারিধারা"
+     ]
+    },
+    {
+     "en": "Baridhara Diplomatic Zone",
+     "bn": "বারিধারা ডিপ্লোমেটিক জোন",
+     "partial": false,
+     "aliases": [
+      "baridhara diplomatic zone",
+      "diplomatic zone baridhara",
+      "বারিধারা ডিপ্লোমেটিক জোন"
+     ]
+    },
+    {
+     "en": "Niketan",
+     "bn": "নিকেতন",
+     "partial": false,
+     "aliases": [
+      "niketan",
+      "niketan gulshan",
+      "niketan block",
+      "নিকেতন"
+     ]
+    },
+    {
+     "en": "Shahjadpur (Partial)",
+     "bn": "শাহজাদপুর (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "shahjadpur gulshan",
+      "শাহজাদপুর"
+     ]
+    },
+    {
+     "en": "Gulshan Avenue",
+     "bn": "গুলশান অ্যাভিনিউ",
+     "partial": false,
+     "aliases": [
+      "gulshan avenue",
+      "gulshan road",
+      "গুলশান অ্যাভিনিউ",
+      "গুলশান এভিনিউ"
+     ]
+    },
+    {
+     "en": "Police Plaza Area",
+     "bn": "পুলিশ প্লাজা এলাকা",
+     "partial": false,
+     "aliases": [
+      "police plaza area",
+      "police plaza concord",
+      "police plaza",
+      "পুলিশ প্লাজা এলাকা",
+      "পুলিশ প্লাজা"
+     ]
+    }
+   ]
+  },
+  {
+   "en": "Banani Police Station",
+   "bn": "বনানী",
+   "aliases": [
+    "banani police station",
+    "banani ps",
+    "banani thana",
+    "banani",
+    "বনানী থানা",
+    "বনানী",
+    "bonani",
+    "bananee",
+    "bonanee"
+   ],
+   "subAreas": [
+    {
+     "en": "Banani",
+     "bn": "বনানী",
+     "partial": false,
+     "aliases": [
+      "banani",
+      "banani area",
+      "বনানী"
+     ]
+    },
+    {
+     "en": "Banani DOHS",
+     "bn": "বনানী ডিওএইচএস",
+     "partial": false,
+     "aliases": [
+      "banani dohs",
+      "dohs banani",
+      "বনানী ডিওএইচএস",
+      "বনানী ডিওএইচএস এলাকা"
+     ]
+    },
+    {
+     "en": "Chairman Bari",
+     "bn": "চেয়ারম্যানবাড়ি",
+     "partial": false,
+     "aliases": [
+      "chairman bari",
+      "chairmanbari",
+      "chairman bari banani",
+      "চেয়ারম্যানবাড়ি",
+      "চেয়ারম্যান বাড়ী"
+     ]
+    },
+    {
+     "en": "Kakoli",
+     "bn": "কাকলী",
+     "partial": false,
+     "aliases": [
+      "kakoli",
+      "kakoli crossing",
+      "kakoli mor",
+      "কাকলী",
+      "কাকলি"
+     ]
+    },
+    {
+     "en": "Mohakhali (Partial)",
+     "bn": "মহাখালী (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "mohakhali banani",
+      "mohakhali amtoli",
+      "amtoli mohakhali",
+      "wireless gate",
+      "মহাখালী",
+      "মহাকালী"
+     ]
+    },
+    {
+     "en": "Korail (Partial)",
+     "bn": "কড়াইল (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "korail",
+      "korail bosti",
+      "কড়াইল"
+     ]
+    },
+    {
+     "en": "Banani Road 11",
+     "bn": "বনানী রোড ১১",
+     "partial": false,
+     "aliases": [
+      "banani road 11",
+      "road 11 banani",
+      "banani 11",
+      "বনানী রোড ১১",
+      "রোড ১১ বনানী"
+     ]
+    },
+    {
+     "en": "Banani Road 27",
+     "bn": "বনানী রোড ২৭",
+     "partial": false,
+     "aliases": [
+      "banani road 27",
+      "road 27 banani",
+      "banani 27",
+      "বনানী রোড ২৭",
+      "রোড ২৭ বনানী"
+     ]
+    }
+   ]
+  },
+  {
+   "en": "Pallabi Police Station",
+   "bn": "পল্লবী",
+   "aliases": [
+    "pallabi police station",
+    "pallabi ps",
+    "pallabi thana",
+    "pallabi",
+    "পল্লবী থানা",
+    "পল্লবী",
+    "পল্লবি",
+    "pollobi",
+    "pallobi",
+    "pollabi"
+   ],
+   "subAreas": [
+    {
+     "en": "Pallabi",
+     "bn": "পল্লবী",
+     "partial": false,
+     "aliases": [
+      "pallabi",
+      "pallabi area",
+      "পল্লবী"
+     ]
+    },
+    {
+     "en": "Mirpur 11",
+     "bn": "মিরপুর ১১",
+     "partial": false,
+     "aliases": [
+      "mirpur 11",
+      "mirpur-11",
+      "sec 11 mirpur",
+      "মিরপুর ১১",
+      "মিরপুর-১১"
+     ]
+    },
+    {
+     "en": "Mirpur 12",
+     "bn": "মিরপুর ১২",
+     "partial": false,
+     "aliases": [
+      "mirpur 12",
+      "mirpur-12",
+      "sec 12 mirpur",
+      "মিরপুর ১২",
+      "মিরপুর-১২"
+     ]
+    },
+    {
+     "en": "Duaripara",
+     "bn": "দুয়ারীপাড়া",
+     "partial": false,
+     "aliases": [
+      "duaripara",
+      "duari para",
+      "দুয়ারীপাড়া",
+      "দুয়ারিপাড়া"
+     ]
+    },
+    {
+     "en": "Baunia",
+     "bn": "বাউনিয়া",
+     "partial": false,
+     "aliases": [
+      "baunia pallabi",
+      "bauniabadh",
+      "বাউনিয়া",
+      "বাউনিয়াবাঁধ"
+     ]
+    },
+    {
+     "en": "Muslim Bazar",
+     "bn": "মুসলিম বাজার",
+     "partial": false,
+     "aliases": [
+      "muslim bazar",
+      "muslim bazar pallabi",
+      "মুসলিম বাজার"
+     ]
+    },
+    {
+     "en": "Pallabi Residential Area",
+     "bn": "পল্লবী আবাসিক এলাকা",
+     "partial": false,
+     "aliases": [
+      "pallabi residential area",
+      "pallabi r/a",
+      "pallabi extension",
+      "পল্লবী আবাসিক এলাকা"
+     ]
+    }
+   ]
+  },
+  {
+   "en": "Rupnagar Police Station",
+   "bn": "রূপনগর",
+   "aliases": [
+    "rupnagar police station",
+    "rupnagar ps",
+    "rupnagar thana",
+    "rupnagar",
+    "রূপনগর থানা",
+    "রূপনগর",
+    "রুপনগর",
+    "rup nagar",
+    "rup nogor",
+    "roop nagar",
+    "roop nogor",
+    "rupnogor"
+   ],
+   "subAreas": [
+    {
+     "en": "Rupnagar Residential Area",
+     "bn": "রূপনগর আবাসিক এলাকা",
+     "partial": false,
+     "aliases": [
+      "rupnagar residential area",
+      "rupnagar residential",
+      "রূপনগর আবাসিক এলাকা",
+      "রূপনগর আবাসিক"
+     ]
+    },
+    {
+     "en": "Rupnagar R/A",
+     "bn": "রূপনগর আর/এ",
+     "partial": false,
+     "aliases": [
+      "rupnagar r/a",
+      "rupnagar ra",
+      "রূপনগর আর/এ",
+      "রূপনগর আর এ"
+     ]
+    },
+    {
+     "en": "Shialbari",
+     "bn": "শিয়ালবাড়ি",
+     "partial": false,
+     "aliases": [
+      "shialbari",
+      "shiyal bari",
+      "শিয়ালবাড়ি",
+      "শিয়ালবাড়ী"
+     ]
+    },
+    {
+     "en": "Beribadh",
+     "bn": "বেড়িবাঁধ",
+     "partial": false,
+     "aliases": [
+      "beribadh rupnagar",
+      "বেড়িবাঁধ রূপনগর",
+      "বেড়িবাঁধ"
+     ]
+    },
+    {
+     "en": "Muslim Bazar (Partial)",
+     "bn": "মুসলিম বাজার (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "muslim bazar rupnagar",
+      "মুসলিম বাজার"
+     ]
+    },
+    {
+     "en": "Mirpur 7 (Partial)",
+     "bn": "মিরপুর ৭ (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "mirpur 7",
+      "mirpur section 7",
+      "মিরপুর ৭",
+      "মিরপুর-৭"
+     ]
+    },
+    {
+     "en": "Duaripara (Partial)",
+     "bn": "দুয়ারীপাড়া (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "duaripara rupnagar",
+      "দুয়ারীপাড়া"
+     ]
+    }
+   ]
+  },
+  {
+   "en": "Kafrul Police Station",
+   "bn": "কাফরুল",
+   "aliases": [
+    "kafrul police station",
+    "kafrul ps",
+    "kafrul thana",
+    "kafrul",
+    "কাফরুল থানা",
+    "কাফরুল",
+    "kaf rul",
+    "kafrool"
+   ],
+   "subAreas": [
+    {
+     "en": "Kafrul",
+     "bn": "কাফরুল",
+     "partial": false,
+     "aliases": [
+      "kafrul",
+      "কাফরুল"
+     ]
+    },
+    {
+     "en": "Ibrahimpur",
+     "bn": "ইব্রাহিমপুর",
+     "partial": false,
+     "aliases": [
+      "ibrahimpur",
+      "ibrahim pur",
+      "ইব্রাহিমপুর",
+      "ইব্রাহীমপুর"
+     ]
+    },
+    {
+     "en": "Shewrapara (Partial)",
+     "bn": "শেওড়াপাড়া (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "shewrapara",
+      "east shewrapara",
+      "shewra para",
+      "শেওড়াপাড়া",
+      "পূর্ব শেওড়াপাড়া"
+     ]
+    },
+    {
+     "en": "Taltola",
+     "bn": "তালতলা",
+     "partial": false,
+     "aliases": [
+      "taltola kafrul",
+      "taltala kafrul",
+      "taltola",
+      "তালতলা কাফরুল",
+      "তালতলা"
+     ]
+    },
+    {
+     "en": "Mirpur 14",
+     "bn": "মিরপুর ১৪",
+     "partial": false,
+     "aliases": [
+      "mirpur 14",
+      "mirpur-14",
+      "sec 14 mirpur",
+      "মিরপুর ১৪",
+      "মিরপুর-১৪"
+     ]
+    },
+    {
+     "en": "East Kafrul",
+     "bn": "পূর্ব কাফরুল",
+     "partial": false,
+     "aliases": [
+      "east kafrul",
+      "purba kafrul",
+      "পূর্ব কাফরুল"
+     ]
+    },
+    {
+     "en": "Kafrul Residential Area",
+     "bn": "কাফরুল আবাসিক এলাকা",
+     "partial": false,
+     "aliases": [
+      "kafrul residential area",
+      "kafrul r/a",
+      "কাফরুল আবাসিক এলাকা"
+     ]
+    }
+   ]
+  },
+  {
+   "en": "Tongi West Police Station",
+   "bn": "টঙ্গী পশ্চিম",
+   "aliases": [
+    "tongi west police station",
+    "tongi west ps",
+    "tongi west thana",
+    "tongi west",
+    "tongi paschim",
+    "tongi poschim",
+    "টঙ্গী পশ্চিম থানা",
+    "টঙ্গী পশ্চিম",
+    "টঙ্গি পশ্চিম",
+    "tongi poshchim",
+    "tongi pashchim",
+    "tongi poschhim",
+    "tongi pashchhim"
+   ],
+   "subAreas": [
+    {
+     "en": "Ershad Nagar",
+     "bn": "এরশাদনগর",
+     "partial": false,
+     "aliases": [
+      "ershad nagar",
+      "ershadnagar",
+      "এরশাদনগর",
+      "এরশাদ নগর"
+     ]
+    },
+    {
+     "en": "Tongi Industrial Area",
+     "bn": "টঙ্গী শিল্প এলাকা",
+     "partial": false,
+     "aliases": [
+      "tongi industrial area",
+      "tongi industrial",
+      "টঙ্গী শিল্প এলাকা"
+     ]
+    },
+    {
+     "en": "Mill Gate",
+     "bn": "মিলগেট",
+     "partial": false,
+     "aliases": [
+      "mill gate",
+      "millgate",
+      "milgate",
+      "মিলগেট",
+      "মিল গেট"
+     ]
+    },
+    {
+     "en": "Tongi BSCIC Industrial Area",
+     "bn": "টঙ্গী বিসিক শিল্পনগরী",
+     "partial": false,
+     "aliases": [
+      "tongi bscic industrial area",
+      "tongi bscic",
+      "bscic tongi",
+      "টঙ্গী বিসিক শিল্পনগরী",
+      "টঙ্গী বিসিক"
+     ]
+    },
+    {
+     "en": "Tongi West Residential Area",
+     "bn": "টঙ্গী পশ্চিম আবাসিক এলাকা",
+     "partial": false,
+     "aliases": [
+      "tongi west residential",
+      "tongi west r/a",
+      "টঙ্গী পশ্চিম আবাসিক এলাকা"
+     ]
+    },
+    {
+     "en": "Station Road (Partial)",
+     "bn": "স্টেশন রোড (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "station road tongi west",
+      "স্টেশন রোড পশ্চিম"
+     ]
+    },
+    {
+     "en": "Tongi Bazar (Partial)",
+     "bn": "টঙ্গী বাজার (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "tongi bazar west",
+      "টঙ্গী বাজার"
+     ]
+    }
+   ]
+  },
+  {
+   "en": "Rampura Police Station",
+   "bn": "রামপুরা",
+   "aliases": [
+    "rampura police station",
+    "rampura ps",
+    "rampura thana",
+    "rampura",
+    "রামপুরা থানা",
+    "রামপুরা",
+    "ram pura",
+    "rampora"
+   ],
+   "subAreas": [
+    {
+     "en": "Rampura",
+     "bn": "রামপুরা",
+     "partial": false,
+     "aliases": [
+      "rampura",
+      "rampura area",
+      "রামপুরা"
+     ]
+    },
+    {
+     "en": "East Rampura",
+     "bn": "পূর্ব রামপুরা",
+     "partial": false,
+     "aliases": [
+      "east rampura",
+      "purba rampura",
+      "purbo rampura",
+      "পূর্ব রামপুরা"
+     ]
+    },
+    {
+     "en": "West Rampura",
+     "bn": "পশ্চিম রামপুরা",
+     "partial": false,
+     "aliases": [
+      "west rampura",
+      "paschim rampura",
+      "poschim rampura",
+      "পশ্চিম রামপুরা"
+     ]
+    },
+    {
+     "en": "TV Centre",
+     "bn": "টিভি সেন্টার",
+     "partial": false,
+     "aliases": [
+      "tv centre",
+      "tv center",
+      "rampura tv center",
+      "btv rampura",
+      "টিভি সেন্টার",
+      "রামপুরা টিভি সেন্টার"
+     ]
+    },
+    {
+     "en": "WAPDA Road",
+     "bn": "ওয়াপদা রোড",
+     "partial": false,
+     "aliases": [
+      "wapda road",
+      "wapda road rampura",
+      "ওয়াপদা রোড",
+      "ওয়াপদা রোড"
+     ]
+    },
+    {
+     "en": "Rampura Bridge",
+     "bn": "রামপুরা ব্রিজ",
+     "partial": false,
+     "aliases": [
+      "rampura bridge",
+      "rampura briz",
+      "রামপুরা ব্রিজ",
+      "রামপুরা ব্রীজ"
+     ]
+    },
+    {
+     "en": "Ulan",
+     "bn": "উলন",
+     "partial": false,
+     "aliases": [
+      "ulan",
+      "ulan rampura",
+      "উলন"
+     ]
+    },
+    {
+     "en": "Bonoshree (Partial)",
+     "bn": "বনশ্রী (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "bonoshree",
+      "banasree",
+      "bonosree",
+      "banashree",
+      "বনশ্রী",
+      "বনশ্রী ব্লক"
+     ]
+    }
+   ]
+  },
+  {
+   "en": "Shah Ali Police Station",
+   "bn": "শাহ আলী",
+   "aliases": [
+    "shah ali police station",
+    "shah ali ps",
+    "shah ali thana",
+    "shah ali",
+    "shahali police station",
+    "shahali thana",
+    "shahali",
+    "শাহ আলী থানা",
+    "শাহ আলী",
+    "শাহআলী",
+    "shah aali",
+    "shah aly",
+    "sha ali",
+    "sah ali",
+    "shahalee"
+   ],
+   "subAreas": [
+    {
+     "en": "Mirpur 1",
+     "bn": "মিরপুর ১",
+     "partial": false,
+     "aliases": [
+      "mirpur 1",
+      "mirpur-1",
+      "sec 1 mirpur",
+      "sony square",
+      "sony cinema",
+      "মিরপুর ১",
+      "মিরপুর-১",
+      "সনি স্কয়ার"
+     ]
+    },
+    {
+     "en": "Shah Ali Bagh",
+     "bn": "শাহ আলী বাগ",
+     "partial": false,
+     "aliases": [
+      "shah ali bagh",
+      "shah ali bag",
+      "shahali bagh",
+      "শাহ আলী বাগ",
+      "শাহআলী বাগ"
+     ]
+    },
+    {
+     "en": "Shah Ali Mazar",
+     "bn": "শাহ আলী মাজার",
+     "partial": false,
+     "aliases": [
+      "shah ali mazar",
+      "shahali mazar",
+      "শাহ আলী মাজার"
+     ]
+    },
+    {
+     "en": "Mazar Road",
+     "bn": "মাজার রোড",
+     "partial": false,
+     "aliases": [
+      "mazar road mirpur",
+      "mazar road",
+      "মাজার রোড"
+     ]
+    },
+    {
+     "en": "Gabtoli (Partial)",
+     "bn": "গাবতলী (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "gabtoli",
+      "gabtali",
+      "গাবতলী"
+     ]
+    },
+    {
+     "en": "Gudaraghat",
+     "bn": "গুদারাঘাট",
+     "partial": false,
+     "aliases": [
+      "gudaraghat",
+      "gudara ghat",
+      "গুদারাঘাট"
+     ]
+    },
+    {
+     "en": "Technical Area (Partial)",
+     "bn": "টেকনিক্যাল এলাকা (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "technical area",
+      "technical mor",
+      "mirpur technical",
+      "টেকনিক্যাল এলাকা",
+      "টেকনিক্যাল"
+     ]
+    },
+    {
+     "en": "Darus Salam Road (Partial)",
+     "bn": "দারুস সালাম রোড (আংশিক)",
+     "partial": true,
+     "aliases": [
+      "darus salam road",
+      "darussalam road",
+      "দারুস সালাম রোড"
+     ]
+    }
+   ]
+  },
+  {
+   "en": "Cantonment Police Station",
+   "bn": "ক্যান্টনমেন্ট",
+   "aliases": [
+    "cantonment police station",
+    "cantonment ps",
+    "cantonment thana",
+    "cantonment",
+    "kantonment",
+    "kantonment thana",
+    "dhaka cantonment thana",
+    "ক্যান্টনমেন্ট থানা",
+    "ক্যান্টনমেন্ট",
+    "ঢাকা ক্যান্টনমেন্ট থানা"
+   ],
+   "subAreas": [
+    {
+     "en": "Dhaka Cantonment",
+     "bn": "ঢাকা ক্যান্টনমেন্ট",
+     "partial": false,
+     "aliases": [
+      "dhaka cantonment",
+      "dhaka kantonment",
+      "ঢাকা ক্যান্টনমেন্ট"
+     ]
+    },
+    {
+     "en": "Kachukhet",
+     "bn": "কচুক্ষেত",
+     "partial": false,
+     "aliases": [
+      "kachukhet",
+      "kochukhet",
+      "কচুক্ষেত"
+     ]
+    },
+    {
+     "en": "Kachukhet Bazar",
+     "bn": "কচুক্ষেত বাজার",
+     "partial": false,
+     "aliases": [
+      "kachukhet bazar",
+      "kochukhet bazar",
+      "কচুক্ষেত বাজার"
+     ]
+    },
+    {
+     "en": "Matikata",
+     "bn": "মাটিকাটা",
+     "partial": false,
+     "aliases": [
+      "matikata",
+      "mati kata",
+      "মাটিকাটা"
+     ]
+    },
+    {
+     "en": "Matikata Bazar",
+     "bn": "মাটিকাটা বাজার",
+     "partial": false,
+     "aliases": [
+      "matikata bazar",
+      "মাটিকাটা বাজার"
+     ]
+    },
+    {
+     "en": "Manikdi",
+     "bn": "মানিকদী",
+     "partial": false,
+     "aliases": [
+      "manikdi",
+      "manikdee",
+      "মানিকদী",
+      "মানিকদি"
+     ]
+    },
+    {
+     "en": "Manikdi Bazar",
+     "bn": "মানিকদী বাজার",
+     "partial": false,
+     "aliases": [
+      "manikdi bazar",
+      "মানিকদী বাজার",
+      "মানিকদি বাজার"
+     ]
+    },
+    {
+     "en": "Baunia",
+     "bn": "বাউনিয়া",
+     "partial": false,
+     "aliases": [
+      "baunia cantonment",
+      "baunia badh",
+      "বাউনিয়া বাঁধ"
+     ]
+    },
+    {
+     "en": "Baunia Bazar",
+     "bn": "বাউনিয়া বাজার",
+     "partial": false,
+     "aliases": [
+      "baunia bazar",
+      "বাউনিয়া বাজার"
+     ]
+    },
+    {
+     "en": "ECB Chattar",
+     "bn": "ইসিবি চত্বর",
+     "partial": false,
+     "aliases": [
+      "ecb chattar",
+      "ecb chottor",
+      "ecb circle",
+      "ecb",
+      "ইসিবি চত্বর",
+      "ইসিবি"
+     ]
+    },
+    {
+     "en": "ECB Chattar Residential Area",
+     "bn": "ইসিবি চত্বর আবাসিক এলাকা",
+     "partial": false,
+     "aliases": [
+      "ecb chattar residential area",
+      "ecb residential",
+      "ইসিবি চত্বর আবাসিক এলাকা"
+     ]
+    },
+    {
+     "en": "Mirpur DOHS",
+     "bn": "মিরপুর ডিওএইচএস",
+     "partial": false,
+     "aliases": [
+      "mirpur dohs",
+      "mirpur d.o.h.s",
+      "মিরপুর ডিওএইচএস",
+      "মিরপুর ডিওএইচএস"
+     ]
+    },
+    {
+     "en": "Dhaka DOHS",
+     "bn": "ঢাকা ডিওএইচএস",
+     "partial": false,
+     "aliases": [
+      "dhaka dohs",
+      "dhaka d.o.h.s",
+      "ঢাকা ডিওএইচএস"
+     ]
+    },
+    {
+     "en": "Banani DOHS",
+     "bn": "বনানী ডিওএইচএস",
+     "partial": false,
+     "aliases": [
+      "banani dohs",
+      "banani d.o.h.s",
+      "বনানী ডিওএইচএস"
+     ]
+    },
+    {
+     "en": "Baridhara DOHS",
+     "bn": "বারিধারা ডিওএইচএস",
+     "partial": false,
+     "aliases": [
+      "baridhara dohs",
+      "baridhara d.o.h.s",
+      "বারিধারা ডিওএইচএস"
+     ]
+    },
+    {
+     "en": "MES",
+     "bn": "এমইএস",
+     "partial": false,
+     "aliases": [
+      "mes",
+      "mes cantonment",
+      "mes colony",
+      "এমইএস"
+     ]
+    },
+    {
+     "en": "MES Bazar",
+     "bn": "এমইএস বাজার",
+     "partial": false,
+     "aliases": [
+      "mes bazar",
+      "এমইএস বাজার"
+     ]
+    },
+    {
+     "en": "Jahangir Gate",
+     "bn": "জাহাঙ্গীর গেট",
+     "partial": false,
+     "aliases": [
+      "jahangir gate",
+      "jahangirgate",
+      "জাহাঙ্গীর গেট",
+      "জাহাঙ্গীরগেট"
+     ]
+    },
+    {
+     "en": "Sainik Club",
+     "bn": "সৈনিক ক্লাব",
+     "partial": false,
+     "aliases": [
+      "sainik club",
+      "soinik club",
+      "সৈনিক ক্লাব"
+     ]
+    },
+    {
+     "en": "Shaheed Ramiz Uddin Cantonment School Area",
+     "bn": "শহীদ রমিজ উদ্দিন ক্যান্টনমেন্ট স্কুল এলাকা",
+     "partial": false,
+     "aliases": [
+      "shaheed ramiz uddin",
+      "ramiz uddin school",
+      "shaheed ramiz uddin cantonment school",
+      "শহীদ রমিজ উদ্দিন",
+      "শহীদ রমিজ উদ্দিন ক্যান্টনমেন্ট স্কুল"
+     ]
+    },
+    {
+     "en": "Zia Colony",
+     "bn": "জিয়া কলোনি",
+     "partial": false,
+     "aliases": [
+      "zia colony",
+      "jia colony",
+      "জিয়া কলোনি",
+      "জিয়া কলোনী"
+     ]
+    },
+    {
+     "en": "Al-Helal Hospital Area",
+     "bn": "আল-হেলাল হাসপাতাল এলাকা",
+     "partial": false,
+     "aliases": [
+      "al-helal hospital",
+      "al helal hospital",
+      "al-helal",
+      "আল-হেলাল হাসপাতাল",
+      "আল হেলাল"
+     ]
+    },
+    {
+     "en": "CMH Area",
+     "bn": "সিএমএইচ এলাকা",
+     "partial": false,
+     "aliases": [
+      "cmh",
+      "cmh area",
+      "cmh hospital",
+      "combined military hospital",
+      "সিএমএইচ",
+      "সিএমএইচ হাসপাতাল"
+     ]
+    },
+    {
+     "en": "Army Golf Club Area",
+     "bn": "আর্মি গলফ ক্লাব এলাকা",
+     "partial": false,
+     "aliases": [
+      "army golf club",
+      "golf club cantonment",
+      "আর্মি গলফ ক্লাব"
+     ]
+    },
+    {
+     "en": "Cantonment Railway Station",
+     "bn": "ক্যান্টনমেন্ট রেলওয়ে স্টেশন",
+     "partial": false,
+     "aliases": [
+      "cantonment railway station",
+      "cantonment rail station",
+      "ক্যান্টনমেন্ট রেলওয়ে স্টেশন",
+      "ক্যান্টনমেন্ট স্টেশন"
+     ]
+    },
+    {
+     "en": "Cantonment Bazar",
+     "bn": "ক্যান্টনমেন্ট বাজার",
+     "partial": false,
+     "aliases": [
+      "cantonment bazar",
+      "cantonment market",
+      "ক্যান্টনমেন্ট বাজার"
+     ]
+    },
+    {
+     "en": "Cantonment Railway Colony",
+     "bn": "ক্যান্টনমেন্ট রেলওয়ে কলোনি",
+     "partial": false,
+     "aliases": [
+      "cantonment railway colony",
+      "railway colony cantonment",
+      "ক্যান্টনমেন্ট রেলওয়ে কলোনি"
+     ]
+    },
+    {
+     "en": "Bhashantek",
+     "bn": "ভাসানটেক",
+     "partial": false,
+     "aliases": [
+      "bhashantek",
+      "basantek",
+      "vashantek",
+      "ভাসানটেক"
+     ]
+    },
+    {
+     "en": "Bhashantek Bazar",
+     "bn": "ভাসানটেক বাজার",
+     "partial": false,
+     "aliases": [
+      "bhashantek bazar",
+      "basantek bazar",
+      "ভাসানটেক বাজার"
+     ]
+    },
+    {
+     "en": "Kalshi",
+     "bn": "কালশী",
+     "partial": false,
+     "aliases": [
+      "kalshi",
+      "kalshi flyover",
+      "kalshi mor",
+      "কালশী",
+      "কালসি"
+     ]
+    },
+    {
+     "en": "Cantonment Board Area",
+     "bn": "ক্যান্টনমেন্ট বোর্ড এলাকা",
+     "partial": false,
+     "aliases": [
+      "cantonment board",
+      "cantonment board area",
+      "ক্যান্টনমেন্ট বোর্ড",
+      "ক্যান্টনমেন্ট বোর্ড এলাকা"
+     ]
+    },
+    {
+     "en": "Cantonment Residential Area",
+     "bn": "সেনানিবাস আবাসিক এলাকা",
+     "partial": false,
+     "aliases": [
+      "cantonment residential area",
+      "cantonment residential",
+      "সেনানিবাস আবাসিক এলাকা",
+      "সেনানিবাস"
+     ]
+    }
+   ]
+  }
+ ],
+ "pathaoAreas": [
+  {
+   "en": "Dhanmondi",
+   "bn": "ধানমন্ডি"
+  },
+  {
+   "en": "Dhanmondi 27",
+   "bn": "ধানমন্ডি ২৭"
+  },
+  {
+   "en": "Dhanmondi 32",
+   "bn": "ধানমন্ডি ৩২"
+  },
+  {
+   "en": "Mohammadpur",
+   "bn": "মোহাম্মদপুর"
+  },
+  {
+   "en": "Mirpur 10",
+   "bn": "মিরপুর ১০"
+  },
+  {
+   "en": "Mirpur 2",
+   "bn": "মিরপুর ২"
+  },
+  {
+   "en": "Mirpur 6",
+   "bn": "মিরপুর ৬"
+  },
+  {
+   "en": "Mirpur Model Police Station",
+   "bn": "মিরপুর মডেল থানা"
+  },
+  {
+   "en": "Lalmatia",
+   "bn": "লালমাটিয়া"
+  },
+  {
+   "en": "Kalabagan",
+   "bn": "কলাবাগান"
+  },
+  {
+   "en": "New Market",
+   "bn": "নিউ মার্কেট"
+  },
+  {
+   "en": "Nilkhet",
+   "bn": "নীলক্ষেত"
+  },
+  {
+   "en": "Azimpur",
+   "bn": "আজিমপুর"
+  },
+  {
+   "en": "Motijheel",
+   "bn": "মতিঝিল"
+  },
+  {
+   "en": "Paltan",
+   "bn": "পল্টন"
+  },
+  {
+   "en": "Shahbagh",
+   "bn": "শাহবাগ"
+  },
+  {
+   "en": "Ramna",
+   "bn": "রমনা"
+  },
+  {
+   "en": "Khilgaon",
+   "bn": "খিলগাঁও"
+  },
+  {
+   "en": "Sabujbagh",
+   "bn": "সবুজবাগ"
+  },
+  {
+   "en": "Mugda",
+   "bn": "মুগদা"
+  },
+  {
+   "en": "Jatrabari",
+   "bn": "যাত্রাবাড়ী"
+  },
+  {
+   "en": "Demra",
+   "bn": "ডেমরা"
+  },
+  {
+   "en": "Kadamtali",
+   "bn": "কদমতলী"
+  },
+  {
+   "en": "Shyampur",
+   "bn": "শ্যামপুর"
+  },
+  {
+   "en": "Wari",
+   "bn": "ওয়ারী"
+  },
+  {
+   "en": "Sutrapur",
+   "bn": "সূত্রাপুর"
+  },
+  {
+   "en": "Kotwali",
+   "bn": "কোতোয়ালী"
+  },
+  {
+   "en": "Lalbagh",
+   "bn": "লালবাগ"
+  },
+  {
+   "en": "Chawkbazar",
+   "bn": "চকবাজার"
+  },
+  {
+   "en": "Kamrangirchar",
+   "bn": "কামরাঙ্গীরচর"
+  },
+  {
+   "en": "Keraniganj",
+   "bn": "কেরানীগঞ্জ"
+  },
+  {
+   "en": "Savar",
+   "bn": "সাভার"
+  },
+  {
+   "en": "Ashulia",
+   "bn": "আশুলিয়া"
+  },
+  {
+   "en": "Dhamrai",
+   "bn": "ধামরাই"
+  },
+  {
+   "en": "Gazipur Sadar",
+   "bn": "গাজীপুর সদর"
+  },
+  {
+   "en": "Joydebpur",
+   "bn": "জয়দেবপুর"
+  },
+  {
+   "en": "Chandana Chowrasta",
+   "bn": "চান্দনা চৌরাস্তা"
+  },
+  {
+   "en": "Narayanganj",
+   "bn": "নারায়ণগঞ্জ"
+  },
+  {
+   "en": "Fatullah",
+   "bn": "ফতুল্লা"
+  },
+  {
+   "en": "Siddhirganj",
+   "bn": "সিদ্ধিরগঞ্জ"
+  },
+  {
+   "en": "Malibagh",
+   "bn": "মালিবাগ"
+  },
+  {
+   "en": "Mouchak",
+   "bn": "মৌচাক"
+  },
+  {
+   "en": "Shantinagar",
+   "bn": "শান্তিনগর"
+  },
+  {
+   "en": "Chittagong",
+   "bn": "চট্টগ্রাম"
+  },
+  {
+   "en": "Sylhet",
+   "bn": "সিলেট"
+  }
+ ]
+}

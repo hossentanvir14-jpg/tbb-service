@@ -12,7 +12,7 @@ describe("Site content preserved from the original", () => {
   });
 
   it("every internal link points to an existing page", () => {
-    const internal = allLinks().filter((h) => h.startsWith("/") && h !== "/" && h !== "/break-portal");
+    const internal = allLinks().filter((h) => h.startsWith("/") && h !== "/");
     expect(internal.length).toBeGreaterThan(0);
     for (const h of internal) expect(getPage(h.slice(1)), h).toBeDefined();
   });
@@ -47,13 +47,10 @@ describe("Site content preserved from the original", () => {
     expect(home.resources.map((r) => r.label)).not.toContain("Paikarighor Delivery Charge");
   });
 
-  it("Break Portal sits above Special Offer Campaign and shows the live break portal", () => {
+  it("Delivery Courier Check sits above Special Offer Campaign", () => {
     const keys = Object.keys(home);
-    expect(keys.indexOf("breakPortal")).toBe(keys.indexOf("special") - 1);
-    expect(home.breakPortal).toEqual({
-      label: "Break Portal",
-      href: "/break-portal",
-      embed: "https://pushsell-break-portal.lovable.app/",
-    });
+    expect(keys.indexOf("courierCheck")).toBe(keys.indexOf("special") - 1);
+    expect(home.courierCheck).toEqual({ label: "Delivery Courier Check", href: "/delivery-courier-check" });
+    expect(keys).not.toContain("breakPortal");
   });
 });

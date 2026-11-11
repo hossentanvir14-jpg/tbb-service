@@ -170,10 +170,9 @@
 "href": "https://paikarighor.com/"
 }
 ],
-"breakPortal": {
-"label": "Break Portal",
-"href": "/break-portal",
-"embed": "https://pushsell-break-portal.lovable.app/"
+"courierCheck": {
+"label": "Delivery Courier Check",
+"href": "/delivery-courier-check"
 },
 "special": {
 "label": "Special Offer Campaign",

@@ -1,0 +1,180 @@
+import zones from "@/content/courier-zones.json";
+
+/**
+ * Delivery Courier Check — decides Hian Courier vs Pathao for an address.
+ * Zone data (19 Hian thanas with their areas, and known Pathao areas) lives in
+ * src/content/courier-zones.json; this file only holds the matching rules.
+ */
+
+export type Courier = "Hian Courier" | "Pathao";
+export type SubArea = { en: string; bn: string; partial: boolean; aliases: string[] };
+export type HianThana = { en: string; bn: string; aliases: string[]; subAreas: SubArea[] };
+export type Place = { en: string; bn: string };
+export type CourierSource = { title: string; url: string };
+export type CourierResult = {
+  area: string;
+  thana: string | null;
+  courier: Courier | null;
+  reason: string;
+  sources: CourierSource[];
+};
+
+export const HIAN_THANAS = zones.hianThanas as HianThana[];
+export const PATHAO_AREAS = zones.pathaoAreas as Place[];
+
+/** Areas outside Dhaka city that Pathao serves even though they look nearby. */
+const PATHAO_FIRST: Place[] = [
+  { en: "Ashulia", bn: "আশুলিয়া" },
+  { en: "Savar", bn: "সাভার" },
+];
+
+export function normalizeAddress(s: string) {
+  return s
+    .toLowerCase()
+    .replace(/[\u200B-\u200D\uFEFF]/g, "")
+    .replace(/[,/\\#@()[\]_:;.'"\-।]+/g, " ")
+    .replace(/\bsec\b/g, "sector")
+    .replace(/\brd\b/g, "road")
+    .replace(/\bps\b/g, "police station")
+    .replace(/\bthana\b/g, "police station")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const patternCache = new Map<string, RegExp | null>();
+function termPattern(term: string) {
+  const t = normalizeAddress(term);
+  if (!t) return null;
+  const body = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s*");
+  return new RegExp(`(^|[^\\p{L}\\p{M}\\p{N}])${body}($|[^\\p{L}\\p{M}\\p{N}])`, "u");
+}
+function has(normalized: string, term: string) {
+  let p = patternCache.get(term);
+  if (p === undefined) {
+    p = termPattern(term);
+    patternCache.set(term, p);
+  }
+  return p ? p.test(normalized) : false;
+}
+
+/** Instant rule-based check. Returns null when the address matches no known area. */
+export function matchAddress(address: string): Omit<CourierResult, "sources"> | null {
+  const t = normalizeAddress(address);
+  if (!t) return null;
+
+  for (const z of PATHAO_FIRST)
+    if (has(t, z.en) || has(t, z.bn))
+      return { area: z.bn, thana: z.bn, courier: "Pathao", reason: `${z.bn} এলাকায় Pathao Courier সেবা দেয়।` };
+
+  for (const z of HIAN_THANAS)
+    if (has(t, z.bn) || has(t, `${z.bn} থানা`) || z.aliases.some((a) => has(t, a)))
+      return {
+        area: z.bn,
+        thana: z.bn,
+        courier: "Hian Courier",
+        reason: `${z.bn} থানা হিয়ান কুরিয়ারের নির্ধারিত ১৯টি থানার অন্তর্ভুক্ত।`,
+      };
+
+  let best: { z: HianThana; s: SubArea; len: number } | null = null;
+  for (const z of HIAN_THANAS)
+    for (const s of z.subAreas)
+      for (const term of [s.bn, s.bn.split(" (")[0] ?? s.bn, ...s.aliases]) {
+        const len = normalizeAddress(term).length;
+        if (has(t, term) && (!best || len > best.len)) best = { z, s, len };
+      }
+  if (best) {
+    const area = best.s.bn.split(" (")[0] ?? best.s.bn;
+    return {
+      area,
+      thana: best.z.bn,
+      courier: "Hian Courier",
+      reason: `${area} এলাকাটি ${best.z.bn} থানার আওতাভুক্ত, যা হিয়ান কুরিয়ার সেবা দেয়।${best.s.partial ? " (আংশিক এলাকা — নির্দিষ্ট ঠিকানা যাচাই করে নিন।)" : ""}`,
+    };
+  }
+
+  for (const z of PATHAO_AREAS)
+    if (has(t, z.en) || has(t, z.bn))
+      return { area: z.bn, thana: null, courier: "Pathao", reason: `${z.bn} নির্ধারিত ১৯টি থানার বাইরে, তাই Pathao Courier।` };
+
+  if (/(^|\s)tongi($|\s)/.test(t) || address.includes("টঙ্গী"))
+    return {
+      area: "টঙ্গী",
+      thana: "টঙ্গী পূর্ব / টঙ্গী পশ্চিম",
+      courier: "Hian Courier",
+      reason: "টঙ্গী এলাকা টঙ্গী পূর্ব ও পশ্চিম থানার আওতাভুক্ত — দুটিই হিয়ান কুরিয়ারের।",
+    };
+  if (/(^|\s)uttara($|\s)/.test(t) || address.includes("উত্তরা"))
+    return {
+      area: "উত্তরা",
+      thana: "উত্তরা পূর্ব / উত্তরা পশ্চিম",
+      courier: "Hian Courier",
+      reason: "উত্তরা এলাকা উত্তরা পূর্ব ও পশ্চিম থানার আওতাভুক্ত — দুটিই হিয়ান কুরিয়ারের।",
+    };
+  if (/(^|\s)nikunj[ao]($|\s)/.test(t) || address.includes("নিকুঞ্জ"))
+    return {
+      area: "নিকুঞ্জ",
+      thana: "খিলক্ষেত",
+      courier: "Hian Courier",
+      reason: "নিকুঞ্জ ১ ও ২ খিলক্ষেত থানার আওতাভুক্ত, যা হিয়ান কুরিয়ারের।",
+    };
+  return null;
+}
+
+/** Hian thanas named in a result, for the "এলাকাসমূহ" explanation box. */
+export function thanasInResult(r: Pick<CourierResult, "area" | "thana">) {
+  const t = `${r.thana ?? ""} ${r.area ?? ""}`.toLowerCase();
+  return HIAN_THANAS.filter(
+    (z) => t.includes(z.bn) || t.includes(z.en.toLowerCase().replace(" police station", "")),
+  );
+}
+
+export function findHianThana(name: string) {
+  const n = name.trim().toLowerCase();
+  if (!n) return undefined;
+  return HIAN_THANAS.find((z) => z.en.toLowerCase() === n || z.bn === name.trim());
+}
+
+/** Courier written in an order's Delivery Partner column. */
+export function partnerCourier(partner: string): Courier | null {
+  if (/hian|হিয়ান/i.test(partner)) return "Hian Courier";
+  if (/pathao|পাঠাও/i.test(partner)) return "Pathao";
+  return null;
+}
+
+export type BulkRow = {
+  invoice: string;
+  address: string;
+  partner: string;
+  expected: Courier;
+  thana: string | null;
+  match: boolean;
+};
+
+const findColumn = (cols: string[], re: RegExp) => cols.find((c) => re.test(c.replace(/^\uFEFF+/, "").trim()));
+
+/**
+ * Checks every order row: the expected courier comes from the address (unknown
+ * addresses default to Pathao) and is compared with the Delivery Partner column.
+ * Returns null when the Customer Address or Delivery Partner column is missing.
+ */
+export function checkOrderRows(rows: Record<string, unknown>[]): BulkRow[] | null {
+  const cols = Object.keys(rows[0] ?? {});
+  const addrCol = findColumn(cols, /^customer\s*address$|^address$|ঠিকানা/i);
+  const partnerCol = findColumn(cols, /^delivery\s*partner$|^courier$/i);
+  if (!addrCol || !partnerCol) return null;
+  const invoiceCol = findColumn(cols, /^invoice$/i);
+  return rows.map((row) => {
+    const address = String(row[addrCol] ?? "").replace(/\s+/g, " ").trim();
+    const partner = String(row[partnerCol] ?? "").trim();
+    const m = address ? matchAddress(address) : null;
+    const expected = m?.courier ?? "Pathao";
+    return {
+      invoice: invoiceCol ? String(row[invoiceCol] ?? "") : "",
+      address,
+      partner,
+      expected,
+      thana: m?.thana ?? null,
+      match: partnerCourier(partner) === expected,
+    };
+  });
+}
