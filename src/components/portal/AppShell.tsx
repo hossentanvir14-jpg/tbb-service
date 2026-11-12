@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { logoUrl, pages, SITE_NAME } from "@/lib/site";
+import { home, logoUrl, pages, SITE_NAME } from "@/lib/site";
 import { KIND_ICON } from "./kind-icons";
 import { SearchDialog } from "./SearchDialog";
 
@@ -37,9 +37,14 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
         {pages.map((p) => {
           const Icon = KIND_ICON[p.kind];
           const active = pathname === `/${p.slug}`;
+          const faceGroup = home.faqGroups.find((g) => g.links.some((l) => l.href === "/acne-pack-faq"));
+          const startsFaceGroup = faceGroup?.links[0]?.href === `/${p.slug}`;
           return (
+            <div key={p.slug}>
+              {startsFaceGroup && (
+                <div className="px-3 pb-1 pt-3 text-xs font-semibold text-sidebar-muted">{faceGroup.label}</div>
+              )}
             <Link
-              key={p.slug}
               to="/$slug"
               params={{ slug: p.slug }}
               onClick={onNavigate}
@@ -48,6 +53,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
               <Icon className={cn("size-3.5 shrink-0", active ? "" : "text-sidebar-muted")} />
               <span>{p.title}</span>
             </Link>
+            </div>
           );
         })}
       </div>

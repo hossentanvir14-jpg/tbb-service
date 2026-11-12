@@ -4,11 +4,13 @@ import { allLinks, getPage, home, imageUrl, pages } from "@/lib/site";
 
 // The portal must keep the original Google Site's structure and content.
 describe("Site content preserved from the original", () => {
-  it("keeps all 31 menu pages in the original menu order", () => {
-    expect(pages).toHaveLength(31);
-    expect(pages[0]?.title).toBe("সিক্রেট হেয়ার প্যাক");
-    expect(pages[15]?.title).toBe("Tag Definition");
-    expect(pages[30]?.title).toBe("Order On Hold Reason Guidelines for Up-Sell Team");
+  it("keeps the 31 original menu pages in order and adds one Acne FAQ", () => {
+    expect(pages).toHaveLength(32);
+    const original = pages.filter((p) => p.slug !== "acne-pack-faq");
+    expect(original).toHaveLength(31);
+    expect(original[0]?.title).toBe("সিক্রেট হেয়ার প্যাক");
+    expect(original[15]?.title).toBe("Tag Definition");
+    expect(original[30]?.title).toBe("Order On Hold Reason Guidelines for Up-Sell Team");
   });
 
   it("every internal link points to an existing page", () => {
