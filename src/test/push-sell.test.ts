@@ -48,15 +48,15 @@ describe("Push-Sell offers", () => {
 });
 
 describe("Homepage card order", () => {
-  it("Acne Free Consultancy sits right below Push-Sell Break Portal, followed by the only offer slab", () => {
+  it("Push-Sell Break Portal takes the old 18-offer card's place, right below Acne Free Consultancy", () => {
     const keys = Object.keys(home);
     const at = keys.indexOf("special");
-    expect(keys.slice(at, at + 4)).toEqual(["special", "breakPortal", "acneConsultancy", "pushSellCampaign"]);
+    expect(keys.slice(at, at + 3)).toEqual(["special", "acneConsultancy", "breakPortal"]);
     expect(keys).not.toContain("pushSellOffer");
     expect(home.acneConsultancy.href).toBe("/acne-free-consultancy");
   });
 
-  it("the campaign page exists and the old Push-Sell Offer URL redirects to it", async () => {
+  it("the hidden 18-offer page still exists and the old Push-Sell Offer URL redirects to it", async () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes(home.pushSellCampaign.href).at(-1)?.routeId).toBe("/push-sell-offer-campaign");
     await router.navigate({ to: "/push-sell-offers" });

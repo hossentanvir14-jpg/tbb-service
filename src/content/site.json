@@ -179,16 +179,16 @@
 "href": "/delivery-courier-check"
 },
 "special": {
-"label": "Up-Sell অফার ক্যাম্পেইন",
+"label": "Push-Sell Offer Campaign",
 "href": "/special-offer-campaign"
-},
-"breakPortal": {
-"label": "Push-Sell Break Portal",
-"href": "https://pushsell-break-portal.lovable.app/"
 },
 "acneConsultancy": {
 "label": "Acne Free Consultancy",
 "href": "/acne-free-consultancy"
+},
+"breakPortal": {
+"label": "Push-Sell Break Portal",
+"href": "https://pushsell-break-portal.lovable.app/"
 },
 "pushSellCampaign": {
 "label": "Push-Sell Offer Campaign",
@@ -13803,8 +13803,8 @@
 },
 {
 "slug": "special-offer-campaign",
-"title": "Up-Sell অফার ক্যাম্পেইন",
-"pageTitle": "Up-Sell অফার ক্যাম্পেইন",
+"title": "Push-Sell Offer Campaign",
+"pageTitle": "Push-Sell Offer Campaign",
 "kind": "offer",
 "source": "https://sites.google.com/view/paikarighorfaq/home/special-offer-campaign",
 "nodes": [

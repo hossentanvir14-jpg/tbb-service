@@ -49,16 +49,16 @@ describe("Site content preserved from the original", () => {
     expect(home.resources.map((r) => r.label)).not.toContain("Paikarighor Delivery Charge");
   });
 
-  it("Delivery Partner Check sits above Up-Sell অফার ক্যাম্পেইন and keeps its old URL", () => {
+  it("Delivery Partner Check sits above Push-Sell Offer Campaign and keeps its old URL", () => {
     const keys = Object.keys(home);
     expect(keys.indexOf("courierCheck")).toBe(keys.indexOf("special") - 1);
     expect(home.courierCheck).toEqual({ label: "Delivery Partner Check", href: "/delivery-courier-check" });
     expect(JSON.stringify(home)).not.toContain("Delivery Courier Check");
   });
 
-  it("Push-Sell Break Portal card comes right after Up-Sell অফার ক্যাম্পেইন with the exact URL", () => {
+  it("Push-Sell Break Portal card comes right after Acne Free Consultancy with the exact URL", () => {
     const keys = Object.keys(home);
-    expect(keys.indexOf("breakPortal")).toBe(keys.indexOf("special") + 1);
+    expect(keys.indexOf("breakPortal")).toBe(keys.indexOf("acneConsultancy") + 1);
     expect(home.breakPortal).toEqual({ label: "Push-Sell Break Portal", href: "https://pushsell-break-portal.lovable.app/" });
   });
 

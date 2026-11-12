@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Stethoscope, Tags, Truck } from "lucide-react";
+import { Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Stethoscope, Truck } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -72,14 +72,6 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
         >
           <Truck className={cn("size-3.5 shrink-0", pathname === "/delivery-courier-check" ? "" : "text-sidebar-muted")} />
           <span>{home.courierCheck.label}</span>
-        </Link>
-        <Link
-          to="/push-sell-offer-campaign"
-          onClick={onNavigate}
-          className={cn(item, pathname === "/push-sell-offer-campaign" ? on : idle)}
-        >
-          <Tags className={cn("size-3.5 shrink-0", pathname === "/push-sell-offer-campaign" ? "" : "text-sidebar-muted")} />
-          <span>{home.pushSellCampaign.label}</span>
         </Link>
       </div>
     </nav>

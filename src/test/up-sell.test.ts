@@ -5,13 +5,14 @@ import { offers as pushSellOffers } from "@/lib/push-sell";
 import { getPage, home, pageText, pages } from "@/lib/site";
 import { searchUpSell, upSellHeading, upSellOffers, upSellTitle } from "@/lib/up-sell";
 
-describe("Up-Sell অফার ক্যাম্পেইন", () => {
-  it("is the renamed Special Offer Campaign, at the same URL, with no duplicate", () => {
-    expect(home.special).toEqual({ label: "Up-Sell অফার ক্যাম্পেইন", href: "/special-offer-campaign" });
-    expect(upSellTitle).toBe("Up-Sell অফার ক্যাম্পেইন");
-    expect(getPage("special-offer-campaign")?.pageTitle).toBe("Up-Sell অফার ক্যাম্পেইন");
+describe("Push-Sell Offer Campaign (renamed Up-Sell campaign)", () => {
+  it("is renamed from Up-Sell অফার ক্যাম্পেইন to Push-Sell Offer Campaign, at the same URL, with no duplicate", () => {
+    expect(home.special).toEqual({ label: "Push-Sell Offer Campaign", href: "/special-offer-campaign" });
+    expect(upSellTitle).toBe("Push-Sell Offer Campaign");
+    expect(getPage("special-offer-campaign")?.pageTitle).toBe("Push-Sell Offer Campaign");
     expect(JSON.stringify({ home, pages })).not.toContain("Special Offer Campaign");
-    expect(pages.filter((p) => p.title === "Up-Sell অফার ক্যাম্পেইন")).toHaveLength(1);
+    expect(JSON.stringify({ home, pages })).not.toContain("Up-Sell অফার ক্যাম্পেইন");
+    expect(pages.filter((p) => p.title === "Push-Sell Offer Campaign")).toHaveLength(1);
   });
 
   it("keeps its own four offers and prices, not the Push-Sell records", () => {

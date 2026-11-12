@@ -8,7 +8,7 @@ import { SITE_NAME } from "@/lib/site";
 import { searchUpSell, upSellHeading, upSellOffers, upSellTitle } from "@/lib/up-sell";
 
 const TITLE = `${upSellTitle} — ${SITE_NAME}`;
-const DESC = "Up-Sell combo offers with prices and offer benefits for the পাইকারিঘর service team, with offer search and copy.";
+const DESC = "Push-Sell combo offers with prices and offer benefits for the পাইকারিঘর service team, with offer search and copy.";
 
 // English-only search interface; offer content is shown exactly as stored.
 const UP_SELL_SEARCH: OfferSearchConfig = {
@@ -20,7 +20,7 @@ const UP_SELL_SEARCH: OfferSearchConfig = {
     { value: "type", label: "Search by Offer Type" },
   ],
   placeholder: "Search offers, products or keywords...",
-  description: "Search the Up-Sell offers by product, offer name or offer type.",
+  description: "Search the Push-Sell offers by product, offer name or offer type.",
   hint: "Type a product name, offer name, offer type or keyword to see matching offers.",
   emptyHint: "Try another product name, offer name or offer type.",
 };

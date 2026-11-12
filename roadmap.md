@@ -40,3 +40,7 @@
 - [x] Rename Special Offer Campaign → Up-Sell অফার ক্যাম্পেইন (same URL)
 - [x] Up-Sell campaign with Push-Sell features: offer cards, type badges, prices, English search, copy
 - [ ] Up-Sell admin editing + database saving — blocked: the portal has no admin system or Cloud database yet; needs user decision
+
+## Campaign rename & Break Portal position
+- [x] Rename Up-Sell অফার ক্যাম্পেইন → Push-Sell Offer Campaign (same URL, offers and search kept)
+- [x] Push-Sell Break Portal moved into the old 18-offer Push-Sell card's spot (new tab); 18-offer page hidden from home and menu, still saved and reachable by link

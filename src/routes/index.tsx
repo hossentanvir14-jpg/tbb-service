@@ -11,7 +11,6 @@ import {
   Search,
   Sparkles,
   Stethoscope,
-  Tags,
   Truck,
   Wallet,
 } from "lucide-react";
@@ -22,7 +21,6 @@ import { KIND_ICON } from "@/components/portal/kind-icons";
 import { SmartLink } from "@/components/portal/RichText";
 import { SEARCH_PLACEHOLDER, SearchDialog } from "@/components/portal/SearchDialog";
 import { categoryId } from "@/lib/portal-search";
-import { offers } from "@/lib/push-sell";
 import { getPage, home, imageUrl, isInternal, pages, SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -282,9 +280,6 @@ function Index() {
             </span>
             <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </SmartLink>
-          <div className="mt-4">
-            <PortalCard label={home.breakPortal.label} href={home.breakPortal.href} wide />
-          </div>
           <Link
             to="/acne-free-consultancy"
             className="group mt-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl border border-primary/25 bg-primary-soft/70 p-6 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift active:scale-[0.99]"
@@ -297,19 +292,9 @@ function Index() {
             </span>
             <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </Link>
-          <Link
-            to="/push-sell-offer-campaign"
-            className="group mt-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-forest p-6 text-primary-foreground shadow-lift transition-transform hover:-translate-y-0.5"
-          >
-            <span className="flex min-w-0 flex-wrap items-center gap-3 font-display text-2xl font-semibold">
-              <Tags className="size-6 shrink-0 text-gold" />
-              {home.pushSellCampaign.label}
-              <span className="rounded-full border border-sidebar-primary/40 px-2.5 py-0.5 font-sans text-xs font-medium text-sidebar-primary">
-                {offers.length} Offers
-              </span>
-            </span>
-            <ArrowUpRight className="size-6 shrink-0 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
-          </Link>
+          <div className="mt-4">
+            <PortalCard label={home.breakPortal.label} href={home.breakPortal.href} wide />
+          </div>
         </section>
 
         <section className="rounded-3xl bg-sidebar p-5 text-sidebar-foreground shadow-lift md:p-8">
