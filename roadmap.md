@@ -27,3 +27,8 @@
   - [x] Push-Sell Offer Campaign page with all 18 offers + English-only search
   - [x] Separate Push-Sell Offer slab and page below it, reusing the same 18 records
   - [ ] Offer editing saved in Lovable Cloud — blocked: no Cloud/admin system exists yet; needs user decision
+
+## Home search & category slabs
+- [x] English-only portal search (Everything/Products/Categories/FAQs/Offers, keyword or product name, View All, Clear, Close) with a search box on the home page
+- [x] Remove the separate Push-Sell Offer slab (old URL redirects to Push-Sell Offer Campaign; all 18 offers kept)
+- [x] Four premium category slabs: Hair, Face, Body, Lip & Maju

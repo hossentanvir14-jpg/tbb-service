@@ -48,16 +48,18 @@ describe("Push-Sell offers", () => {
 });
 
 describe("Homepage card order", () => {
-  it("Acne Free Consultancy sits right below Push-Sell Break Portal, followed by the two offer slabs", () => {
+  it("Acne Free Consultancy sits right below Push-Sell Break Portal, followed by the only offer slab", () => {
     const keys = Object.keys(home);
     const at = keys.indexOf("special");
-    expect(keys.slice(at, at + 5)).toEqual(["special", "breakPortal", "acneConsultancy", "pushSellCampaign", "pushSellOffer"]);
+    expect(keys.slice(at, at + 4)).toEqual(["special", "breakPortal", "acneConsultancy", "pushSellCampaign"]);
+    expect(keys).not.toContain("pushSellOffer");
     expect(home.acneConsultancy.href).toBe("/acne-free-consultancy");
   });
 
-  it("both offer pages exist", () => {
+  it("the campaign page exists and the old Push-Sell Offer URL redirects to it", async () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes(home.pushSellCampaign.href).at(-1)?.routeId).toBe("/push-sell-offer-campaign");
-    expect(router.matchRoutes(home.pushSellOffer.href).at(-1)?.routeId).toBe("/push-sell-offers");
+    await router.navigate({ to: "/push-sell-offers" });
+    expect(router.state.location.pathname).toBe("/push-sell-offer-campaign");
   });
 });

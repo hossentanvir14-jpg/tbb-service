@@ -41,9 +41,8 @@ export type HomeData = {
   breakPortal: LinkItem;
   /** Acne Free Consultancy call journey card, right below Push-Sell Break Portal. */
   acneConsultancy: LinkItem;
-  /** Push-Sell Offer Campaign (all 18 offers) and the separate Push-Sell Offer view below it. */
+  /** Push-Sell Offer Campaign (all 18 offers); the only offer slab on the homepage. */
   pushSellCampaign: LinkItem;
-  pushSellOffer: LinkItem;
   contacts: { label: string; number: string }[];
   source: string;
 };

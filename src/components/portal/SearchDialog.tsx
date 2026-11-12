@@ -1,90 +1,156 @@
 import { useNavigate } from "@tanstack/react-router";
-import { CornerDownLeft, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { CornerDownLeft, LayoutGrid, Search, Tags, X } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
 
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { getPage } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { KIND_LABEL, pages, pageText } from "@/lib/site";
+import {
+  SCOPE_LABEL,
+  searchPortal,
+  snippet,
+  type SearchEntry,
+  type SearchMode,
+  type SearchScope,
+} from "@/lib/portal-search";
 import { KIND_ICON } from "./kind-icons";
 
-const index = pages.map((p) => ({ page: p, text: pageText(p).replace(/\s+/g, " ") }));
+/** English-only search window over all portal content (content itself stays as stored). */
+export const SEARCH_PLACEHOLDER = "Search products, categories, FAQs, offers or keywords...";
+const SCOPES = Object.keys(SCOPE_LABEL) as SearchScope[];
+const MODES: { value: SearchMode; label: string }[] = [
+  { value: "keyword", label: "Search by Keyword" },
+  { value: "name", label: "Search by Product Name" },
+];
+const PREVIEW = 8;
 
-function snippet(text: string, q: string) {
-  const at = text.toLowerCase().indexOf(q);
-  if (at < 0) return null;
-  const start = Math.max(0, at - 50);
-  const end = Math.min(text.length, at + q.length + 70);
-  return {
-    pre: (start > 0 ? "…" : "") + text.slice(start, at),
-    hit: text.slice(at, at + q.length),
-    post: text.slice(at + q.length, end) + (end < text.length ? "…" : ""),
-  };
+function iconFor(e: SearchEntry) {
+  if (e.target.kind === "category") return LayoutGrid;
+  if (e.target.kind === "offer") return Tags;
+  const p = getPage(e.target.slug);
+  return p ? KIND_ICON[p.kind] : Search;
 }
 
 export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const [q, setQ] = useState("");
+  const [scope, setScope] = useState<SearchScope>("all");
+  const [mode, setMode] = useState<SearchMode>("keyword");
+  const [showAll, setShowAll] = useState(false);
   const [active, setActive] = useState(0);
   const navigate = useNavigate();
-  const query = q.trim().toLowerCase();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const refocus = () => requestAnimationFrame(() => inputRef.current?.focus());
+  const query = q.trim();
 
-  const results = useMemo(() => {
-    if (!query) return index.map((r) => ({ ...r, snip: null as ReturnType<typeof snippet> }));
-    return index
-      .map((r) => {
-        const inTitle = r.page.title.toLowerCase().includes(query);
-        const snip = snippet(r.text, query);
-        return { ...r, snip, score: inTitle ? 2 : snip ? 1 : 0 };
-      })
-      .filter((r) => r.score > 0)
-      .sort((a, b) => b.score - a.score);
-  }, [query]);
+  const results = useMemo(() => searchPortal(query, scope, mode), [query, scope, mode]);
+  const visible = showAll ? results : results.slice(0, PREVIEW);
 
-  const go = (slug: string) => {
-    onOpenChange(false);
+  const reset = () => {
     setQ("");
-    void navigate({ to: "/$slug", params: { slug } });
+    setActive(0);
+    setShowAll(false);
+    refocus();
   };
+
+  const go = (e: SearchEntry) => {
+    onOpenChange(false);
+    reset();
+    const t = e.target;
+    if (t.kind === "page") void navigate({ to: "/$slug", params: { slug: t.slug } });
+    else if (t.kind === "category") void navigate({ to: "/", hash: t.id });
+    else void navigate({ to: "/push-sell-offer-campaign", hash: t.id });
+  };
+
+  const chip = (on: boolean) =>
+    cn(
+      "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+      on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground",
+    );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="top-[12%] max-w-2xl translate-y-0 gap-0 overflow-hidden p-0">
+      <DialogContent className="top-[8%] max-w-2xl translate-y-0 gap-0 overflow-hidden p-0 [&>button.absolute]:hidden">
         <DialogTitle className="sr-only">Search</DialogTitle>
-        <div className="flex items-center gap-3 border-b border-border px-4">
-          <Search className="size-5 text-muted-foreground" />
-          <input
-            autoFocus
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
-              setActive(0);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowDown") {
-                e.preventDefault();
-                setActive((a) => Math.min(a + 1, results.length - 1));
-              } else if (e.key === "ArrowUp") {
-                e.preventDefault();
-                setActive((a) => Math.max(a - 1, 0));
-              } else if (e.key === "Enter" && results[active]) {
-                go(results[active].page.slug);
-              }
-            }}
-            placeholder="Search this site — পণ্য, দাম, প্রশ্ন…"
-            className="h-14 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
-          />
+        <DialogDescription className="sr-only">Search products, categories, FAQs and offers across the portal.</DialogDescription>
+        <div className="border-b border-border px-4 pb-3">
+          <div className="flex items-center gap-3">
+            <Search className="size-5 shrink-0 text-muted-foreground" />
+            <input
+              autoFocus
+              ref={inputRef}
+              aria-label="Search"
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setActive(0);
+                setShowAll(false);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setActive((a) => Math.min(a + 1, visible.length - 1));
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setActive((a) => Math.max(a - 1, 0));
+                } else if (e.key === "Enter" && visible[active]) {
+                  go(visible[active]);
+                }
+              }}
+              placeholder={SEARCH_PLACEHOLDER}
+              className="h-14 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+            />
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              className="rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
+            >
+              Close
+            </button>
+          </div>
+          <div role="radiogroup" aria-label="Search area" className="flex flex-wrap gap-1.5">
+            {SCOPES.map((s) => (
+              <button key={s} type="button" role="radio" aria-checked={scope === s} onClick={() => { setScope(s); setActive(0); setShowAll(false); refocus(); }} className={chip(scope === s)}>
+                {SCOPE_LABEL[s]}
+              </button>
+            ))}
+          </div>
+          <div role="radiogroup" aria-label="Match" className="mt-1.5 flex flex-wrap gap-1.5">
+            {MODES.map((m) => (
+              <button key={m.value} type="button" role="radio" aria-checked={mode === m.value} onClick={() => { setMode(m.value); setActive(0); refocus(); }} className={chip(mode === m.value)}>
+                {m.label}
+              </button>
+            ))}
+          </div>
         </div>
-        <ul className="max-h-[60vh] overflow-y-auto p-2">
-          {results.length === 0 && (
-            <li className="px-4 py-10 text-center text-sm text-muted-foreground">কোনো ফলাফল পাওয়া যায়নি</li>
+
+        <div className="flex items-center justify-between px-5 pt-3 text-xs font-semibold text-muted-foreground">
+          <span>
+            {query ? "Search Results" : "Suggestions"}
+            {query && <span className="font-normal"> · {results.length} {results.length === 1 ? "result" : "results"}</span>}
+          </span>
+          {query && (
+            <button type="button" onClick={reset} className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+              <X className="size-3.5" /> Clear Search
+            </button>
           )}
-          {results.map((r, i) => {
-            const Icon = KIND_ICON[r.page.kind];
+        </div>
+
+        <ul className="max-h-[52vh] overflow-y-auto p-2">
+          {results.length === 0 && (
+            <li className="px-4 py-10 text-center">
+              <p className="font-medium">No Results Found</p>
+              <p className="mt-1 text-sm text-muted-foreground">Try another product name, category or keyword.</p>
+            </li>
+          )}
+          {visible.map((r, i) => {
+            const Icon = iconFor(r);
+            const snip = query ? snippet(r.text, query) : null;
             return (
-              <li key={r.page.slug}>
+              <li key={r.key}>
                 <button
                   type="button"
                   onMouseEnter={() => setActive(i)}
-                  onClick={() => go(r.page.slug)}
+                  onClick={() => go(r)}
                   className={cn(
                     "flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left transition-colors",
                     i === active ? "bg-accent text-accent-foreground" : "hover:bg-muted",
@@ -93,16 +159,14 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                   <Icon className="mt-1 size-4 shrink-0 text-primary" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
-                      <span className="truncate font-medium">{r.page.title}</span>
-                      <span className="rounded-full bg-gold-soft px-2 text-[11px] font-medium text-accent-foreground">
-                        {KIND_LABEL[r.page.kind]}
-                      </span>
+                      <span className="truncate font-medium">{r.title}</span>
+                      <span className="shrink-0 rounded-full bg-gold-soft px-2 text-[11px] font-medium text-accent-foreground">{r.badge}</span>
                     </span>
-                    {r.snip && (
+                    {snip && (
                       <span className="mt-0.5 line-clamp-2 block text-sm text-muted-foreground">
-                        {r.snip.pre}
-                        <mark className="rounded bg-gold/40 px-0.5 text-foreground">{r.snip.hit}</mark>
-                        {r.snip.post}
+                        {snip.pre}
+                        <mark className="rounded bg-gold/40 px-0.5 text-foreground">{snip.hit}</mark>
+                        {snip.post}
                       </span>
                     )}
                   </span>
@@ -111,6 +175,17 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
               </li>
             );
           })}
+          {!showAll && results.length > PREVIEW && (
+            <li className="px-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowAll(true)}
+                className="w-full rounded-lg border border-dashed border-primary/40 py-2 text-sm font-medium text-primary hover:bg-primary-soft/50"
+              >
+                View All Results ({results.length})
+              </button>
+            </li>
+          )}
         </ul>
       </DialogContent>
     </Dialog>

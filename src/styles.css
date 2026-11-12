@@ -68,6 +68,14 @@
   --color-tone-blue: var(--tone-blue);
   --color-tone-violet: var(--tone-violet);
   --color-tone-maroon: var(--tone-maroon);
+  --color-cat-hair: var(--cat-hair);
+  --color-cat-hair-soft: var(--cat-hair-soft);
+  --color-cat-face: var(--cat-face);
+  --color-cat-face-soft: var(--cat-face-soft);
+  --color-cat-body: var(--cat-body);
+  --color-cat-body-soft: var(--cat-body-soft);
+  --color-cat-lip: var(--cat-lip);
+  --color-cat-lip-soft: var(--cat-lip-soft);
   --shadow-card: var(--shadow-card);
   --shadow-lift: var(--shadow-lift);
 }
@@ -116,6 +124,16 @@
   --tone-blue: oklch(0.48 0.16 258);
   --tone-violet: oklch(0.5 0.18 300);
   --tone-maroon: oklch(0.4 0.11 5);
+
+  /* Product category accents: emerald, blush rose, teal, burgundy — muted to sit with forest + gold. */
+  --cat-hair: oklch(0.42 0.1 158);
+  --cat-hair-soft: oklch(0.94 0.04 158);
+  --cat-face: oklch(0.55 0.11 10);
+  --cat-face-soft: oklch(0.95 0.03 10);
+  --cat-body: oklch(0.47 0.08 200);
+  --cat-body-soft: oklch(0.94 0.03 200);
+  --cat-lip: oklch(0.42 0.11 15);
+  --cat-lip-soft: oklch(0.95 0.035 70);
 
   --gradient-forest: linear-gradient(135deg, oklch(0.3 0.06 157) 0%, oklch(0.4 0.09 152) 60%, oklch(0.47 0.1 140) 100%);
   --gradient-gold: linear-gradient(120deg, oklch(0.8 0.13 85), oklch(0.72 0.14 70));

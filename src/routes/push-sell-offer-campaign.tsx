@@ -1,6 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, BadgePercent } from "lucide-react";
-import { useState } from "react";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 
 import { OfferCard } from "@/components/offers/OfferCard";
 import { OfferPageHeader, revealOffer } from "@/components/offers/OfferPageHeader";
@@ -28,6 +27,11 @@ export const Route = createFileRoute("/push-sell-offer-campaign")({
 function CampaignPage() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [highlight, setHighlight] = useState<string | null>(null);
+  // Portal search links to a single offer as /push-sell-offer-campaign#offer-NN.
+  const hash = useLocation({ select: (l) => l.hash });
+  useEffect(() => {
+    if (hash && offers.some((o) => o.id === hash)) revealOffer(hash, setHighlight);
+  }, [hash]);
   return (
     <article className="pb-16">
       <OfferPageHeader title={home.pushSellCampaign.label} count={offers.length} onSearch={() => setSearchOpen(true)} />
@@ -37,18 +41,6 @@ function CampaignPage() {
             <OfferCard key={o.id} offer={o} highlighted={highlight === o.id} />
           ))}
         </div>
-        <Link
-          to="/push-sell-offers"
-          className="group mt-8 flex items-center justify-between gap-4 rounded-2xl border border-primary/25 bg-primary-soft/70 p-6 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift"
-        >
-          <span className="flex items-center gap-3 font-display text-2xl font-semibold text-secondary-foreground">
-            <span className="grid size-11 place-items-center rounded-xl bg-gold-gradient text-sidebar-primary-foreground">
-              <BadgePercent className="size-5" />
-            </span>
-            {home.pushSellOffer.label}
-          </span>
-          <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
-        </Link>
       </div>
       <OfferSearchDialog open={searchOpen} onOpenChange={setSearchOpen} onPick={(id) => revealOffer(id, setHighlight)} />
     </article>

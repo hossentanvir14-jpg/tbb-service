@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BadgePercent, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Stethoscope, Tags, Truck } from "lucide-react";
+import { Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Stethoscope, Tags, Truck } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -73,17 +73,14 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
           <Truck className={cn("size-3.5 shrink-0", pathname === "/delivery-courier-check" ? "" : "text-sidebar-muted")} />
           <span>{home.courierCheck.label}</span>
         </Link>
-        {(
-          [
-            ["/push-sell-offer-campaign", home.pushSellCampaign.label, Tags],
-            ["/push-sell-offers", home.pushSellOffer.label, BadgePercent],
-          ] as const
-        ).map(([to, label, Icon]) => (
-          <Link key={to} to={to} onClick={onNavigate} className={cn(item, pathname === to ? on : idle)}>
-            <Icon className={cn("size-3.5 shrink-0", pathname === to ? "" : "text-sidebar-muted")} />
-            <span>{label}</span>
-          </Link>
-        ))}
+        <Link
+          to="/push-sell-offer-campaign"
+          onClick={onNavigate}
+          className={cn(item, pathname === "/push-sell-offer-campaign" ? on : idle)}
+        >
+          <Tags className={cn("size-3.5 shrink-0", pathname === "/push-sell-offer-campaign" ? "" : "text-sidebar-muted")} />
+          <span>{home.pushSellCampaign.label}</span>
+        </Link>
       </div>
     </nav>
   );
@@ -100,7 +97,7 @@ function SearchTrigger({ onClick, className }: { onClick: () => void; className?
       )}
     >
       <Search className="size-4" />
-      <span className="flex-1 text-left">Search this site</span>
+      <span className="flex-1 text-left">Search</span>
       <kbd className="rounded border border-sidebar-border px-1.5 text-[10px]">Ctrl K</kbd>
     </button>
   );
@@ -196,7 +193,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         <button
           type="button"
-          aria-label="Search this site"
+          aria-label="Search"
           onClick={() => setSearchOpen(true)}
           className="rounded-lg p-2 hover:bg-sidebar-accent"
         >
