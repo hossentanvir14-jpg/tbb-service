@@ -174,13 +174,21 @@
 "href": "https://paikarighor.com/"
 }
 ],
+"acneConsultancy": {
+"label": "Acne Free Consultancy",
+"href": "/acne-free-consultancy"
+},
 "courierCheck": {
-"label": "Delivery Courier Check",
+"label": "Delivery Partner Check",
 "href": "/delivery-courier-check"
 },
 "special": {
 "label": "Special Offer Campaign",
 "href": "/special-offer-campaign"
+},
+"breakPortal": {
+"label": "Push-Sell Break Portal",
+"href": "https://pushsell-break-portal.lovable.app/"
 },
 "contacts": [
 {

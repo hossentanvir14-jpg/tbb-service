@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, Menu, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import { Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Stethoscope, Truck } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -56,6 +56,23 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
             </div>
           );
         })}
+        <div className="px-3 pb-1 pt-3 text-xs font-semibold text-sidebar-muted">Tools</div>
+        <Link
+          to="/acne-free-consultancy"
+          onClick={onNavigate}
+          className={cn(item, pathname === "/acne-free-consultancy" ? on : idle)}
+        >
+          <Stethoscope className={cn("size-3.5 shrink-0", pathname === "/acne-free-consultancy" ? "" : "text-sidebar-muted")} />
+          <span>{home.acneConsultancy.label}</span>
+        </Link>
+        <Link
+          to="/delivery-courier-check"
+          onClick={onNavigate}
+          className={cn(item, pathname === "/delivery-courier-check" ? on : idle)}
+        >
+          <Truck className={cn("size-3.5 shrink-0", pathname === "/delivery-courier-check" ? "" : "text-sidebar-muted")} />
+          <span>{home.courierCheck.label}</span>
+        </Link>
       </div>
     </nav>
   );

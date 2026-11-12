@@ -49,10 +49,32 @@ describe("Site content preserved from the original", () => {
     expect(home.resources.map((r) => r.label)).not.toContain("Paikarighor Delivery Charge");
   });
 
-  it("Delivery Courier Check sits above Special Offer Campaign", () => {
+  it("Delivery Partner Check sits above Special Offer Campaign and keeps its old URL", () => {
     const keys = Object.keys(home);
     expect(keys.indexOf("courierCheck")).toBe(keys.indexOf("special") - 1);
-    expect(home.courierCheck).toEqual({ label: "Delivery Courier Check", href: "/delivery-courier-check" });
-    expect(keys).not.toContain("breakPortal");
+    expect(home.courierCheck).toEqual({ label: "Delivery Partner Check", href: "/delivery-courier-check" });
+    expect(JSON.stringify(home)).not.toContain("Delivery Courier Check");
+  });
+
+  it("Push-Sell Break Portal card comes right after Special Offer Campaign with the exact URL", () => {
+    const keys = Object.keys(home);
+    expect(keys.indexOf("breakPortal")).toBe(keys.indexOf("special") + 1);
+    expect(home.breakPortal).toEqual({ label: "Push-Sell Break Portal", href: "https://pushsell-break-portal.lovable.app/" });
+  });
+
+  it("keeps every portal link card destination", () => {
+    expect(home.resources.map((r) => r.href)).toEqual([
+      "/up-sell-call-sop",
+      "/non-voice-sop",
+      "https://docs.google.com/document/d/1Hn7RfxXzMmfaclP4eX_9bGe6D1NZ8klQ39Gn6oAnteI/edit?tab=t.q5p2ngmxafy",
+      "/order-on-hold-reason-guidelines-for-up-sell-team",
+      "/all-portal-link",
+      "/paikarighor-product-picture",
+      "/voice-faq",
+      "/return-parcel-adjustment-guideline",
+      "/non-voice-order-cancel-guideline",
+      "/non-voice-order-cancel-guideline",
+      "https://paikarighor.com/",
+    ]);
   });
 });

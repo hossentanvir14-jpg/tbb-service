@@ -11,3 +11,13 @@
 - [x] Check reported root Window error: absent from current source, browser has no page errors and preview build is OK; no root-code change needed.
 - [x] Add complete source Acne Pack FAQ under Face FAQ using the existing Hair FAQ renderer: all 38 text blocks and two photos imported; desktop/tablet/mobile navigation, search, clipboard and image loading verified; 13 affected tests passed.
 - [x] Check existing editing capabilities: no admin/content management system is implemented, so none could be reused or verified; content remains in the same editable site data as Hair FAQ.
+- [ ] Complete project update (uploaded brief, 9 parts):
+  - [ ] 1. Push-Sell Offer Campaign — blocked: "Push-Sell Offer List.pdf" not attached
+  - [x] 2. Acne Free Consultancy copied word for word (7 steps, 2 photos, checklist)
+  - [x] 3. Premium "উপকরণের বিশ্লেষণ ও ব্যাখ্যা" slab on product ingredient explanations
+  - [x] 4. Premium portal link cards (3/2/1 grid)
+  - [x] 5. Push-Sell Break Portal card below Special Offer Campaign (new tab)
+  - [x] 6. Rename Delivery Courier Check → Delivery Partner Check (keep URL)
+  - [x] 7. Admin password lock for bulk Excel/CSV (server-checked secret, signed session, rate limit)
+  - [ ] 8. Admin editing in Cloud database — blocked: no admin system or Cloud exists; needs user decision
+  - [x] 9. Final QA for parts 2–7 (browser + 32 tests)

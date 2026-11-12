@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SlugRouteImport } from './routes/$slug'
+import { Route as AcneFreeConsultancyRouteImport } from './routes/acne-free-consultancy'
 import { Route as DeliveryCourierCheckRouteImport } from './routes/delivery-courier-check'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const SlugRoute = SlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcneFreeConsultancyRoute = AcneFreeConsultancyRouteImport.update({
+  id: '/acne-free-consultancy',
+  path: '/acne-free-consultancy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DeliveryCourierCheckRoute = DeliveryCourierCheckRouteImport.update({
   id: '/delivery-courier-check',
   path: '/delivery-courier-check',
@@ -32,30 +38,40 @@ const DeliveryCourierCheckRoute = DeliveryCourierCheckRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
+  '/acne-free-consultancy': typeof AcneFreeConsultancyRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
+  '/acne-free-consultancy': typeof AcneFreeConsultancyRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
+  '/acne-free-consultancy': typeof AcneFreeConsultancyRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$slug' | '/delivery-courier-check'
+  fullPaths:
+    '/' | '/$slug' | '/acne-free-consultancy' | '/delivery-courier-check'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$slug' | '/delivery-courier-check'
-  id: '__root__' | '/' | '/$slug' | '/delivery-courier-check'
+  to: '/' | '/$slug' | '/acne-free-consultancy' | '/delivery-courier-check'
+  id:
+    | '__root__'
+    | '/'
+    | '/$slug'
+    | '/acne-free-consultancy'
+    | '/delivery-courier-check'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SlugRoute: typeof SlugRoute
+  AcneFreeConsultancyRoute: typeof AcneFreeConsultancyRoute
   DeliveryCourierCheckRoute: typeof DeliveryCourierCheckRoute
 }
 
@@ -75,6 +91,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/acne-free-consultancy': {
+      id: '/acne-free-consultancy'
+      path: '/acne-free-consultancy'
+      fullPath: '/acne-free-consultancy'
+      preLoaderRoute: typeof AcneFreeConsultancyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/delivery-courier-check': {
       id: '/delivery-courier-check'
       path: '/delivery-courier-check'
@@ -88,6 +111,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SlugRoute: SlugRoute,
+  AcneFreeConsultancyRoute: AcneFreeConsultancyRoute,
   DeliveryCourierCheckRoute: DeliveryCourierCheckRoute,
 }
 export const routeTree = rootRouteImport

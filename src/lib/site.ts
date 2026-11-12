@@ -34,9 +34,13 @@ export type HomeData = {
   productGroups: { label: string; links: LinkItem[] }[];
   faqGroups: { label: string; links: LinkItem[] }[];
   resources: LinkItem[];
-  /** Delivery Courier Check band shown above Special Offer Campaign. */
+  /** Acne Free Consultancy call journey card. */
+  acneConsultancy: LinkItem;
+  /** Delivery Partner Check band shown above Special Offer Campaign (URL kept as /delivery-courier-check). */
   courierCheck: LinkItem;
   special: LinkItem;
+  /** External Push-Sell Break Portal card shown right below Special Offer Campaign. */
+  breakPortal: LinkItem;
   contacts: { label: string; number: string }[];
   source: string;
 };
@@ -124,6 +128,6 @@ export function allLinks(): string[] {
     }
   home.productGroups.concat(home.faqGroups).forEach((g) => g.links.forEach((l) => out.push(l.href)));
   home.resources.forEach((l) => out.push(l.href));
-  out.push(home.special.href);
+  out.push(home.special.href, home.breakPortal.href);
   return out;
 }

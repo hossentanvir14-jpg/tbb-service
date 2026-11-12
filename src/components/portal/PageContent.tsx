@@ -93,15 +93,46 @@ function Table({ node }: { node: Extract<PageNode, { kind: "table" }> }) {
   );
 }
 
+export const INGREDIENT_SLAB_TITLE = "উপকরণের বিশ্লেষণ ও ব্যাখ্যা";
+
+/** On product pages, every row after the product fields is an ingredient explanation. */
+export function ingredientRows(page: SitePage) {
+  if (page.kind !== "product") return [];
+  const at = page.nodes.findIndex((n) => n.kind === "fields");
+  return at < 0 ? [] : page.nodes.slice(at + 1).filter((n) => n.kind === "row");
+}
+
+function IngredientSlab({ rows }: { rows: Extract<PageNode, { kind: "row" }>[] }) {
+  return (
+    <section
+      aria-labelledby="ingredient-slab"
+      className="rounded-3xl border border-primary/25 bg-primary-soft/60 p-4 shadow-card ring-1 ring-gold/15 ring-inset md:p-7"
+    >
+      <h2 id="ingredient-slab" className="mb-5 flex items-center gap-3 font-display text-xl font-semibold text-secondary-foreground md:text-2xl">
+        <span className="h-7 w-1.5 rounded-full bg-gold-gradient" />
+        {INGREDIENT_SLAB_TITLE}
+      </h2>
+      <div className="space-y-4 md:space-y-5">
+        {rows.map((n, i) => (
+          <Row key={i} node={n} copyable={false} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function PageContent({ page }: { page: SitePage }) {
   const copyable = ["faq", "sop", "guideline", "offer"].includes(page.kind);
+  const ingredients = ingredientRows(page);
+  const nodes = page.nodes.filter((n) => !ingredients.includes(n as Extract<PageNode, { kind: "row" }>));
   return (
     <div className="space-y-6">
-      {page.nodes.map((n, i) => {
+      {nodes.map((n, i) => {
         if (n.kind === "fields") return <Fields key={i} node={n} />;
         if (n.kind === "table") return <Table key={i} node={n} />;
         return <Row key={i} node={n} copyable={copyable} />;
       })}
+      {ingredients.length > 0 && <IngredientSlab rows={ingredients} />}
     </div>
   );
 }

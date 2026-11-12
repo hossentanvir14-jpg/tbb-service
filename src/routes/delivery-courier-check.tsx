@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight, Truck } from "lucide-react";
 
-import { BulkCourierCheck } from "@/components/courier/BulkCourierCheck";
+import { BulkAdminGate } from "@/components/courier/BulkAdminGate";
 import { CourierZoneChecker } from "@/components/courier/CourierZoneChecker";
 import { home, SITE_NAME } from "@/lib/site";
 
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/delivery-courier-check")({
       { title: `${label} — ${SITE_NAME}` },
       { name: "description", content: "ঠিকানা দিয়ে দেখুন অর্ডারটি Hian Courier না Pathao-তে যাবে, আর Excel/CSV ফাইলে সব অর্ডার একসাথে যাচাই করুন।" },
       { property: "og:title", content: `${label} — ${SITE_NAME}` },
-      { property: "og:description", content: "Courier Zone Checker — Hian or Pathao, একক ও বাল্ক যাচাই।" },
+      { property: "og:description", content: "Courier Zone Checker — Hian or Pathao, একক যাচাই ও Admin-দের জন্য বাল্ক যাচাই।" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -44,7 +44,7 @@ function CourierCheckPage() {
           <CourierZoneChecker />
         </div>
         <div className="rounded-2xl border border-border bg-card p-5 shadow-card md:p-7">
-          <BulkCourierCheck />
+          <BulkAdminGate />
         </div>
       </div>
     </article>

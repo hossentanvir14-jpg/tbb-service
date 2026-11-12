@@ -1,18 +1,24 @@
-import { CircleCheck, CircleX, Download, FileSpreadsheet } from "lucide-react";
+import { CircleCheck, CircleX, Download, FileSpreadsheet, Loader2, LogOut, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { checkOrderRows, type BulkRow } from "@/lib/courier";
+import { bulkCheckRows } from "@/lib/bulk-admin.functions";
+import type { BulkRow } from "@/lib/courier";
 import { cn } from "@/lib/utils";
 
 const MAX_BYTES = 20 * 1024 * 1024;
+const CHUNK = 2000;
 type Filter = "all" | "right" | "wrong";
 
 // The spreadsheet library is loaded only when a file is chosen, so the page stays light.
 const loadXlsx = () => import("xlsx");
 
-export function BulkCourierCheck() {
+type Cell = string | number | boolean | null;
+
+/** Bulk check UI — rendered only after admin login; every check is re-authorized on the server. */
+export function BulkCourierCheck({ token, onLogout, onExpired }: { token: string; onLogout: () => void; onExpired: () => void }) {
+  const [busy, setBusy] = useState(false);
   const [rows, setRows] = useState<BulkRow[] | null>(null);
   const [fileName, setFileName] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -23,12 +29,27 @@ export function BulkCourierCheck() {
       toast.error("সর্বোচ্চ ২০ MB");
       return;
     }
+    setBusy(true);
     try {
       const XLSX = await loadXlsx();
       const wb = XLSX.read(await file.arrayBuffer());
       const sheet = wb.Sheets[wb.SheetNames[0] ?? ""];
       const data = sheet ? XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: "" }) : [];
-      const checked = checkOrderRows(data);
+      const clean = data.map((r) => {
+        const o: Record<string, Cell> = {};
+        for (const [k, v] of Object.entries(r)) o[k] = typeof v === "number" || typeof v === "boolean" ? v : v == null ? null : String(v);
+        return o;
+      });
+      let checked: BulkRow[] | null = clean.length ? [] : null;
+      for (let i = 0; i < clean.length && checked; i += CHUNK) {
+        const res = await bulkCheckRows({ data: { token, rows: clean.slice(i, i + CHUNK) } });
+        if (!res.ok) {
+          toast.error("Admin session শেষ হয়েছে — আবার লগইন করুন");
+          onExpired();
+          return;
+        }
+        checked = res.rows ? checked.concat(res.rows) : null;
+      }
       if (!checked) {
         toast.error("'Customer Address' ও 'Delivery Partner' কলাম পাওয়া যায়নি");
         return;
@@ -38,6 +59,8 @@ export function BulkCourierCheck() {
       setFilter("all");
     } catch {
       toast.error("ফাইলটি পড়া যায়নি");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -72,6 +95,14 @@ export function BulkCourierCheck() {
       <div className="flex flex-wrap items-center gap-3">
         <FileSpreadsheet className="size-7 text-primary" />
         <h2 className="font-display text-2xl font-bold">বাল্ক যাচাই (Excel / CSV)</h2>
+        <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">
+          <ShieldCheck className="size-3.5" />
+          Admin
+        </span>
+        <Button size="sm" variant="outline" className="ms-auto" onClick={onLogout}>
+          <LogOut />
+          Logout
+        </Button>
       </div>
       <p className="text-sm text-muted-foreground">
         অর্ডার এক্সপোর্ট ফাইল দিন — <b>Customer Address</b> ও <b>Delivery Partner</b> কলাম মিলিয়ে প্রতিটি অর্ডার Right না
@@ -95,13 +126,21 @@ export function BulkCourierCheck() {
           dragging && "border-primary bg-primary-soft",
         )}
       >
-        ফাইল নির্বাচন করুন বা এখানে টেনে আনুন
+        {busy ? (
+          <span className="inline-flex items-center gap-2">
+            <Loader2 className="size-4 animate-spin" />
+            যাচাই হচ্ছে…
+          </span>
+        ) : (
+          "ফাইল নির্বাচন করুন বা এখানে টেনে আনুন"
+        )}
         <div className="text-xs">.xlsx, .csv · সর্বোচ্চ ২০ MB</div>
         <input
           aria-label="বাল্ক ফাইল"
           type="file"
           accept=".xlsx,.xls,.csv"
           className="hidden"
+          disabled={busy}
           onChange={(e) => {
             const f = e.target.files?.[0];
             if (f) void readFile(f);

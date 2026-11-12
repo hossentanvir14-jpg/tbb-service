@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight, Check, Copy, Phone, Sparkles, Truck, Wallet } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Coffee, Copy, ExternalLink, Phone, Sparkles, Stethoscope, Truck, Wallet } from "lucide-react";
 import { useState } from "react";
 
 import heroImage from "@/assets/herbal-hero.jpg";
-import { ResourceButton, SmartLink } from "@/components/portal/RichText";
-import { home, imageUrl, pages, SITE_NAME } from "@/lib/site";
+import { SmartLink } from "@/components/portal/RichText";
+import { home, imageUrl, isInternal, pages, SITE_NAME } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -67,6 +67,37 @@ function GroupCard({ label, links, index }: { label: string; links: { label: str
         })}
       </ul>
     </section>
+  );
+}
+
+/** Premium portal link card: the whole card is the link; external targets open in a new tab. */
+function PortalCard({ label, href, index, wide = false }: { label: string; href: string; index?: number; wide?: boolean }) {
+  const external = !isInternal(href);
+  return (
+    <SmartLink
+      href={href}
+      className={
+        "group relative flex h-full min-h-[5.5rem] items-center gap-4 overflow-hidden rounded-2xl border border-border bg-card px-5 py-4 shadow-card outline-none transition-all duration-200 " +
+        "hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring active:translate-y-0 active:scale-[0.985] " +
+        (wide ? "md:min-h-[6.5rem] md:px-7" : "")
+      }
+    >
+      <span aria-hidden className="absolute inset-y-0 start-0 w-1 bg-gold-gradient opacity-0 transition-opacity group-hover:opacity-100" />
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft font-display text-sm font-semibold text-secondary-foreground">
+        {index === undefined ? <Coffee className="size-4" /> : String(index + 1).padStart(2, "0")}
+      </span>
+      <span className={"min-w-0 flex-1 break-words font-medium leading-snug " + (wide ? "font-display text-xl font-semibold md:text-2xl" : "")}>
+        {label}
+      </span>
+      <span className="grid size-9 shrink-0 place-items-center rounded-full border border-border bg-background text-gold transition-all group-hover:border-gold/50 group-hover:bg-gold-soft">
+        {external ? (
+          <ExternalLink className="size-4" />
+        ) : (
+          <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        )}
+      </span>
+      {external && <span className="sr-only">(নতুন ট্যাবে খুলবে)</span>}
+    </SmartLink>
   );
 }
 
@@ -140,10 +171,23 @@ function Index() {
           </div>
         </section>
 
+        <Link
+          to="/acne-free-consultancy"
+          className="group flex items-center justify-between gap-4 overflow-hidden rounded-2xl border border-primary/25 bg-primary-soft/70 p-6 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift active:scale-[0.99]"
+        >
+          <span className="flex items-center gap-3 font-display text-2xl font-semibold text-secondary-foreground">
+            <span className="grid size-11 place-items-center rounded-xl bg-gold-gradient text-sidebar-primary-foreground">
+              <Stethoscope className="size-5" />
+            </span>
+            {home.acneConsultancy.label}
+          </span>
+          <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+        </Link>
+
         <section>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {resources.map((r) => (
-              <ResourceButton key={r.label} label={r.label} href={r.href} />
+          <div className="grid auto-rows-fr gap-3 md:grid-cols-2 lg:grid-cols-3 md:gap-4">
+            {resources.map((r, i) => (
+              <PortalCard key={r.label} label={r.label} href={r.href} index={i} />
             ))}
           </div>
           <Link
@@ -166,6 +210,9 @@ function Index() {
             </span>
             <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </SmartLink>
+          <div className="mt-4">
+            <PortalCard label={home.breakPortal.label} href={home.breakPortal.href} wide />
+          </div>
         </section>
 
         <section className="rounded-3xl bg-sidebar p-5 text-sidebar-foreground shadow-lift md:p-8">
