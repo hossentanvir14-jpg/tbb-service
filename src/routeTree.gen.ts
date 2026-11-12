@@ -15,6 +15,7 @@ import { Route as AcneFreeConsultancyRouteImport } from './routes/acne-free-cons
 import { Route as DeliveryCourierCheckRouteImport } from './routes/delivery-courier-check'
 import { Route as PushSellOfferCampaignRouteImport } from './routes/push-sell-offer-campaign'
 import { Route as PushSellOffersRouteImport } from './routes/push-sell-offers'
+import { Route as SpecialOfferCampaignRouteImport } from './routes/special-offer-campaign'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const PushSellOffersRoute = PushSellOffersRouteImport.update({
   path: '/push-sell-offers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SpecialOfferCampaignRoute = SpecialOfferCampaignRouteImport.update({
+  id: '/special-offer-campaign',
+  path: '/special-offer-campaign',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
   '/push-sell-offers': typeof PushSellOffersRoute
+  '/special-offer-campaign': typeof SpecialOfferCampaignRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
   '/push-sell-offers': typeof PushSellOffersRoute
+  '/special-offer-campaign': typeof SpecialOfferCampaignRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,6 +79,7 @@ export interface FileRoutesById {
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
   '/push-sell-offers': typeof PushSellOffersRoute
+  '/special-offer-campaign': typeof SpecialOfferCampaignRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -81,6 +90,7 @@ export interface FileRouteTypes {
     | '/delivery-courier-check'
     | '/push-sell-offer-campaign'
     | '/push-sell-offers'
+    | '/special-offer-campaign'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -89,6 +99,7 @@ export interface FileRouteTypes {
     | '/delivery-courier-check'
     | '/push-sell-offer-campaign'
     | '/push-sell-offers'
+    | '/special-offer-campaign'
   id:
     | '__root__'
     | '/'
@@ -97,6 +108,7 @@ export interface FileRouteTypes {
     | '/delivery-courier-check'
     | '/push-sell-offer-campaign'
     | '/push-sell-offers'
+    | '/special-offer-campaign'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -106,6 +118,7 @@ export interface RootRouteChildren {
   DeliveryCourierCheckRoute: typeof DeliveryCourierCheckRoute
   PushSellOfferCampaignRoute: typeof PushSellOfferCampaignRoute
   PushSellOffersRoute: typeof PushSellOffersRoute
+  SpecialOfferCampaignRoute: typeof SpecialOfferCampaignRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -152,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PushSellOffersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/special-offer-campaign': {
+      id: '/special-offer-campaign'
+      path: '/special-offer-campaign'
+      fullPath: '/special-offer-campaign'
+      preLoaderRoute: typeof SpecialOfferCampaignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -162,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   DeliveryCourierCheckRoute: DeliveryCourierCheckRoute,
   PushSellOfferCampaignRoute: PushSellOfferCampaignRoute,
   PushSellOffersRoute: PushSellOffersRoute,
+  SpecialOfferCampaignRoute: SpecialOfferCampaignRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

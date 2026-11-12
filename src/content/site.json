@@ -179,7 +179,7 @@
 "href": "/delivery-courier-check"
 },
 "special": {
-"label": "Special Offer Campaign",
+"label": "Up-Sell অফার ক্যাম্পেইন",
 "href": "/special-offer-campaign"
 },
 "breakPortal": {
@@ -205,7 +205,7 @@
 },
 {
 "label": "Outbound Helpline Number",
-"number": "09643214945"
+"number": "09643214972"
 },
 {
 "label": "Inbound Hotline Number",
@@ -12185,7 +12185,7 @@
 "type": "p",
 "content": [
 {
-"t": "ধন্যবাদ পাইকারিঘর পেইজে ভিজিট করার জন্য,অর্ডার করার জন্য আমাদের ওয়েবসাইটে ভিজিট করুন অথবা বিউটি এক্সপার্ট থেকে ফ্রি স্কিন কেয়ার পরামর্শ পেতে কল করুন 09643214945 নম্বরে।"
+"t": "ধন্যবাদ পাইকারিঘর পেইজে ভিজিট করার জন্য,অর্ডার করার জন্য আমাদের ওয়েবসাইটে ভিজিট করুন অথবা বিউটি এক্সপার্ট থেকে ফ্রি স্কিন কেয়ার পরামর্শ পেতে কল করুন 09643214972 নম্বরে।"
 }
 ]
 },
@@ -12210,7 +12210,7 @@
 "type": "p",
 "content": [
 {
-"t": "ধন্যবাদ পাইকারিঘর পেইজে ভিজিট করার জন্য,আমাদের হেয়ার এক্সপার্ট রয়েছে, চুল সংক্রান্ত যাবতীয় সমস্যার জন্য ফ্রি পরামর্শ পেতে কল করুন 09643214945 নম্বরে অথবা অর্ডার করতে ভিজিট করুনঃ https://paikarighor.com/product-category/haircare/"
+"t": "ধন্যবাদ পাইকারিঘর পেইজে ভিজিট করার জন্য,আমাদের হেয়ার এক্সপার্ট রয়েছে, চুল সংক্রান্ত যাবতীয় সমস্যার জন্য ফ্রি পরামর্শ পেতে কল করুন 09643214972 নম্বরে অথবা অর্ডার করতে ভিজিট করুনঃ https://paikarighor.com/product-category/haircare/"
 }
 ]
 },
@@ -12235,7 +12235,7 @@
 "type": "p",
 "content": [
 {
-"t": "অথবা কল করুন: 09643214945"
+"t": "অথবা কল করুন: 09643214972"
 }
 ]
 }
@@ -13803,8 +13803,8 @@
 },
 {
 "slug": "special-offer-campaign",
-"title": "Special Offer Campaign",
-"pageTitle": "Special Offer Campaign",
+"title": "Up-Sell অফার ক্যাম্পেইন",
+"pageTitle": "Up-Sell অফার ক্যাম্পেইন",
 "kind": "offer",
 "source": "https://sites.google.com/view/paikarighorfaq/home/special-offer-campaign",
 "nodes": [

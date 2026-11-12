@@ -1,4 +1,5 @@
-import { BadgePercent, Gift, Sparkles, Truck, type LucideIcon } from "lucide-react";
+import { BadgePercent, Check, Copy, Gift, Sparkles, Truck, type LucideIcon } from "lucide-react";
+import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 import { offerTypes, type Offer, type OfferType } from "@/lib/push-sell";
@@ -30,7 +31,50 @@ export function TypeBadges({ offer, className }: { offer: Offer; className?: str
   );
 }
 
-export function OfferCard({ offer, highlighted = false }: { offer: Offer; highlighted?: boolean }) {
+/** Plain-text copy of an offer, using the labels and values exactly as stored. */
+export function offerCopyText(o: Offer) {
+  return [
+    o.name,
+    o.nameBn,
+    ...o.details.map((d) => `${d.label}: ${d.value}`),
+    o.regular && `${o.regularLabel ?? "Regular Price"}: ${o.regular}`,
+    o.final && `${o.finalLabel ?? "Final Price"}: ${o.final}`,
+    o.benefit && (o.benefitLabel ? `${o.benefitLabel}: ${o.benefit}` : o.benefit),
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+function CopyOfferButton({ offer }: { offer: Offer }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      aria-label={`Copy offer details: ${offer.name}`}
+      title="Copy offer details"
+      onClick={() => {
+        void navigator.clipboard?.writeText(offerCopyText(offer));
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1400);
+      }}
+      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-primary/20 px-2 py-1 text-xs font-medium text-secondary-foreground transition-colors hover:bg-primary-soft"
+    >
+      {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+      {copied ? "Copied" : "Copy"}
+    </button>
+  );
+}
+
+export function OfferCard({
+  offer,
+  highlighted = false,
+  copyable = false,
+}: {
+  offer: Offer;
+  highlighted?: boolean;
+  /** Shows a Copy button that copies the offer details. */
+  copyable?: boolean;
+}) {
   const reduced = offer.regular && offer.final && offer.regular !== offer.final;
   return (
     <article
@@ -43,7 +87,10 @@ export function OfferCard({ offer, highlighted = false }: { offer: Offer; highli
       <span aria-hidden className="h-1 w-full bg-gold-gradient opacity-60 transition-opacity group-hover:opacity-100" />
       <div className="flex flex-1 flex-col gap-4 p-5">
         <header>
-          <h3 className="font-display text-xl font-semibold leading-snug text-primary">{offer.name}</h3>
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="font-display text-xl font-semibold leading-snug text-primary">{offer.name}</h3>
+            {copyable && <CopyOfferButton offer={offer} />}
+          </div>
           {offer.nameBn && <p className="mt-0.5 text-[0.95rem] text-muted-foreground">{offer.nameBn}</p>}
           <TypeBadges offer={offer} className="mt-3" />
         </header>
@@ -59,12 +106,14 @@ export function OfferCard({ offer, highlighted = false }: { offer: Offer; highli
           </dl>
         )}
 
-        <div className="rounded-xl border border-primary/20 bg-primary-soft/60 p-3">
-          <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
-            <Sparkles className="size-3.5" /> Offer Benefit
-          </p>
-          <p className="mt-1 font-medium leading-snug text-secondary-foreground">{offer.benefit}</p>
-        </div>
+        {offer.benefit && (
+          <div className="rounded-xl border border-primary/20 bg-primary-soft/60 p-3">
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+              <Sparkles className="size-3.5" /> Offer Benefit
+            </p>
+            <p className="mt-1 font-medium leading-snug text-secondary-foreground">{offer.benefit}</p>
+          </div>
+        )}
 
         <div className="mt-auto flex items-end justify-between gap-3 rounded-xl bg-forest px-4 py-3 text-primary-foreground">
           {offer.final ? (
@@ -75,7 +124,7 @@ export function OfferCard({ offer, highlighted = false }: { offer: Offer; highli
               </div>
               {offer.regular && (
                 <div className="text-end">
-                  <p className="text-xs text-sidebar-muted">Regular Price</p>
+                  <p className="text-xs text-sidebar-muted">{offer.regularLabel ?? "Regular Price"}</p>
                   <p className={cn("font-medium", reduced && "line-through opacity-75")}>{offer.regular}</p>
                 </div>
               )}

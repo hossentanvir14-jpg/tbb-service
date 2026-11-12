@@ -29,7 +29,7 @@ describe("Site content preserved from the original", () => {
     expect(home.contacts).toEqual([
       { label: "Bkash/ Nagad Payment Number", number: "01722866438" },
       { label: "Rocket Payment Number", number: "017228664383" },
-      { label: "Outbound Helpline Number", number: "09643214945" },
+      { label: "Outbound Helpline Number", number: "09643214972" },
       { label: "Inbound Hotline Number", number: "09643200900" },
     ]);
   });
@@ -49,14 +49,14 @@ describe("Site content preserved from the original", () => {
     expect(home.resources.map((r) => r.label)).not.toContain("Paikarighor Delivery Charge");
   });
 
-  it("Delivery Partner Check sits above Special Offer Campaign and keeps its old URL", () => {
+  it("Delivery Partner Check sits above Up-Sell অফার ক্যাম্পেইন and keeps its old URL", () => {
     const keys = Object.keys(home);
     expect(keys.indexOf("courierCheck")).toBe(keys.indexOf("special") - 1);
     expect(home.courierCheck).toEqual({ label: "Delivery Partner Check", href: "/delivery-courier-check" });
     expect(JSON.stringify(home)).not.toContain("Delivery Courier Check");
   });
 
-  it("Push-Sell Break Portal card comes right after Special Offer Campaign with the exact URL", () => {
+  it("Push-Sell Break Portal card comes right after Up-Sell অফার ক্যাম্পেইন with the exact URL", () => {
     const keys = Object.keys(home);
     expect(keys.indexOf("breakPortal")).toBe(keys.indexOf("special") + 1);
     expect(home.breakPortal).toEqual({ label: "Push-Sell Break Portal", href: "https://pushsell-break-portal.lovable.app/" });

@@ -3,29 +3,49 @@ import { useMemo, useState } from "react";
 
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { searchOffers, type SearchScope } from "@/lib/push-sell";
+import { searchOffers, type Offer, type SearchScope } from "@/lib/push-sell";
 import { TYPE_ICON, TypeBadges } from "./OfferCard";
 
 // The search interface is English only; offer content is shown exactly as stored.
-const SCOPES: { value: SearchScope; label: string }[] = [
-  { value: "all", label: "All Fields" },
-  { value: "product", label: "Search by Product Name" },
-  { value: "combo", label: "Search by Combo Name" },
-  { value: "type", label: "Search by Offer Type" },
-];
+export type OfferSearchConfig = {
+  search: (q: string, scope: SearchScope) => Offer[];
+  scopes: { value: SearchScope; label: string }[];
+  placeholder: string;
+  description: string;
+  hint: string;
+  emptyHint: string;
+};
+
+/** Push-Sell Offer Campaign search (the default). */
+export const PUSH_SELL_SEARCH: OfferSearchConfig = {
+  search: searchOffers,
+  scopes: [
+    { value: "all", label: "All Fields" },
+    { value: "product", label: "Search by Product Name" },
+    { value: "combo", label: "Search by Combo Name" },
+    { value: "type", label: "Search by Offer Type" },
+  ],
+  placeholder: "Search offers, products or combo names...",
+  description: "Search the Push-Sell offers by product, combo name or offer type.",
+  hint: "Type a product name, combo name or offer type to see matching offers.",
+  emptyHint: "Try another product name, combo name or offer type.",
+};
 
 export function OfferSearchDialog({
   open,
   onOpenChange,
   onPick,
+  config = PUSH_SELL_SEARCH,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   onPick: (id: string) => void;
+  config?: OfferSearchConfig;
 }) {
   const [q, setQ] = useState("");
   const [scope, setScope] = useState<SearchScope>("all");
-  const results = useMemo(() => searchOffers(q, scope), [q, scope]);
+  const { search } = config;
+  const results = useMemo(() => search(q, scope), [search, q, scope]);
   const clear = () => {
     setQ("");
     setScope("all");
@@ -36,7 +56,7 @@ export function OfferSearchDialog({
       <DialogContent className="top-[8%] flex max-h-[84vh] max-w-2xl translate-y-0 flex-col gap-0 overflow-hidden p-0" lang="en">
         <div className="border-b border-border p-5 pb-4">
           <DialogTitle className="font-display text-xl text-primary">Search Offers</DialogTitle>
-          <DialogDescription className="sr-only">Search the Push-Sell offers by product, combo name or offer type.</DialogDescription>
+          <DialogDescription className="sr-only">{config.description}</DialogDescription>
           <label htmlFor="offer-search" className="mt-4 block text-sm font-medium">
             Search
           </label>
@@ -47,12 +67,12 @@ export function OfferSearchDialog({
               autoFocus
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search offers, products or combo names..."
+              placeholder={config.placeholder}
               className="h-11 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
             />
           </div>
           <div role="radiogroup" aria-label="Search filter" className="mt-3 flex flex-wrap gap-1.5">
-            {SCOPES.map((s) => (
+            {config.scopes.map((s) => (
               <button
                 key={s.value}
                 type="button"
@@ -113,7 +133,7 @@ export function OfferSearchDialog({
                               {o.name}
                               {o.nameBn && <span className="font-normal text-muted-foreground"> · {o.nameBn}</span>}
                             </span>
-                            <span className="block text-sm text-muted-foreground">{o.details[0]?.value ?? o.benefit}</span>
+                            <span className="block text-sm text-muted-foreground">{o.details[0]?.value ?? o.benefit ?? ""}</span>
                           </span>
                           <span className="shrink-0 text-end text-xs text-muted-foreground">
                             Final Price
@@ -128,12 +148,12 @@ export function OfferSearchDialog({
               ) : (
                 <div className="rounded-xl border border-dashed border-primary/30 p-6 text-center">
                   <p className="font-semibold">No Results Found</p>
-                  <p className="mt-1 text-sm text-muted-foreground">Try another product name, combo name or offer type.</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{config.emptyHint}</p>
                 </div>
               )}
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">Type a product name, combo name or offer type to see matching offers.</p>
+            <p className="text-sm text-muted-foreground">{config.hint}</p>
           )}
         </div>
 

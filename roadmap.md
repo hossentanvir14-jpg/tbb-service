@@ -31,4 +31,12 @@
 ## Home search & category slabs
 - [x] English-only portal search (Everything/Products/Categories/FAQs/Offers, keyword or product name, View All, Clear, Close) with a search box on the home page
 - [x] Remove the separate Push-Sell Offer slab (old URL redirects to Push-Sell Offer Campaign; all 18 offers kept)
-- [x] Four premium category slabs: Hair, Face, Body, Lip & Maju
+- [x] Four premium category slabs: Hair, Face, Body, Lip & Maju (later removed at user request)
+
+## Home restoration & Up-Sell campaign
+- [x] Remove the four category slabs; restore the earlier category list cards with a subtle green background
+- [x] Subtle green background (only) on the 10 portal link cards
+- [x] Outbound Helpline Number → 09643214972 (contact card with tel: link + Closing Guideline NV scripts)
+- [x] Rename Special Offer Campaign → Up-Sell অফার ক্যাম্পেইন (same URL)
+- [x] Up-Sell campaign with Push-Sell features: offer cards, type badges, prices, English search, copy
+- [ ] Up-Sell admin editing + database saving — blocked: the portal has no admin system or Cloud database yet; needs user decision

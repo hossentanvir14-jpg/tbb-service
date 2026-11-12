@@ -5,20 +5,15 @@ import {
   Check,
   Coffee,
   Copy,
-  Droplets,
   ExternalLink,
-  Flower2,
   Globe,
-  Heart,
   Phone,
   Search,
   Sparkles,
-  Sprout,
   Stethoscope,
   Tags,
   Truck,
   Wallet,
-  type LucideIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -56,17 +51,6 @@ function photoFor(href: string) {
   return p?.photo ? imageUrl(p.photo) : undefined;
 }
 
-type CategoryStyle = { icon: LucideIcon; text: string; bg: string; soft: string; border: string; ring: string };
-/** Accent per product category, keyed by the original category label. */
-const CATEGORY_STYLE: Record<string, CategoryStyle> = {
-  Hair: { icon: Sprout, text: "text-cat-hair", bg: "bg-cat-hair", soft: "from-cat-hair-soft", border: "border-cat-hair/30 hover:border-cat-hair/60", ring: "ring-cat-hair/50" },
-  Face: { icon: Flower2, text: "text-cat-face", bg: "bg-cat-face", soft: "from-cat-face-soft", border: "border-cat-face/30 hover:border-cat-face/60", ring: "ring-cat-face/50" },
-  Body: { icon: Droplets, text: "text-cat-body", bg: "bg-cat-body", soft: "from-cat-body-soft", border: "border-cat-body/30 hover:border-cat-body/60", ring: "ring-cat-body/50" },
-  "Lip & Maju": { icon: Heart, text: "text-cat-lip", bg: "bg-cat-lip", soft: "from-cat-lip-soft", border: "border-cat-lip/30 hover:border-cat-lip/60", ring: "ring-cat-lip/50" },
-};
-const FALLBACK_STYLE: CategoryStyle = { icon: Sparkles, text: "text-primary", bg: "bg-primary", soft: "from-primary-soft", border: "border-primary/20 hover:border-primary/45", ring: "ring-primary/40" };
-const styleFor = (label: string) => CATEGORY_STYLE[label] ?? FALLBACK_STYLE;
-
 /** Opens a category: scrolls to its product list on this page and briefly highlights it. */
 let highlightTimer: number | undefined;
 function openCategory(id: string, setHighlight: (id: string | null) => void) {
@@ -76,76 +60,35 @@ function openCategory(id: string, setHighlight: (id: string | null) => void) {
   highlightTimer = window.setTimeout(() => setHighlight(null), 2200);
 }
 
-function CategorySlab({ label, links, onOpen }: { label: string; links: { label: string; href: string }[]; onOpen: () => void }) {
-  const st = styleFor(label);
-  const Icon = st.icon;
-  const photos = links.map((l) => photoFor(l.href)).filter(Boolean).slice(0, 3) as string[];
-  return (
-    <a
-      href={`#${categoryId(label)}`}
-      onClick={(e) => {
-        e.preventDefault();
-        history.replaceState(null, "", `#${categoryId(label)}`);
-        onOpen();
-      }}
-      className={cn(
-        "group relative flex min-h-[8.5rem] flex-col justify-between overflow-hidden rounded-2xl border bg-gradient-to-br to-card p-4 sm:min-h-[9.5rem] sm:p-5 shadow-card outline-none transition-all duration-200",
-        "hover:-translate-y-1 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring active:translate-y-0 active:scale-[0.98]",
-        st.soft,
-        st.border,
-      )}
-    >
-      <span aria-hidden className={cn("absolute -right-8 -top-8 size-28 rounded-full opacity-10 transition-transform duration-300 group-hover:scale-125", st.bg)} />
-      <span className="flex items-start justify-between gap-3">
-        <span className={cn("grid size-12 place-items-center rounded-2xl text-primary-foreground shadow-card", st.bg)}>
-          <Icon className="size-6" />
-        </span>
-        <ArrowUpRight className={cn("size-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5", st.text)} />
-      </span>
-      <span className="mt-4 flex items-end justify-between gap-3">
-        <span>
-          <span className={cn("block font-display text-2xl font-bold tracking-tight", st.text)}>{label}</span>
-          <span className="text-sm text-muted-foreground">
-            {links.length} {links.length === 1 ? "product" : "products"}
-          </span>
-        </span>
-        {photos.length > 0 && (
-          <span className="hidden -space-x-3 sm:flex">
-            {photos.map((src) => (
-              <img key={src} src={src} alt="" loading="lazy" className="size-9 rounded-full border-2 border-card object-cover" />
-            ))}
-          </span>
-        )}
-      </span>
-    </a>
-  );
-}
-
 function GroupCard({
   label,
   links,
   index,
   id,
   highlighted = false,
+  tinted = false,
 }: {
   label: string;
   links: { label: string; href: string }[];
   index: number;
+  /** Scroll target for category search results (/#category-hair). */
   id?: string;
   highlighted?: boolean;
+  /** Subtle green background for the product category cards. */
+  tinted?: boolean;
 }) {
-  const st = id ? styleFor(label) : undefined;
   return (
     <section
       id={id}
       className={cn(
-        "animate-rise flex scroll-mt-6 flex-col rounded-2xl border border-primary/20 bg-card p-5 shadow-card transition-shadow hover:shadow-lift",
-        highlighted && cn("ring-2", st?.ring),
+        "animate-rise flex scroll-mt-6 flex-col rounded-2xl border border-primary/20 p-5 shadow-card transition-shadow hover:shadow-lift",
+        tinted ? "bg-surface-green" : "bg-card",
+        highlighted && "ring-2 ring-primary/40",
       )}
       style={{ animationDelay: `${index * 60}ms` }}
     >
-      <h3 className={cn("mb-3 flex items-center gap-2 font-display text-xl font-semibold", st?.text ?? "text-primary")}>
-        <span aria-hidden className={cn("h-5 w-1 rounded-full", st?.bg ?? "bg-gold-gradient")} />
+      <h3 className="mb-3 flex items-center gap-2 font-display text-xl font-semibold text-primary">
+        <span aria-hidden className="h-5 w-1 rounded-full bg-gold-gradient" />
         {label}
       </h3>
       <ul className={links.length > 3 ? "grid gap-1.5 sm:grid-cols-2" : "space-y-1.5"}>
@@ -176,7 +119,7 @@ function GroupCard({
 }
 
 /** Premium portal link card: the whole card is the link; external targets open in a new tab. */
-function PortalCard({ label, href, wide = false }: { label: string; href: string; wide?: boolean }) {
+function PortalCard({ label, href, wide = false, tinted = false }: { label: string; href: string; wide?: boolean; tinted?: boolean }) {
   const external = !isInternal(href);
   const page = external ? undefined : getPage(href.slice(1));
   const Icon = wide ? Coffee : page ? KIND_ICON[page.kind] : Globe;
@@ -184,7 +127,9 @@ function PortalCard({ label, href, wide = false }: { label: string; href: string
     <SmartLink
       href={href}
       className={
-        "group relative flex h-full min-h-[5.5rem] items-center gap-4 overflow-hidden rounded-2xl border border-primary/20 bg-card px-5 py-4 shadow-card outline-none transition-all duration-200 " +
+        "group relative flex h-full min-h-[5.5rem] items-center gap-4 overflow-hidden rounded-2xl border border-primary/20 " +
+        (tinted ? "bg-surface-green" : "bg-card") +
+        " px-5 py-4 shadow-card outline-none transition-all duration-200 " +
         "hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring active:translate-y-0 active:scale-[0.985] " +
         (wide ? "md:min-h-[6.5rem] md:px-7" : "")
       }
@@ -219,7 +164,16 @@ function ContactCard({ label, number }: { label: string; number: string }) {
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-sm text-sidebar-muted">{label}</p>
-        <p className="font-display text-xl font-semibold tracking-wide">{number}</p>
+        {/outbound helpline/i.test(label) ? (
+          <a
+            href={`tel:${number}`}
+            className="font-display text-xl font-semibold tracking-wide underline-offset-4 hover:text-sidebar-primary hover:underline"
+          >
+            {number}
+          </a>
+        ) : (
+          <p className="font-display text-xl font-semibold tracking-wide">{number}</p>
+        )}
       </div>
       <button
         type="button"
@@ -278,17 +232,7 @@ function Index() {
       </section>
 
       <div className="mx-auto max-w-6xl space-y-14 px-5 pt-10 md:px-10">
-        <section aria-label="Product categories" className="space-y-5">
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {home.productGroups.map((g) => (
-              <CategorySlab
-                key={g.label}
-                label={g.label}
-                links={g.links}
-                onOpen={() => openCategory(categoryId(g.label), setHighlight)}
-              />
-            ))}
-          </div>
+        <section>
           <div className="grid gap-4 md:grid-cols-2">
             {home.productGroups.map((g, i) => (
               <GroupCard
@@ -298,6 +242,7 @@ function Index() {
                 label={g.label}
                 links={g.links}
                 index={i}
+                tinted
               />
             ))}
           </div>
@@ -314,7 +259,7 @@ function Index() {
         <section>
           <div className="grid auto-rows-fr gap-3 md:grid-cols-2 lg:grid-cols-3 md:gap-4">
             {resources.map((r, i) => (
-              <PortalCard key={`${r.label}-${i}`} label={r.label} href={r.href} />
+              <PortalCard key={`${r.label}-${i}`} label={r.label} href={r.href} tinted />
             ))}
           </div>
           <Link
