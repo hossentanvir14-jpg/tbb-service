@@ -49,7 +49,7 @@ describe("Site content preserved from the original", () => {
     expect(home.resources.map((r) => r.label)).not.toContain("Paikarighor Delivery Charge");
   });
 
-  it("Delivery Partner Check sits above Push-Sell Offer Campaign and keeps its old URL", () => {
+  it("Delivery Partner Check sits above Up-Sell Offer Campaign and keeps its old URL", () => {
     const keys = Object.keys(home);
     expect(keys.indexOf("courierCheck")).toBe(keys.indexOf("special") - 1);
     expect(home.courierCheck).toEqual({ label: "Delivery Partner Check", href: "/delivery-courier-check" });

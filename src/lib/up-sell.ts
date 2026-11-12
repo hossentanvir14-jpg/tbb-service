@@ -2,7 +2,7 @@ import { getPage, segmentsText, type Block } from "@/lib/site";
 import { searchIn, type Offer, type OfferType, type SearchScope } from "@/lib/push-sell";
 
 /**
- * Offers of the renamed Up-Sell campaign (now "Push-Sell Offer Campaign") are read straight from the original
+ * Offers of the renamed Up-Sell campaign (titled "Up-Sell Offer Campaign") are read straight from the original
  * "special-offer-campaign" page in site.json (one row = one offer), so the original
  * text stays the only source. Labels and values are shown exactly as stored.
  */

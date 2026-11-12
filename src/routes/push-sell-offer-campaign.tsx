@@ -38,7 +38,7 @@ function CampaignPage() {
       <div className="animate-rise mx-auto max-w-6xl px-5 pt-8 md:px-10">
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {offers.map((o) => (
-            <OfferCard key={o.id} offer={o} highlighted={highlight === o.id} />
+            <OfferCard key={o.id} offer={o} highlighted={highlight === o.id} copyable />
           ))}
         </div>
       </div>

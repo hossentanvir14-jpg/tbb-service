@@ -44,3 +44,8 @@
 ## Campaign rename & Break Portal position
 - [x] Rename Up-Sell অফার ক্যাম্পেইন → Push-Sell Offer Campaign (same URL, offers and search kept)
 - [x] Push-Sell Break Portal moved into the old 18-offer Push-Sell card's spot (new tab); 18-offer page hidden from home and menu, still saved and reachable by link
+
+## Two separate offer campaigns
+- [x] Rename the current campaign (special-offer-campaign) → Up-Sell Offer Campaign (offers, search, copy kept)
+- [x] Restore the 18-offer Push-Sell Offer Campaign card right below it on home + menu link, with search and copy
+- [ ] Admin add/edit/delete for both campaigns with Lovable Cloud — blocked: no admin system or Cloud database exists yet; needs user decision

@@ -37,11 +37,11 @@ export type HomeData = {
   /** Delivery Partner Check band shown above Special Offer Campaign (URL kept as /delivery-courier-check). */
   courierCheck: LinkItem;
   special: LinkItem;
-  /** External Push-Sell Break Portal card shown right below Special Offer Campaign. */
+  /** External Push-Sell Break Portal card shown right below Acne Free Consultancy. */
   breakPortal: LinkItem;
   /** Acne Free Consultancy call journey card, right below Push-Sell Break Portal. */
   acneConsultancy: LinkItem;
-  /** Push-Sell Offer Campaign (all 18 offers); the only offer slab on the homepage. */
+  /** Push-Sell Offer Campaign (all 18 offers), shown right below the Up-Sell Offer Campaign. */
   pushSellCampaign: LinkItem;
   contacts: { label: string; number: string }[];
   source: string;
