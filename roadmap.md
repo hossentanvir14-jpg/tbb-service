@@ -12,7 +12,7 @@
 - [x] Add complete source Acne Pack FAQ under Face FAQ using the existing Hair FAQ renderer: all 38 text blocks and two photos imported; desktop/tablet/mobile navigation, search, clipboard and image loading verified; 13 affected tests passed.
 - [x] Check existing editing capabilities: no admin/content management system is implemented, so none could be reused or verified; content remains in the same editable site data as Hair FAQ.
 - [ ] Complete project update (uploaded brief, 9 parts):
-  - [ ] 1. Push-Sell Offer Campaign — blocked: "Push-Sell Offer List.pdf" not attached
+  - [x] 1. Push-Sell Offer Campaign — 18 offers built from the details in the follow-up brief (PDF itself never attached)
   - [x] 2. Acne Free Consultancy copied word for word (7 steps, 2 photos, checklist)
   - [x] 3. Premium "উপকরণের বিশ্লেষণ ও ব্যাখ্যা" slab on product ingredient explanations
   - [x] 4. Premium portal link cards (3/2/1 grid)
@@ -21,3 +21,9 @@
   - [x] 7. Admin password lock for bulk Excel/CSV (server-checked secret, signed session, rate limit)
   - [ ] 8. Admin editing in Cloud database — blocked: no admin system or Cloud exists; needs user decision
   - [x] 9. Final QA for parts 2–7 (browser + 32 tests)
+- [x] Push-Sell update brief:
+  - [x] Acne Free Consultancy moved right below Push-Sell Break Portal
+  - [x] Number badges removed from portal cards and group cards; green card styling
+  - [x] Push-Sell Offer Campaign page with all 18 offers + English-only search
+  - [x] Separate Push-Sell Offer slab and page below it, reusing the same 18 records
+  - [ ] Offer editing saved in Lovable Cloud — blocked: no Cloud/admin system exists yet; needs user decision

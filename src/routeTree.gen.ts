@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AcneFreeConsultancyRouteImport } from './routes/acne-free-consultancy'
 import { Route as DeliveryCourierCheckRouteImport } from './routes/delivery-courier-check'
+import { Route as PushSellOfferCampaignRouteImport } from './routes/push-sell-offer-campaign'
+import { Route as PushSellOffersRouteImport } from './routes/push-sell-offers'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +36,32 @@ const DeliveryCourierCheckRoute = DeliveryCourierCheckRouteImport.update({
   path: '/delivery-courier-check',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PushSellOfferCampaignRoute = PushSellOfferCampaignRouteImport.update({
+  id: '/push-sell-offer-campaign',
+  path: '/push-sell-offer-campaign',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PushSellOffersRoute = PushSellOffersRouteImport.update({
+  id: '/push-sell-offers',
+  path: '/push-sell-offers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/acne-free-consultancy': typeof AcneFreeConsultancyRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
+  '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
+  '/push-sell-offers': typeof PushSellOffersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/acne-free-consultancy': typeof AcneFreeConsultancyRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
+  '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
+  '/push-sell-offers': typeof PushSellOffersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,19 +69,34 @@ export interface FileRoutesById {
   '/$slug': typeof SlugRoute
   '/acne-free-consultancy': typeof AcneFreeConsultancyRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
+  '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
+  '/push-sell-offers': typeof PushSellOffersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/$slug' | '/acne-free-consultancy' | '/delivery-courier-check'
+    | '/'
+    | '/$slug'
+    | '/acne-free-consultancy'
+    | '/delivery-courier-check'
+    | '/push-sell-offer-campaign'
+    | '/push-sell-offers'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$slug' | '/acne-free-consultancy' | '/delivery-courier-check'
+  to:
+    | '/'
+    | '/$slug'
+    | '/acne-free-consultancy'
+    | '/delivery-courier-check'
+    | '/push-sell-offer-campaign'
+    | '/push-sell-offers'
   id:
     | '__root__'
     | '/'
     | '/$slug'
     | '/acne-free-consultancy'
     | '/delivery-courier-check'
+    | '/push-sell-offer-campaign'
+    | '/push-sell-offers'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -73,6 +104,8 @@ export interface RootRouteChildren {
   SlugRoute: typeof SlugRoute
   AcneFreeConsultancyRoute: typeof AcneFreeConsultancyRoute
   DeliveryCourierCheckRoute: typeof DeliveryCourierCheckRoute
+  PushSellOfferCampaignRoute: typeof PushSellOfferCampaignRoute
+  PushSellOffersRoute: typeof PushSellOffersRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -105,6 +138,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DeliveryCourierCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/push-sell-offer-campaign': {
+      id: '/push-sell-offer-campaign'
+      path: '/push-sell-offer-campaign'
+      fullPath: '/push-sell-offer-campaign'
+      preLoaderRoute: typeof PushSellOfferCampaignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/push-sell-offers': {
+      id: '/push-sell-offers'
+      path: '/push-sell-offers'
+      fullPath: '/push-sell-offers'
+      preLoaderRoute: typeof PushSellOffersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -113,6 +160,8 @@ const rootRouteChildren: RootRouteChildren = {
   SlugRoute: SlugRoute,
   AcneFreeConsultancyRoute: AcneFreeConsultancyRoute,
   DeliveryCourierCheckRoute: DeliveryCourierCheckRoute,
+  PushSellOfferCampaignRoute: PushSellOfferCampaignRoute,
+  PushSellOffersRoute: PushSellOffersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,10 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight, Check, Coffee, Copy, ExternalLink, Phone, Sparkles, Stethoscope, Truck, Wallet } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BadgePercent,
+  Check,
+  Coffee,
+  Copy,
+  ExternalLink,
+  Globe,
+  Phone,
+  Sparkles,
+  Stethoscope,
+  Tags,
+  Truck,
+  Wallet,
+} from "lucide-react";
 import { useState } from "react";
 
 import heroImage from "@/assets/herbal-hero.jpg";
+import { KIND_ICON } from "@/components/portal/kind-icons";
 import { SmartLink } from "@/components/portal/RichText";
-import { home, imageUrl, isInternal, pages, SITE_NAME } from "@/lib/site";
+import { offers } from "@/lib/push-sell";
+import { getPage, home, imageUrl, isInternal, pages, SITE_NAME } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -34,14 +51,12 @@ function photoFor(href: string) {
 function GroupCard({ label, links, index }: { label: string; links: { label: string; href: string }[]; index: number }) {
   return (
     <section
-      className="animate-rise flex flex-col rounded-2xl border border-border bg-card p-5 shadow-card"
+      className="animate-rise flex flex-col rounded-2xl border border-primary/20 bg-card p-5 shadow-card transition-shadow hover:shadow-lift"
       style={{ animationDelay: `${index * 60}ms` }}
     >
-      <h3 className="mb-3 flex items-center justify-between font-display text-xl font-semibold">
+      <h3 className="mb-3 flex items-center gap-2 font-display text-xl font-semibold text-primary">
+        <span aria-hidden className="h-5 w-1 rounded-full bg-gold-gradient" />
         {label}
-        <span className="rounded-full bg-primary-soft px-2.5 text-xs font-medium text-secondary-foreground">
-          {links.length}
-        </span>
       </h3>
       <ul className={links.length > 3 ? "grid gap-1.5 sm:grid-cols-2" : "space-y-1.5"}>
         {links.map((l) => {
@@ -71,20 +86,22 @@ function GroupCard({ label, links, index }: { label: string; links: { label: str
 }
 
 /** Premium portal link card: the whole card is the link; external targets open in a new tab. */
-function PortalCard({ label, href, index, wide = false }: { label: string; href: string; index?: number; wide?: boolean }) {
+function PortalCard({ label, href, wide = false }: { label: string; href: string; wide?: boolean }) {
   const external = !isInternal(href);
+  const page = external ? undefined : getPage(href.slice(1));
+  const Icon = wide ? Coffee : page ? KIND_ICON[page.kind] : Globe;
   return (
     <SmartLink
       href={href}
       className={
-        "group relative flex h-full min-h-[5.5rem] items-center gap-4 overflow-hidden rounded-2xl border border-border bg-card px-5 py-4 shadow-card outline-none transition-all duration-200 " +
-        "hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring active:translate-y-0 active:scale-[0.985] " +
+        "group relative flex h-full min-h-[5.5rem] items-center gap-4 overflow-hidden rounded-2xl border border-primary/20 bg-card px-5 py-4 shadow-card outline-none transition-all duration-200 " +
+        "hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring active:translate-y-0 active:scale-[0.985] " +
         (wide ? "md:min-h-[6.5rem] md:px-7" : "")
       }
     >
       <span aria-hidden className="absolute inset-y-0 start-0 w-1 bg-gold-gradient opacity-0 transition-opacity group-hover:opacity-100" />
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft font-display text-sm font-semibold text-secondary-foreground">
-        {index === undefined ? <Coffee className="size-4" /> : String(index + 1).padStart(2, "0")}
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-primary/15 bg-primary-soft text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+        <Icon className="size-[1.1rem]" />
       </span>
       <span className={"min-w-0 flex-1 break-words font-medium leading-snug " + (wide ? "font-display text-xl font-semibold md:text-2xl" : "")}>
         {label}
@@ -171,23 +188,10 @@ function Index() {
           </div>
         </section>
 
-        <Link
-          to="/acne-free-consultancy"
-          className="group flex items-center justify-between gap-4 overflow-hidden rounded-2xl border border-primary/25 bg-primary-soft/70 p-6 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift active:scale-[0.99]"
-        >
-          <span className="flex items-center gap-3 font-display text-2xl font-semibold text-secondary-foreground">
-            <span className="grid size-11 place-items-center rounded-xl bg-gold-gradient text-sidebar-primary-foreground">
-              <Stethoscope className="size-5" />
-            </span>
-            {home.acneConsultancy.label}
-          </span>
-          <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
-        </Link>
-
         <section>
           <div className="grid auto-rows-fr gap-3 md:grid-cols-2 lg:grid-cols-3 md:gap-4">
             {resources.map((r, i) => (
-              <PortalCard key={r.label} label={r.label} href={r.href} index={i} />
+              <PortalCard key={`${r.label}-${i}`} label={r.label} href={r.href} />
             ))}
           </div>
           <Link
@@ -213,6 +217,43 @@ function Index() {
           <div className="mt-4">
             <PortalCard label={home.breakPortal.label} href={home.breakPortal.href} wide />
           </div>
+          <Link
+            to="/acne-free-consultancy"
+            className="group mt-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl border border-primary/25 bg-primary-soft/70 p-6 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift active:scale-[0.99]"
+          >
+            <span className="flex items-center gap-3 font-display text-2xl font-semibold text-secondary-foreground">
+              <span className="grid size-11 place-items-center rounded-xl bg-gold-gradient text-sidebar-primary-foreground">
+                <Stethoscope className="size-5" />
+              </span>
+              {home.acneConsultancy.label}
+            </span>
+            <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+          </Link>
+          <Link
+            to="/push-sell-offer-campaign"
+            className="group mt-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-forest p-6 text-primary-foreground shadow-lift transition-transform hover:-translate-y-0.5"
+          >
+            <span className="flex min-w-0 flex-wrap items-center gap-3 font-display text-2xl font-semibold">
+              <Tags className="size-6 shrink-0 text-gold" />
+              {home.pushSellCampaign.label}
+              <span className="rounded-full border border-sidebar-primary/40 px-2.5 py-0.5 font-sans text-xs font-medium text-sidebar-primary">
+                {offers.length} Offers
+              </span>
+            </span>
+            <ArrowUpRight className="size-6 shrink-0 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+          </Link>
+          <Link
+            to="/push-sell-offers"
+            className="group mt-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl border border-primary/25 bg-card p-6 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-lift active:scale-[0.99]"
+          >
+            <span className="flex items-center gap-3 font-display text-2xl font-semibold text-primary">
+              <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground">
+                <BadgePercent className="size-5" />
+              </span>
+              {home.pushSellOffer.label}
+            </span>
+            <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+          </Link>
         </section>
 
         <section className="rounded-3xl bg-sidebar p-5 text-sidebar-foreground shadow-lift md:p-8">

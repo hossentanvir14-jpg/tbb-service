@@ -1,0 +1,241 @@
+{
+  "title": "Push-Sell Offer Campaign",
+  "source": "Push-Sell Offer List(1).pdf (details as transcribed in the update brief)",
+  "offers": [
+    {
+      "id": "offer-01",
+      "name": "Glow & Radiance Set",
+      "nameBn": "গ্লো ও রেডিয়েন্স সেট",
+      "details": [
+        {
+          "label": "Products",
+          "value": "Facepack + Night Cream"
+        }
+      ],
+      "benefit": "130 TK Discount + Free Delivery",
+      "regular": "1,330 TK",
+      "final": "1,200 TK"
+    },
+    {
+      "id": "offer-02",
+      "name": "Melasma Care Set",
+      "nameBn": "মেলাজমা কেয়ার সেট",
+      "details": [
+        {
+          "label": "Products",
+          "value": "Melasma Remover Pack + PKG Melasma Cream"
+        }
+      ],
+      "benefit": "10% Discount + Free Delivery",
+      "regular": "1,500 TK",
+      "final": "1,350 TK"
+    },
+    {
+      "id": "offer-03",
+      "name": "Hair Care Combo",
+      "nameBn": "হেয়ার কেয়ার কম্বো",
+      "details": [
+        {
+          "label": "Products",
+          "value": "Secret Hairpack + Secret Hairoil (100 ml)"
+        }
+      ],
+      "benefit": "Free Lip Balm + Free Delivery",
+      "regular": "1,190 TK",
+      "final": "1,190 TK"
+    },
+    {
+      "id": "offer-04",
+      "name": "Body Care Combo",
+      "nameBn": "বডি কেয়ার কম্বো",
+      "details": [
+        {
+          "label": "Products",
+          "value": "Body Pack + Body Lotion"
+        }
+      ],
+      "benefit": "1,500 TK + Free Delivery",
+      "regular": "2,450 TK",
+      "final": "1,500 TK"
+    },
+    {
+      "id": "offer-05",
+      "name": "Hair Care",
+      "nameBn": "হেয়ার কেয়ার",
+      "details": [
+        {
+          "label": "Products",
+          "value": "Hair Pack + Shampoo"
+        }
+      ],
+      "benefit": "140 TK Discount + Free Delivery",
+      "regular": "1,140 TK",
+      "final": "1,000 TK"
+    },
+    {
+      "id": "offer-06",
+      "name": "Acne Solution Combo",
+      "nameBn": "ব্রণ সমাধান কম্বো",
+      "details": [
+        {
+          "label": "Products",
+          "value": "Acne Pack + Acne Gel Cream"
+        }
+      ],
+      "benefit": "170 TK Discount + Free Delivery",
+      "regular": "1,270 TK",
+      "final": "1,100 TK"
+    },
+    {
+      "id": "offer-07",
+      "name": "All Care",
+      "details": [
+        {
+          "label": "Products",
+          "value": "Any 3 Packs"
+        }
+      ],
+      "benefit": "Only 999 TK + Free Delivery",
+      "final": "1,000 TK"
+    },
+    {
+      "id": "offer-08",
+      "name": "All Care",
+      "details": [
+        {
+          "label": "Condition",
+          "value": "Purchase any one pack."
+        }
+      ],
+      "benefit": "Get a Free 50 Gram Pack."
+    },
+    {
+      "id": "offer-09",
+      "name": "All Care",
+      "details": [
+        {
+          "label": "Eligible Products",
+          "value": "Melasma Cream / Night Cream / Oil / Shampoo / Acne Gel."
+        }
+      ],
+      "benefit": "10% Discount."
+    },
+    {
+      "id": "offer-10",
+      "name": "Lip Balm",
+      "details": [],
+      "benefit": "160 TK + Free Delivery",
+      "regular": "550 TK",
+      "final": "390 TK"
+    },
+    {
+      "id": "offer-11",
+      "name": "Body Care Combo",
+      "details": [
+        {
+          "label": "Product",
+          "value": "Body Lotion"
+        }
+      ],
+      "benefit": "1,150 TK Discount + Free Delivery",
+      "regular": "2,000 TK",
+      "final": "850 TK"
+    },
+    {
+      "id": "offer-12",
+      "name": "Lip Balm + Body Lotion Combo",
+      "details": [
+        {
+          "label": "Products",
+          "value": "Lip Balm + Body Lotion"
+        },
+        {
+          "label": "Price Calculation",
+          "value": "390 + 850 = 1,240 TK"
+        }
+      ],
+      "benefit": "Free Delivery",
+      "regular": "2,550 TK",
+      "final": "1,240 TK"
+    },
+    {
+      "id": "offer-13",
+      "name": "All Care",
+      "details": [
+        {
+          "label": "Products",
+          "value": "Melasma Pack + Any Other Pack"
+        }
+      ],
+      "benefit": "1,000 TK + Free Delivery",
+      "final": "1,000 TK"
+    },
+    {
+      "id": "offer-14",
+      "name": "All Care",
+      "details": [
+        {
+          "label": "Condition",
+          "value": "Purchase any 3 products, excluding Majufol."
+        },
+        {
+          "label": "Order Value",
+          "value": "Must be more than 1,200 TK."
+        }
+      ],
+      "benefit": "Free Delivery",
+      "final": "1,200 TK+",
+      "finalLabel": "Final Price/Order Value"
+    },
+    {
+      "id": "offer-15",
+      "name": "Hair With Body",
+      "details": [
+        {
+          "label": "Products",
+          "value": "Hair Oil + Shampoo + Night Cream + Body Lotion"
+        }
+      ],
+      "benefit": "Get 10% Discount + Free Delivery when purchasing any 2 eligible items."
+    },
+    {
+      "id": "offer-16",
+      "name": "Full Body",
+      "details": [
+        {
+          "label": "Products",
+          "value": "Body Pack + Body Lotion + Lip Balm"
+        }
+      ],
+      "benefit": "1,500 TK + Free Delivery",
+      "regular": "3,000 TK",
+      "final": "1,500 TK"
+    },
+    {
+      "id": "offer-17",
+      "name": "Hair Care",
+      "details": [
+        {
+          "label": "Products",
+          "value": "Shampoo + Secret Dandruff Pack"
+        }
+      ],
+      "benefit": "Free Lip Balm OR Free 100 Gram Pack, excluding Melasma and Pore Minimizer products, + Free Delivery.",
+      "regular": "1,200 TK",
+      "final": "1,200 TK"
+    },
+    {
+      "id": "offer-18",
+      "name": "Hair Care",
+      "details": [
+        {
+          "label": "Products",
+          "value": "Hair Pack + Shampoo"
+        }
+      ],
+      "benefit": "140 TK Discount + Free Lip Balm OR Free 100 Gram Pack, excluding Melasma and Pore Minimizer products.",
+      "regular": "1,140 TK",
+      "final": "1,000 TK"
+    }
+  ]
+}

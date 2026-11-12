@@ -34,13 +34,16 @@ export type HomeData = {
   productGroups: { label: string; links: LinkItem[] }[];
   faqGroups: { label: string; links: LinkItem[] }[];
   resources: LinkItem[];
-  /** Acne Free Consultancy call journey card. */
-  acneConsultancy: LinkItem;
   /** Delivery Partner Check band shown above Special Offer Campaign (URL kept as /delivery-courier-check). */
   courierCheck: LinkItem;
   special: LinkItem;
   /** External Push-Sell Break Portal card shown right below Special Offer Campaign. */
   breakPortal: LinkItem;
+  /** Acne Free Consultancy call journey card, right below Push-Sell Break Portal. */
+  acneConsultancy: LinkItem;
+  /** Push-Sell Offer Campaign (all 18 offers) and the separate Push-Sell Offer view below it. */
+  pushSellCampaign: LinkItem;
+  pushSellOffer: LinkItem;
   contacts: { label: string; number: string }[];
   source: string;
 };
