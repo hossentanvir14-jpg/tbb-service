@@ -7,3 +7,4 @@
   - [x] Verify pages render; tests for page list + internal links
 - [x] Remove Paikarighor Delivery Charge button
 - [x] Delivery Courier Check (own build of Courier Zone Checker — Hian or Pathao + bulk check) above Special Offer Campaign
+- [x] Final quality check: 33 pages, 45 browser checks and 19 automated tests passed; fixed mobile next/previous link overflow. Admin/database verification unavailable because this portal has no connected Cloud or admin editor.

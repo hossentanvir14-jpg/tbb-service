@@ -75,7 +75,7 @@ function PageView() {
             <Link
               to="/$slug"
               params={{ slug: prev.slug }}
-              className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-card transition-colors hover:border-primary/40"
+              className="group flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-card transition-colors hover:border-primary/40"
             >
               <ArrowLeft className="size-4 text-primary transition-transform group-hover:-translate-x-0.5" />
               <span className="truncate">{prev.title}</span>
@@ -87,7 +87,7 @@ function PageView() {
             <Link
               to="/$slug"
               params={{ slug: next.slug }}
-              className="group flex items-center justify-end gap-3 rounded-xl border border-border bg-card p-4 text-right shadow-card transition-colors hover:border-primary/40"
+              className="group flex min-w-0 items-center justify-end gap-3 rounded-xl border border-border bg-card p-4 text-right shadow-card transition-colors hover:border-primary/40"
             >
               <span className="truncate">{next.title}</span>
               <ArrowRight className="size-4 text-primary transition-transform group-hover:translate-x-0.5" />
