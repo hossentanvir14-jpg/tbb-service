@@ -21,8 +21,8 @@ const STATUS = {
     name: "Pathao Courier",
     status: "Pathao Eligible",
     message: "এই ঠিকানায় Pathao কুরিয়ার প্রযোজ্য।",
-    box: "border-tone-blue/40 bg-tone-blue/10",
-    text: "text-tone-blue",
+    box: "border-tone-red/30 bg-tone-red/10",
+    text: "text-tone-red",
   },
   none: {
     name: "",
@@ -32,6 +32,8 @@ const STATUS = {
     text: "text-destructive",
   },
 } as const;
+const PATHAO_REASON =
+  "ম্যাপের তথ্য নির্ধারিত ১৯ থানার কোনোটির সঙ্গে স্পষ্টভাবে মেলেনি। পূর্ণ ঠিকানা ও থানার নাম দিন। নির্ধারিত ১৯টি থানার কোনোটির সঙ্গে মেলেনি, তাই Pathao।";
 const statusOf = (c: CourierResult["courier"]) => STATUS[c ?? "none"];
 
 export function CourierZoneChecker() {
@@ -134,7 +136,22 @@ export function CourierZoneChecker() {
               <Truck className="size-14 opacity-30" />
             </div>
           )}
-          {result && (
+          {result && result.courier === "Pathao" && (
+            <div className="space-y-4 break-words">
+              <p>
+                <strong>Area/Thana:</strong> {result.thana ?? result.area}
+              </p>
+              <div className={cn("rounded-xl border px-4 py-3", STATUS.Pathao.box)}>
+                <p className="font-display text-2xl font-bold">
+                  Courier: <span className="text-tone-red">Pathao</span>
+                </p>
+              </div>
+              <p>
+                <strong>Reason:</strong> {PATHAO_REASON}
+              </p>
+            </div>
+          )}
+          {result && result.courier !== "Pathao" && (
             <div className="space-y-4 break-words">
               {(() => {
                 const st = statusOf(result.courier);
