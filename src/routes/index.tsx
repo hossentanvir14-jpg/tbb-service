@@ -307,6 +307,9 @@ function Index() {
           <div className="mt-4">
             <PortalCard label={home.breakPortal.label} href={home.breakPortal.href} wide />
           </div>
+          <div className="mt-4">
+            <PortalCard label={home.upSellBreakPortal.label} href={home.upSellBreakPortal.href} wide />
+          </div>
         </section>
 
         <section className="rounded-3xl bg-sidebar p-5 text-sidebar-foreground shadow-lift md:p-8">

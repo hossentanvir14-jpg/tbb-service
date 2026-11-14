@@ -56,6 +56,12 @@ describe("Site content preserved from the original", () => {
     expect(JSON.stringify(home)).not.toContain("Delivery Courier Check");
   });
 
+  it("Up-Sell Break Portal card comes right after Push-Sell Break Portal with the exact URL", () => {
+    const keys = Object.keys(home);
+    expect(keys.indexOf("upSellBreakPortal")).toBe(keys.indexOf("breakPortal") + 1);
+    expect(home.upSellBreakPortal).toEqual({ label: "Up-Sell Break Portal", href: "https://upsale-break-portal.lovable.app/" });
+  });
+
   it("Push-Sell Break Portal card comes right after Acne Free Consultancy with the exact URL", () => {
     const keys = Object.keys(home);
     expect(keys.indexOf("breakPortal")).toBe(keys.indexOf("acneConsultancy") + 1);

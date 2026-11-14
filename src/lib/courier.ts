@@ -30,6 +30,21 @@ const PATHAO_FIRST: Place[] = [
   { en: "Savar", bn: "সাভার" },
 ];
 
+/**
+ * Localities whose thana is fixed and outside the 19 Hian thanas — checked before
+ * the Hian lists because maps often place them in a neighbouring Hian thana
+ * (Agargaon is under Sher-e-Bangla Nagar, not Kafrul).
+ */
+const PATHAO_LOCALITIES: (Place & { thana: string; aliases: string[] })[] = [
+  { en: "Agargaon", bn: "আগারগাঁও", thana: "শেরেবাংলা নগর", aliases: ["agargao", "agargaw", "agargoan", "agar gaon", "আগারগাও", "আগারগাঁ"] },
+  {
+    en: "Sher-e-Bangla Nagar",
+    bn: "শেরেবাংলা নগর",
+    thana: "শেরেবাংলা নগর",
+    aliases: ["sher e bangla nagar", "sher e bangla", "shere bangla nagar", "sherebangla nagar", "শের-ই-বাংলা নগর", "শেরে বাংলা নগর"],
+  },
+];
+
 export function normalizeAddress(s: string) {
   return s
     .toLowerCase()
@@ -90,6 +105,15 @@ function hianLookalikes() {
 export function matchAddress(address: string): Omit<CourierResult, "sources"> | null {
   const t = normalizeAddress(address);
   if (!t || isTooVague(address)) return null;
+
+  for (const z of PATHAO_LOCALITIES)
+    if ([z.en, z.bn, ...z.aliases].some((a) => has(t, a)))
+      return {
+        area: z.bn,
+        thana: z.thana,
+        courier: "Pathao",
+        reason: `${z.bn} এলাকা ${z.thana} থানার আওতাভুক্ত — নির্ধারিত ১৯টি থানার বাইরে, তাই Pathao Courier।`,
+      };
 
   for (const z of PATHAO_FIRST)
     if (has(t, z.en) || has(t, z.bn))

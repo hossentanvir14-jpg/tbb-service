@@ -22,7 +22,7 @@ const node = z.discriminatedUnion("kind", [
 const link = z.object({ label: z.string(), href: z.string() }).passthrough();
 const group = z.object({ label: z.string(), links: z.array(link) }).passthrough();
 export const pageSchema = z.object({ slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), title: z.string().min(1), pageTitle: z.string(), kind: z.enum(["product", "faq", "sop", "guideline", "offer", "resource", "gallery"]), source: z.string(), nodes: z.array(node), photo: z.string().optional(), hidden: z.boolean().optional() }).passthrough();
-const homeSchema = z.object({ productGroups: z.array(group), faqGroups: z.array(group), resources: z.array(link), courierCheck: link, special: link, breakPortal: link, acneConsultancy: link, pushSellCampaign: link, contacts: z.array(z.object({label:z.string(),number:z.string()})), source:z.string() }).passthrough();
+const homeSchema = z.object({ productGroups: z.array(group), faqGroups: z.array(group), resources: z.array(link), courierCheck: link, special: link, breakPortal: link, upSellBreakPortal: link.optional(), acneConsultancy: link, pushSellCampaign: link, contacts: z.array(z.object({label:z.string(),number:z.string()})), source:z.string() }).passthrough();
 const offer = z.object({ id:z.string().min(1), name:z.string().min(1), details:z.array(z.object({label:z.string(),value:z.string()})), hidden:z.boolean().optional() }).passthrough();
 export function canEdit(role: CmsRole | null, key: string, assignments: string[] = []) {
   return role === "super_admin" || (role === "content_admin" && key !== "settings") || (role === "editor" && key !== "settings" && assignments.includes(key));

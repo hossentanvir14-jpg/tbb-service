@@ -80,4 +80,16 @@ describe("Delivery Courier Check rules", () => {
     expect(partnerCourier("Hian Courier")).toBe("Hian Courier");
     expect(partnerCourier("Steadfast")).toBeNull();
   });
+
+  it("Agargaon is Sher-e-Bangla Nagar thana and goes to Pathao (Bangla and English)", () => {
+    for (const a of ["Agargaon, Dhaka", "আগারগাঁও", "Agargaon Taltola, Sher-e-Bangla Nagar"]) {
+      const r = matchAddress(a);
+      expect(r?.courier).toBe("Pathao");
+      expect(r?.thana).toBe("শেরেবাংলা নগর");
+    }
+  });
+
+  it("bulk check gives Agargaon to Pathao", () => {
+    expect(checkOrderRows([{ "Customer Address": "Agargaon" }])?.[0]?.expected).toBe("Pathao");
+  });
 });

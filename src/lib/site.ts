@@ -40,6 +40,8 @@ export type HomeData = {
   special: LinkItem;
   /** External Push-Sell Break Portal card shown right below Acne Free Consultancy. */
   breakPortal: LinkItem;
+  /** External Up-Sell Break Portal card shown right below Push-Sell Break Portal. */
+  upSellBreakPortal: LinkItem;
   /** Acne Free Consultancy call journey card, right below Push-Sell Break Portal. */
   acneConsultancy: LinkItem;
   /** Push-Sell Offer Campaign (all 18 offers), shown right below the Up-Sell Offer Campaign. */
@@ -131,6 +133,6 @@ export function allLinks(): string[] {
     }
   home.productGroups.concat(home.faqGroups).forEach((g) => g.links.forEach((l) => out.push(l.href)));
   home.resources.forEach((l) => out.push(l.href));
-  out.push(home.special.href, home.breakPortal.href);
+  out.push(home.special.href, home.breakPortal.href, home.upSellBreakPortal.href);
   return out;
 }

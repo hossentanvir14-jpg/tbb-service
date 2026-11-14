@@ -68,3 +68,9 @@
 
 ## Courier module exact migration
 - [ ] Copy the source portal's private code, server functions and database records — blocked: the source project is not shared with this workspace (needs project access, a code download/GitHub link, or data exports)
+
+## Courier sync & Up-Sell portal (Nov 2026)
+- [x] Agargaon → Sher-e-Bangla Nagar thana, Pathao (single + bulk)
+- [x] Up-Sell Break Portal card right below Push-Sell Break Portal
+- [ ] Shared courier database with Push-Sell Break Portal — blocked: source project not accessible from this workspace
+- [ ] Google Maps lookup — blocked: needs a Google Maps connection from a workspace admin

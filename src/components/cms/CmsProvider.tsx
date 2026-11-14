@@ -43,7 +43,8 @@ export function useSiteContent(){
   const pages=site.pages.filter(p=>!p.hidden);
   const hidden=new Set(site.pages.filter(p=>p.hidden).map(p=>`/${p.slug}`));
   const visible=(l:{hidden?:boolean;href:string})=>!l.hidden&&!hidden.has(l.href);
-  const home={...site.home,resources:site.home.resources.filter(visible),productGroups:site.home.productGroups.map(g=>({...g,links:g.links.filter(visible)})),faqGroups:site.home.faqGroups.map(g=>({...g,links:g.links.filter(visible)}))};
+  const fallbackHome=(defaults.site as unknown as {home:HomeData}).home;
+  const home={...site.home,upSellBreakPortal:site.home.upSellBreakPortal??fallbackHome.upSellBreakPortal,resources:site.home.resources.filter(visible),productGroups:site.home.productGroups.map(g=>({...g,links:g.links.filter(visible)})),faqGroups:site.home.faqGroups.map(g=>({...g,links:g.links.filter(visible)}))};
   const settings=b.settings as unknown as CmsSettings;
   const assets=b.assets as Record<string,{url:string;alt?:string;fit?:string;position?:string}>;
   const imageUrl=(key:string)=>assets[key]?.url;

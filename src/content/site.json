@@ -194,6 +194,10 @@
 "label": "Push-Sell Break Portal",
 "href": "https://pushsell-break-portal.lovable.app/"
 },
+"upSellBreakPortal": {
+"label": "Up-Sell Break Portal",
+"href": "https://upsale-break-portal.lovable.app/"
+},
 "contacts": [
 {
 "label": "Bkash/ Nagad Payment Number",
