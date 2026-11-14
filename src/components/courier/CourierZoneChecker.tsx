@@ -33,7 +33,8 @@ const STATUS = {
   },
 } as const;
 const PATHAO_REASON =
-  "ম্যাপে এলাকাটি পাওয়া যায়নি। পূর্ণ ঠিকানা ও থানার নাম দিন। নির্ধারিত ১৯টি থানার কোনোটিতে মেলেনি, তাই Pathao।";
+  "ম্যাপের তথ্যে নির্ধারিত ১৯ থানার কোনোটিই স্পষ্টভাবে মেলেনি। পূর্ণ ঠিকানা ও থানার নাম দিন। নির্ধারিত ১৯টি থানার কোনোটিতে মেলেনি, তাই Pathao।";
+const NOT_IDENTIFIED = "স্পষ্টভাবে শনাক্ত করা যায়নি";
 const statusOf = (c: CourierResult["courier"]) => STATUS[c ?? "none"];
 
 export function CourierZoneChecker() {
@@ -140,6 +141,7 @@ export function CourierZoneChecker() {
             <div className="space-y-4 break-words">
               <p>
                 <strong>Area/Thana:</strong> {result.thana ?? result.area}
+                {result.thana && result.area !== result.thana ? ` (${result.area})` : ""}
               </p>
               <div className={cn("rounded-xl border px-4 py-3", STATUS.Pathao.box)}>
                 <p className="font-display text-2xl font-bold">
@@ -167,7 +169,7 @@ export function CourierZoneChecker() {
                 );
               })()}
               <p>
-                <strong>Detected Thana:</strong> {result.thana ?? (result.courier ? result.area : "—")}
+                <strong>Detected Thana:</strong> {result.thana ?? (result.courier ? result.area : NOT_IDENTIFIED)}
                 {result.thana && result.area !== result.thana ? ` (${result.area})` : ""}
               </p>
               {result.courier && (
@@ -191,6 +193,13 @@ export function CourierZoneChecker() {
                 </div>
               )}
 
+            </div>
+          )}
+          {result && (
+            <div className="mt-4 space-y-4 break-words">
+              <p className="text-sm text-muted-foreground">
+                <strong>যাচাইকৃত ঠিকানা:</strong> {q}
+              </p>
               {result.sources.length > 0 && (
                 <div className="space-y-2 border-t border-border pt-3">
                   <h4 className="text-sm font-semibold">তথ্যসূত্র</h4>
@@ -230,8 +239,13 @@ export function CourierZoneChecker() {
                 <div className="flex flex-wrap gap-2">
                   {[
                     { t: `${q} কোন থানা`, q: `${q} কোন থানা` },
-                    { t: `${result.thana ?? result.area} থানা এলাকা`, q: `${result.thana ?? result.area} থানা এলাকাসমূহ` },
-                    { t: `${q} police station`, q: `${q} Dhaka police station` },
+                    ...(result.courier
+                      ? [{ t: `${result.thana ?? result.area} থানা এলাকা`, q: `${result.thana ?? result.area} থানা এলাকাসমূহ` }]
+                      : []),
+                    {
+                      t: `${q} police station`,
+                      q: result.courier === "Hian Courier" ? `${q} Dhaka police station` : `${q} police station Bangladesh`,
+                    },
                   ].map((s) => (
                     <a
                       key={s.q}
@@ -253,7 +267,9 @@ export function CourierZoneChecker() {
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(
-                      `Thana: ${result.thana ?? result.area}\nCourier: ${statusOf(result.courier).name || statusOf(result.courier).status}\nReason: ${result.reason}`,
+                      result.courier === "Pathao"
+                        ? `Area/Thana: ${result.thana ?? result.area}\nCourier: Pathao\nReason: ${PATHAO_REASON}`
+                        : `Thana: ${result.thana ?? (result.courier ? result.area : NOT_IDENTIFIED)}\nCourier: ${statusOf(result.courier).name || statusOf(result.courier).status}\nReason: ${result.reason}`,
                     );
                     setCopied(true);
                   } catch {
