@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkOrderRows, HIAN_THANAS, isTooVague, matchAddress, partnerCourier } from "@/lib/courier";
+import { checkOrderRows, classifyAddress, HIAN_THANAS, isTooVague, matchAddress, partnerCourier } from "@/lib/courier";
 
 describe("Delivery Courier Check rules", () => {
   it("Hian Courier covers exactly 19 thanas", () => {
@@ -30,15 +30,15 @@ describe("Delivery Courier Check rules", () => {
     expect(matchAddress("Kalikapur bazar, Chandina")).toBeNull();
   });
 
-  it("bulk check recommends couriers, flags unrecognised addresses and marks Right/Wrong", () => {
+  it("bulk check recommends a courier for every row and marks Right/Wrong", () => {
     const rows = checkOrderRows([
       { Invoice: "1", "Customer Address": "Sector 7, Uttara", "Delivery Partner": "Hian" },
       { Invoice: "2", "Customer Address": "Mirpur 10", "Delivery Partner": "Hian Courier" },
       { Invoice: "3", "Customer Address": "Kalikapur, Chandina", "Delivery Partner": "Pathao" },
       { Invoice: "4", "Customer Address": "Station road, Pabna", "Delivery Partner": "Pathao" },
     ]);
-    expect(rows?.map((r) => r.expected)).toEqual(["Hian Courier", "Pathao", null, "Pathao"]);
-    expect(rows?.map((r) => r.match)).toEqual([true, false, null, true]);
+    expect(rows?.map((r) => r.expected)).toEqual(["Hian Courier", "Pathao", "Pathao", "Pathao"]);
+    expect(rows?.map((r) => r.match)).toEqual([true, false, true, true]);
   });
 
   it("bulk check works without a Delivery Partner column", () => {
@@ -91,5 +91,28 @@ describe("Delivery Courier Check rules", () => {
 
   it("bulk check gives Agargaon to Pathao", () => {
     expect(checkOrderRows([{ "Customer Address": "Agargaon" }])?.[0]?.expected).toBe("Pathao");
+  });
+
+  it("every address gets HIAN or Pathao — no unrecognised result", () => {
+    for (const a of ["Dhaka", "asdfgh qwerty", "", "ঢাকা, বাংলাদেশ", "Kalikapur bazar"])
+      expect(["Hian Courier", "Pathao"]).toContain(classifyAddress(a).courier);
+    expect(classifyAddress("Dhaka").courier).toBe("Pathao");
+  });
+
+  it("bulk rows with vague or empty addresses still get a courier", () => {
+    const rows = checkOrderRows([{ "Customer Address": "Dhaka" }, { "Customer Address": "" }]);
+    expect(rows?.map((r) => r.expected)).toEqual(["Pathao", "Pathao"]);
+  });
+
+  it("small spelling mistakes in HIAN areas still go to HIAN", () => {
+    expect(classifyAddress("House 4, Khilkhetu bazar").courier).toBe("Hian Courier");
+    expect(classifyAddress("Dakkhinkhan").courier).toBe("Hian Courier");
+    expect(classifyAddress("Uttra sector 4").courier).toBe("Hian Courier");
+  });
+
+  it("Agargaon stays Pathao under Sher-e-Bangla Nagar", () => {
+    const r = classifyAddress("Agargaon");
+    expect(r.courier).toBe("Pathao");
+    expect(r.thana).toBe("শেরেবাংলা নগর");
   });
 });

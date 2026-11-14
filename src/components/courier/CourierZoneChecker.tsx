@@ -1,5 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
-import { CircleAlert, CircleCheck, Check, Copy, ExternalLink, Loader2, MapPin, Search, Square, Truck } from "lucide-react";
+import { CircleCheck, Check, Copy, ExternalLink, Loader2, MapPin, Search, Square, Truck } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -11,9 +11,9 @@ import { cn } from "@/lib/utils";
 /** Result card text per outcome — the courier itself always comes from the 19-thana rules. */
 const STATUS = {
   "Hian Courier": {
-    name: "HIAN Courier",
-    status: "HIAN Eligible",
-    message: "এই ঠিকানায় HIAN কুরিয়ার প্রযোজ্য।",
+    name: "HIAN Select",
+    status: "HIAN Select Eligible",
+    message: "এই ঠিকানায় HIAN Select প্রযোজ্য।",
     box: "border-tone-green/40 bg-tone-green/10",
     text: "text-tone-green",
   },
@@ -24,18 +24,9 @@ const STATUS = {
     box: "border-tone-red/30 bg-tone-red/10",
     text: "text-tone-red",
   },
-  none: {
-    name: "",
-    status: "Address Verification Required",
-    message: "ঠিকানাটি স্পষ্টভাবে শনাক্ত করা যায়নি। অনুগ্রহ করে সম্পূর্ণ ঠিকানা ও থানার নাম লিখুন।",
-    box: "border-destructive/40 bg-destructive/10",
-    text: "text-destructive",
-  },
 } as const;
 const PATHAO_REASON =
   "ম্যাপের তথ্যে নির্ধারিত ১৯ থানার কোনোটিই স্পষ্টভাবে মেলেনি। পূর্ণ ঠিকানা ও থানার নাম দিন। নির্ধারিত ১৯টি থানার কোনোটিতে মেলেনি, তাই Pathao।";
-const NOT_IDENTIFIED = "স্পষ্টভাবে শনাক্ত করা যায়নি";
-const statusOf = (c: CourierResult["courier"]) => STATUS[c ?? "none"];
 
 export function CourierZoneChecker() {
   const check = useServerFn(checkCourierAddress);
@@ -156,32 +147,30 @@ export function CourierZoneChecker() {
           {result && result.courier !== "Pathao" && (
             <div className="space-y-4 break-words">
               {(() => {
-                const st = statusOf(result.courier);
+                const st = STATUS[result.courier];
                 return (
                   <div className={cn("space-y-1.5 rounded-xl border px-4 py-3", st.box)}>
                     <p className={cn("flex items-center gap-2 text-sm font-semibold uppercase tracking-wide", st.text)}>
-                      {result.courier ? <CircleCheck className="size-4" /> : <CircleAlert className="size-4" />}
+                      <CircleCheck className="size-4" />
                       {st.status}
                     </p>
-                    {st.name && <p className={cn("font-display text-2xl font-bold", st.text)}>{st.name}</p>}
+                    <p className={cn("font-display text-2xl font-bold", st.text)}>{st.name}</p>
                     <p className="font-medium">{st.message}</p>
                   </div>
                 );
               })()}
               <p>
-                <strong>Detected Thana:</strong> {result.thana ?? (result.courier ? result.area : NOT_IDENTIFIED)}
+                <strong>Detected Thana:</strong> {result.thana ?? result.area}
                 {result.thana && result.area !== result.thana ? ` (${result.area})` : ""}
               </p>
-              {result.courier && (
-                <p>
-                  <strong>Reason:</strong> {result.reason}
-                </p>
-              )}
+              <p>
+                <strong>Reason:</strong> {result.reason}
+              </p>
 
               {thanas.length > 0 && (
                 <div className="space-y-3 rounded-xl border border-tone-green/40 bg-tone-green/10 p-4">
                   <p className="font-semibold">
-                    ব্যাখ্যা: এই এলাকা {thanas.map((z) => `${z.bn} থানা`).join(" ও ")}-এর আওতাভুক্ত, যা হিয়ান কুরিয়ারের
+                    ব্যাখ্যা: এই এলাকা {thanas.map((z) => `${z.bn} থানা`).join(" ও ")}-এর আওতাভুক্ত, যা HIAN Select-এর
                     নির্ধারিত ১৯টি থানার অন্তর্ভুক্ত।
                   </p>
                   {thanas.map((z) => (
@@ -239,9 +228,7 @@ export function CourierZoneChecker() {
                 <div className="flex flex-wrap gap-2">
                   {[
                     { t: `${q} কোন থানা`, q: `${q} কোন থানা` },
-                    ...(result.courier
-                      ? [{ t: `${result.thana ?? result.area} থানা এলাকা`, q: `${result.thana ?? result.area} থানা এলাকাসমূহ` }]
-                      : []),
+                    { t: `${result.thana ?? result.area} থানা এলাকা`, q: `${result.thana ?? result.area} থানা এলাকাসমূহ` },
                     {
                       t: `${q} police station`,
                       q: result.courier === "Hian Courier" ? `${q} Dhaka police station` : `${q} police station Bangladesh`,
@@ -269,7 +256,7 @@ export function CourierZoneChecker() {
                     await navigator.clipboard.writeText(
                       result.courier === "Pathao"
                         ? `Area/Thana: ${result.thana ?? result.area}\nCourier: Pathao\nReason: ${PATHAO_REASON}`
-                        : `Thana: ${result.thana ?? (result.courier ? result.area : NOT_IDENTIFIED)}\nCourier: ${statusOf(result.courier).name || statusOf(result.courier).status}\nReason: ${result.reason}`,
+                        : `Thana: ${result.thana ?? result.area}\nCourier: ${STATUS[result.courier].name}\nReason: ${result.reason}`,
                     );
                     setCopied(true);
                   } catch {

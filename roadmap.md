@@ -74,3 +74,5 @@
 - [x] Up-Sell Break Portal card right below Push-Sell Break Portal
 - [ ] Shared courier database with Push-Sell Break Portal — blocked: source project not accessible from this workspace
 - [ ] Google Maps lookup — blocked: needs a Google Maps connection from a workspace admin
+
+- [x] Delivery Partner Check: removed Unrecognized / Address Verification Required — every address is HIAN Select or Pathao (single, bulk, export); typo-tolerant matching added.

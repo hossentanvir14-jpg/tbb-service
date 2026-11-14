@@ -1,17 +1,9 @@
 import { GatewayError, generateResponse } from "@lovable.dev/ai-gateway";
 
-import { findHianThana, HIAN_THANAS, matchAddress, type CourierResult, type CourierSource } from "./courier";
+import { findHianThana, HIAN_THANAS, matchAddress, pathaoDefault, type CourierResult, type CourierSource } from "./courier";
 
-export const VERIFY_MESSAGE = "ঠিকানাটি স্পষ্টভাবে শনাক্ত করা যায়নি। অনুগ্রহ করে সম্পূর্ণ ঠিকানা ও থানার নাম লিখুন।";
-
-/** Lookup failures never surface as an error; the address is flagged for verification instead. */
-const unplaced = (address: string): CourierResult => ({
-  area: address.trim(),
-  thana: null,
-  courier: null,
-  reason: VERIFY_MESSAGE,
-  sources: [],
-});
+/** No place found anywhere: the address names no HIAN Select thana, so it is Pathao. */
+const unplaced = (address: string): CourierResult => ({ ...pathaoDefault(address), sources: [] });
 
 const PATHAO_FOUND = (area: string) => `${area} নির্ধারিত ১৯টি থানার বাইরে, তাই Pathao Courier।`;
 
@@ -131,7 +123,7 @@ export async function lookupWithAi(address: string): Promise<CourierResult> {
       area,
       thana: hian.bn,
       courier: "Hian Courier",
-      reason: `${area} এলাকাটি ${hian.bn} থানার আওতাভুক্ত, যা হিয়ান কুরিয়ার সেবা দেয়।`,
+      reason: `${area} এলাকাটি ${hian.bn} থানার আওতাভুক্ত, যা HIAN Select সেবা দেয়।`,
       sources: top,
     };
   const thana = parsed.thana_bn.trim() || null;

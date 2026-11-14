@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, CircleX, Download, FileSpreadsheet, Loader2, LogOut, ShieldCheck } from "lucide-react";
+import { CircleCheck, CircleX, Download, FileSpreadsheet, Loader2, LogOut, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -9,10 +9,9 @@ import { cn } from "@/lib/utils";
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const CHUNK = 2000;
-type Filter = "all" | "hian" | "pathao" | "unknown" | "right" | "wrong";
+type Filter = "all" | "hian" | "pathao" | "right" | "wrong";
 
-const recommended = (r: BulkRow) =>
-  r.expected === "Hian Courier" ? "HIAN Courier" : r.expected === "Pathao" ? "Pathao Courier" : "Address Verification Required";
+const recommended = (r: BulkRow) => (r.expected === "Hian Courier" ? "HIAN Select" : "Pathao");
 
 // The spreadsheet library is loaded only when a file is chosen, so the page stays light.
 const loadXlsx = () => import("xlsx");
@@ -73,7 +72,6 @@ export function BulkCourierCheck({ token, onLogout, onExpired }: { token: string
       total: r.length,
       hian: r.filter((x) => x.expected === "Hian Courier").length,
       pathao: r.filter((x) => x.expected === "Pathao").length,
-      unknown: r.filter((x) => !x.expected).length,
       right: r.filter((x) => x.match === true).length,
       wrong: r.filter((x) => x.match === false).length,
     };
@@ -83,7 +81,6 @@ export function BulkCourierCheck({ token, onLogout, onExpired }: { token: string
     all: () => true,
     hian: (r) => r.expected === "Hian Courier",
     pathao: (r) => r.expected === "Pathao",
-    unknown: (r) => !r.expected,
     right: (r) => r.match === true,
     wrong: (r) => r.match === false,
   };
@@ -99,7 +96,7 @@ export function BulkCourierCheck({ token, onLogout, onExpired }: { token: string
         "Delivery Partner": r.partner,
         Thana: r.thana ?? "",
         "Recommended Courier": recommended(r),
-        Result: r.match === null ? (r.expected ? "" : "Verify address") : r.match ? "Right" : "Wrong",
+        Result: r.match === null ? "" : r.match ? "Right" : "Wrong",
       })),
     );
     const wb = XLSX.utils.book_new();
@@ -174,9 +171,8 @@ export function BulkCourierCheck({ token, onLogout, onExpired }: { token: string
             {(
               [
                 ["all", `Total Orders ${counts.total}`, "border-border"],
-                ["hian", `HIAN ${counts.hian}`, "border-tone-green/40 bg-tone-green/10 text-tone-green"],
+                ["hian", `HIAN Select ${counts.hian}`, "border-tone-green/40 bg-tone-green/10 text-tone-green"],
                 ["pathao", `Pathao ${counts.pathao}`, "border-tone-blue/40 bg-tone-blue/10 text-tone-blue"],
-                ["unknown", `Unrecognized ${counts.unknown}`, "border-destructive/40 bg-destructive/10 text-destructive"],
                 ...(hasPartner
                   ? ([
                       ["right", `Right ${counts.right}`, "border-tone-green/40 text-tone-green"],
@@ -218,17 +214,10 @@ export function BulkCourierCheck({ token, onLogout, onExpired }: { token: string
                     <td
                       className={cn(
                         "px-3 py-2 font-semibold",
-                        r.expected === "Hian Courier" ? "text-tone-green" : r.expected === "Pathao" ? "text-tone-blue" : "text-destructive",
+                        r.expected === "Hian Courier" ? "text-tone-green" : "text-tone-blue",
                       )}
                     >
-                      {r.expected ? (
-                        recommended(r)
-                      ) : (
-                        <span className="inline-flex items-center gap-1">
-                          <CircleAlert className="size-4 shrink-0" />
-                          {recommended(r)}
-                        </span>
-                      )}
+                      {recommended(r)}
                     </td>
                     {hasPartner && (
                       <td className="px-3 py-2">

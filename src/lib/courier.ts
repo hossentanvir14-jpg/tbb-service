@@ -14,7 +14,8 @@ export type CourierSource = { title: string; url: string };
 export type CourierResult = {
   area: string;
   thana: string | null;
-  courier: Courier | null;
+  /** Always one of the two partners — there is no "unrecognised" outcome. */
+  courier: Courier;
   reason: string;
   sources: CourierSource[];
 };
@@ -136,7 +137,7 @@ export function matchAddress(address: string): Omit<CourierResult, "sources"> | 
         area: z.bn,
         thana: z.bn,
         courier: "Hian Courier",
-        reason: `${z.bn} থানা হিয়ান কুরিয়ারের নির্ধারিত ১৯টি থানার অন্তর্ভুক্ত।`,
+        reason: `${z.bn} থানা HIAN Select-এর নির্ধারিত ১৯টি থানার অন্তর্ভুক্ত।`,
       };
 
   let best: { z: HianThana; s: SubArea; len: number } | null = null;
@@ -152,7 +153,7 @@ export function matchAddress(address: string): Omit<CourierResult, "sources"> | 
       area,
       thana: best.z.bn,
       courier: "Hian Courier",
-      reason: `${area} এলাকাটি ${best.z.bn} থানার আওতাভুক্ত, যা হিয়ান কুরিয়ার সেবা দেয়।${best.s.partial ? " (আংশিক এলাকা — নির্দিষ্ট ঠিকানা যাচাই করে নিন।)" : ""}`,
+      reason: `${area} এলাকাটি ${best.z.bn} থানার আওতাভুক্ত, যা HIAN Select সেবা দেয়।${best.s.partial ? " (আংশিক এলাকা — নির্দিষ্ট ঠিকানা যাচাই করে নিন।)" : ""}`,
     };
   }
 
@@ -165,23 +166,103 @@ export function matchAddress(address: string): Omit<CourierResult, "sources"> | 
       area: "টঙ্গী",
       thana: "টঙ্গী পূর্ব / টঙ্গী পশ্চিম",
       courier: "Hian Courier",
-      reason: "টঙ্গী এলাকা টঙ্গী পূর্ব ও পশ্চিম থানার আওতাভুক্ত — দুটিই হিয়ান কুরিয়ারের।",
+      reason: "টঙ্গী এলাকা টঙ্গী পূর্ব ও পশ্চিম থানার আওতাভুক্ত — দুটিই HIAN Select-এর।",
     };
   if (/(^|\s)uttara($|\s)/.test(t) || address.includes("উত্তরা"))
     return {
       area: "উত্তরা",
       thana: "উত্তরা পূর্ব / উত্তরা পশ্চিম",
       courier: "Hian Courier",
-      reason: "উত্তরা এলাকা উত্তরা পূর্ব ও পশ্চিম থানার আওতাভুক্ত — দুটিই হিয়ান কুরিয়ারের।",
+      reason: "উত্তরা এলাকা উত্তরা পূর্ব ও পশ্চিম থানার আওতাভুক্ত — দুটিই HIAN Select-এর।",
     };
   if (/(^|\s)nikunj[ao]($|\s)/.test(t) || address.includes("নিকুঞ্জ"))
     return {
       area: "নিকুঞ্জ",
       thana: "খিলক্ষেত",
       courier: "Hian Courier",
-      reason: "নিকুঞ্জ ১ ও ২ খিলক্ষেত থানার আওতাভুক্ত, যা হিয়ান কুরিয়ারের।",
+      reason: "নিকুঞ্জ ১ ও ২ খিলক্ষেত থানার আওতাভুক্ত, যা HIAN Select-এর।",
     };
-  return null;
+  return fuzzyHian(t);
+}
+
+/** Edit distance, capped — used to accept common typing mistakes in English/Banglish names. */
+function editDistance(a: string, b: string, max: number) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      const v = Math.min(prev[j]! + 1, cur[j - 1]! + 1, prev[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+      cur.push(v);
+      rowMin = Math.min(rowMin, v);
+    }
+    if (rowMin > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length]!;
+}
+
+type FuzzyTerm = { term: string; thana: HianThana; area: string };
+let fuzzyTerms: FuzzyTerm[] | null = null;
+function hianFuzzyTerms() {
+  if (fuzzyTerms) return fuzzyTerms;
+  const out: FuzzyTerm[] = [];
+  const add = (raw: string, thana: HianThana, area: string) => {
+    const term = normalizeAddress(raw).replace(/ police station$/, "");
+    if (/^[a-z ]+$/.test(term) && term.replace(/ /g, "").length >= 5) out.push({ term, thana, area });
+  };
+  for (const z of HIAN_THANAS) {
+    for (const a of [z.en, ...z.aliases]) add(a, z, z.bn);
+    for (const sub of z.subAreas) for (const a of [sub.en, ...sub.aliases]) add(a, z, sub.bn.split(" (")[0] ?? sub.bn);
+  }
+  // Area names shared by two HIAN thanas (handled as special cases above).
+  const pick = (en: string) => HIAN_THANAS.find((z) => z.en.toLowerCase().startsWith(en));
+  for (const [term, en, area] of [["uttara", "uttara east", "উত্তরা"], ["tongi", "tongi east", "টঙ্গী"], ["nikunja", "khilkhet", "নিকুঞ্জ"]] as const) {
+    const z = pick(en);
+    if (z) out.push({ term, thana: z, area });
+  }
+  return (fuzzyTerms = out);
+}
+
+/** Last rule pass: Hian area/thana names written with a small spelling mistake (e.g. "Uttra", "Khilkhet"). */
+function fuzzyHian(t: string): Omit<CourierResult, "sources"> | null {
+  const words = t.split(" ").filter(Boolean);
+  const grams = new Set<string>();
+  for (let n = 1; n <= 3; n++) for (let i = 0; i + n <= words.length; i++) grams.add(words.slice(i, i + n).join(" "));
+  let best: { f: FuzzyTerm; d: number } | null = null;
+  for (const f of hianFuzzyTerms()) {
+    const len = f.term.replace(/ /g, "").length;
+    const max = len >= 8 ? 2 : 1;
+    for (const g of grams) {
+      if (g[0] !== f.term[0] || !/^[a-z ]+$/.test(g)) continue;
+      const d = editDistance(g.replace(/ /g, ""), f.term.replace(/ /g, ""), max);
+      if (d <= max && (!best || d < best.d)) best = { f, d };
+    }
+  }
+  if (!best) return null;
+  const { area, thana } = best.f;
+  return {
+    area,
+    thana: thana.bn,
+    courier: "Hian Courier",
+    reason: `${area} এলাকাটি ${thana.bn} থানার আওতাভুক্ত, যা HIAN Select-এর নির্ধারিত ১৯টি থানার অন্তর্ভুক্ত।`,
+  };
+}
+
+export const PATHAO_DEFAULT_REASON = "নির্ধারিত ১৯টি HIAN Select থানার কোনোটিতে মেলেনি, তাই Pathao।";
+
+/** Result when no rule names an HIAN Select thana — every address outside the 19 thanas is Pathao. */
+export const pathaoDefault = (address: string): Omit<CourierResult, "sources"> => ({
+  area: address.replace(/\s+/g, " ").trim(),
+  thana: null,
+  courier: "Pathao",
+  reason: PATHAO_DEFAULT_REASON,
+});
+
+/** Always returns HIAN (Hian Courier) or Pathao — rules first, Pathao when no HIAN thana is named. */
+export function classifyAddress(address: string): Omit<CourierResult, "sources"> {
+  return matchAddress(address) ?? pathaoDefault(address);
 }
 
 /** Hian thanas named in a result, for the "এলাকাসমূহ" explanation box. */
@@ -210,10 +291,10 @@ export type BulkRow = {
   address: string;
   /** Empty when the file has no Delivery Partner column. */
   partner: string;
-  /** Recommended courier; null = address not recognised, needs verification. */
-  expected: Courier | null;
+  /** Recommended courier — always HIAN (Hian Courier) or Pathao. */
+  expected: Courier;
   thana: string | null;
-  /** Delivery Partner matches the recommendation; null when unrecognised or no partner column. */
+  /** Delivery Partner matches the recommendation; null only when the file has no partner column. */
   match: boolean | null;
 };
 
@@ -221,7 +302,7 @@ const findColumn = (cols: string[], re: RegExp) => cols.find((c) => re.test(c.re
 
 /**
  * Checks every order row: the recommended courier comes from the address rules;
- * addresses the rules can't place are flagged for verification (never guessed).
+ * addresses naming none of the 19 HIAN thanas are Pathao.
  * When a Delivery Partner column exists it is compared with the recommendation.
  * Returns null when no Customer Address column is found.
  */
@@ -234,15 +315,15 @@ export function checkOrderRows(rows: Record<string, unknown>[]): BulkRow[] | nul
   return rows.map((row) => {
     const address = String(row[addrCol] ?? "").replace(/\s+/g, " ").trim();
     const partner = partnerCol ? String(row[partnerCol] ?? "").trim() : "";
-    const m = address ? matchAddress(address) : null;
-    const expected = m?.courier ?? null;
+    const m = classifyAddress(address);
+    const expected = m.courier;
     return {
       invoice: invoiceCol ? String(row[invoiceCol] ?? "") : "",
       address,
       partner,
       expected,
-      thana: m?.thana ?? null,
-      match: expected && partnerCol ? partnerCourier(partner) === expected : null,
+      thana: m.thana,
+      match: partnerCol ? partnerCourier(partner) === expected : null,
     };
   });
 }
