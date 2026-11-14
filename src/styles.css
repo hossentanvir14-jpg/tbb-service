@@ -123,6 +123,15 @@
   /* Subtle green surface for the homepage category and portal link cards. */
   --surface-green: oklch(0.955 0.03 150);
 
+  /* Glass portal slabs: Push-Sell (lavender) and Up-Sell (emerald). */
+  --slab-text: oklch(0.99 0.005 300);
+  --slab-lavender-a: oklch(0.52 0.18 300);
+  --slab-lavender-b: oklch(0.42 0.2 290);
+  --slab-lavender-c: oklch(0.63 0.15 315);
+  --slab-emerald-a: oklch(0.5 0.13 160);
+  --slab-emerald-b: oklch(0.38 0.1 165);
+  --slab-emerald-c: oklch(0.6 0.15 150);
+
   --gradient-forest: linear-gradient(135deg, oklch(0.3 0.06 157) 0%, oklch(0.4 0.09 152) 60%, oklch(0.47 0.1 140) 100%);
   --gradient-gold: linear-gradient(120deg, oklch(0.8 0.13 85), oklch(0.72 0.14 70));
   --shadow-card: 0 1px 2px oklch(0.3 0.05 157 / 0.06), 0 6px 20px -10px oklch(0.3 0.05 157 / 0.18);
@@ -192,4 +201,65 @@
 }
 @utility animate-rise {
   animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* ---------- Glass portal slabs ---------- */
+@keyframes slab-breathe {
+  0%, 100% { box-shadow: 0 10px 30px -12px var(--slab-glow), 0 0 0 1px color-mix(in oklab, var(--slab-c) 35%, transparent); filter: brightness(1); }
+  50% { box-shadow: 0 14px 44px -8px var(--slab-glow), 0 0 26px 2px color-mix(in oklab, var(--slab-c) 45%, transparent); filter: brightness(1.07); }
+}
+@keyframes slab-gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes slab-shine {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  60%, 100% { transform: translateX(260%) skewX(-20deg); }
+}
+@keyframes slab-border {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+.glass-slab {
+  --slab-glow: color-mix(in oklab, var(--slab-a) 60%, transparent);
+  color: var(--slab-text);
+  background-image:
+    linear-gradient(160deg, oklch(1 0 0 / 0.22), oklch(1 0 0 / 0.04) 45%, oklch(1 0 0 / 0) 60%),
+    linear-gradient(120deg, var(--slab-b), var(--slab-a), var(--slab-c), var(--slab-a), var(--slab-b));
+  background-size: 100% 100%, 300% 300%;
+  border: 1px solid oklch(1 0 0 / 0.3);
+  backdrop-filter: blur(14px) saturate(150%);
+  animation: slab-breathe 3.2s ease-in-out infinite, slab-gradient 8s ease-in-out infinite;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.glass-slab.slab-lavender { --slab-a: var(--slab-lavender-a); --slab-b: var(--slab-lavender-b); --slab-c: var(--slab-lavender-c); }
+.glass-slab.slab-emerald { --slab-a: var(--slab-emerald-a); --slab-b: var(--slab-emerald-b); --slab-c: var(--slab-emerald-c); }
+.glass-slab:hover, .glass-slab:focus-visible { transform: scale(1.02); }
+.glass-slab:active { transform: scale(0.99); }
+.glass-slab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(120deg, oklch(1 0 0 / 0.8), oklch(1 0 0 / 0.1), var(--slab-c), oklch(1 0 0 / 0.7));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: slab-border 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.glass-slab::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.28), transparent);
+  animation: slab-shine 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-slab, .glass-slab::before, .glass-slab::after { animation: none; }
+  .glass-slab::after { display: none; }
+  .glass-slab:hover, .glass-slab:focus-visible { transform: none; }
 }
