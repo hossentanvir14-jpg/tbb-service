@@ -65,3 +65,6 @@
 - [x] Bulk check: Recommended Courier column, Total/HIAN/Pathao/Unrecognized summary, works without Delivery Partner column
 - [x] Sidebar starts collapsed on first login/visit and remembers each user's choice on their account
 
+
+## Courier module exact migration
+- [ ] Copy the source portal's private code, server functions and database records — blocked: the source project is not shared with this workspace (needs project access, a code download/GitHub link, or data exports)
