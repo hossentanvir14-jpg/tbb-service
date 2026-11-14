@@ -8,6 +8,7 @@ import {
   ExternalLink,
   Globe,
   Phone,
+  RefreshCw,
   Search,
   Sparkles,
   Stethoscope,
@@ -207,9 +208,21 @@ function Index() {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-sidebar via-sidebar/85 to-transparent" />
         <div className="relative mx-auto max-w-6xl px-5 py-14 md:px-10 md:py-20">
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-sidebar-primary/40 bg-sidebar/60 px-3 py-1 text-sm text-sidebar-primary">
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="group mb-4 flex items-center gap-2 rounded-full border border-sidebar-primary/50 bg-sidebar-primary/15 px-4 py-1.5 text-sm font-medium text-sidebar-primary shadow-card backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-sidebar-primary/25 active:scale-95"
+          >
+            <RefreshCw className="size-4 transition-transform duration-500 group-hover:rotate-180" /> Refresh
+          </button>
+          <button
+            type="button"
+            title="Reload page"
+            onClick={() => window.location.reload()}
+            className="mb-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-primary-foreground/30 bg-primary-foreground/10 px-3 py-1 text-sm font-medium text-primary-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.35),0_6px_20px_-8px_hsl(0_0%_0%/0.5)] backdrop-blur-xl transition-all hover:bg-primary-foreground/20 active:scale-95"
+          >
             <span className="size-1.5 rounded-full bg-sidebar-primary" /> পাইকারিঘর
-          </p>
+          </button>
           <h1 className="max-w-xl font-display text-4xl font-bold tracking-tight md:text-6xl">{SITE_NAME}</h1>
           <button
             type="button"

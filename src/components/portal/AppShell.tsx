@@ -1,5 +1,5 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Stethoscope, Tags, Truck } from "lucide-react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { ArrowLeft, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Stethoscope, Tags, Truck } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -102,6 +102,29 @@ function SearchTrigger({ onClick, className }: { onClick: () => void; className?
       <span className="flex-1 text-left">Search</span>
       <kbd className="rounded border border-sidebar-border px-1.5 text-[10px]">Ctrl K</kbd>
     </button>
+  );
+}
+
+function BackButton() {
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  if (pathname === "/") return null;
+  const goBack = () => {
+    // TanStack stores an in-app history index; 0 means opened directly (bookmark, refresh, external link).
+    const idx = (window.history.state as { __TSR_index?: number } | null)?.__TSR_index ?? 0;
+    if (idx > 0) window.history.back();
+    else void navigate({ to: "/" });
+  };
+  return (
+    <div className="px-4 pt-4 md:px-8 lg:pt-6">
+      <button
+        type="button"
+        onClick={goBack}
+        className="inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary transition-colors hover:bg-primary/20 active:scale-95"
+      >
+        <ArrowLeft className="size-4" /> Back
+      </button>
+    </div>
   );
 }
 
@@ -216,7 +239,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
 
-      <main className="paper-grain min-h-screen">{children}{settings.footer && <footer className="border-t border-border px-5 py-6 text-center text-sm text-muted-foreground">{String(settings.footer)}</footer>}</main>
+      <main className="paper-grain min-h-screen"><BackButton />{children}{settings.footer && <footer className="border-t border-border px-5 py-6 text-center text-sm text-muted-foreground">{String(settings.footer)}</footer>}</main>
     </div>
   );
 }
