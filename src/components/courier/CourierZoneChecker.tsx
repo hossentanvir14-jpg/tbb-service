@@ -51,7 +51,8 @@ export function CourierZoneChecker() {
       const r = await check({ data: { address } });
       if (run.current !== id) return;
       setChecked(address);
-      setResult(r);
+      // Anything that is not HIAN is Pathao — guards against older or partial responses.
+      setResult({ ...r, courier: r.courier === "Hian Courier" ? "Hian Courier" : "Pathao", sources: r.sources ?? [] });
     } catch (e) {
       if (run.current === id) setError(e instanceof Error ? e.message : "যাচাই করা যায়নি।");
     } finally {
