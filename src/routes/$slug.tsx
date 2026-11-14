@@ -4,15 +4,19 @@ import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 import { KIND_ICON } from "@/components/portal/kind-icons";
 import { PageContent } from "@/components/portal/PageContent";
 import { getPage, imageUrl, KIND_LABEL, pages, SITE_NAME } from "@/lib/site";
+import { useSiteContent, contentQuery } from "@/components/cms/CmsProvider";
+import type { SitePage } from "@/lib/site";
 
 export const Route = createFileRoute("/$slug")({
-  loader: ({ params }) => {
-    const page = getPage(params.slug);
+  loader: async ({ params, context }) => {
+    const documents = await context.queryClient.ensureQueryData(contentQuery).catch(() => []);
+    const stored = documents.find(d => d.key === "site")?.published as unknown as { pages: SitePage[] } | undefined;
+    const page = stored ? stored.pages.find(p => p.slug === params.slug && !p.hidden) : getPage(params.slug);
     if (!page) throw notFound();
-    return { slug: page.slug };
+    return { slug: page.slug, page };
   },
   head: ({ loaderData }) => {
-    const page = loaderData ? getPage(loaderData.slug) : undefined;
+    const page = loaderData?.page;
     if (!page) return { meta: [{ title: `Page not found — ${SITE_NAME}` }, { name: "robots", content: "noindex" }] };
     const title = `${page.title} — ${SITE_NAME}`;
     const description = `${page.title} · ${KIND_LABEL[page.kind]} · পাইকারিঘর ${SITE_NAME}`;
@@ -31,8 +35,10 @@ export const Route = createFileRoute("/$slug")({
 });
 
 function PageView() {
+  const { getPage, pages, imageUrl } = useSiteContent();
   const { slug } = Route.useLoaderData();
-  const page = getPage(slug)!;
+  const page = getPage(slug);
+  if(!page) return <div className="p-8">Page not found</div>;
   const idx = pages.findIndex((p) => p.slug === slug);
   const prev = pages[idx - 1];
   const next = pages[idx + 1];

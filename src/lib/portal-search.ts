@@ -1,5 +1,5 @@
-import { offers, offerTypes } from "@/lib/push-sell";
-import { home, KIND_LABEL, pages, pageText, type PageKind } from "@/lib/site";
+import { offers, offerTypes, type Offer } from "@/lib/push-sell";
+import { home, KIND_LABEL, pages, pageText, type PageKind, type HomeData, type SitePage } from "@/lib/site";
 
 /**
  * One search index over the whole portal: pages (products, FAQs, SOPs, guidelines…),
@@ -40,7 +40,7 @@ export function categoryId(label: string) {
 const typeOf = (k: PageKind): SearchType => (k === "product" ? "product" : k === "faq" ? "faq" : k === "offer" ? "offer" : "page");
 const slugWords = (slug: string) => slug.replace(/-/g, " ");
 
-export const searchIndex: SearchEntry[] = [
+export function buildSearchIndex(home: HomeData, pages: SitePage[], offers: Offer[]): SearchEntry[] { return [
   ...home.productGroups.map((g) => ({
     key: categoryId(g.label),
     type: "category" as const,
@@ -68,7 +68,8 @@ export const searchIndex: SearchEntry[] = [
     text: [o.details.map((d) => `${d.label}: ${d.value}`).join(" · "), o.benefit, offerTypes(o).join(" "), o.final ?? ""].join(" · "),
     target: { kind: "offer" as const, id: o.id },
   })),
-];
+]; }
+export const searchIndex = buildSearchIndex(home, pages, offers);
 
 const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}%]+/gu, " ").replace(/\s+/g, " ").trim();
 const squash = (s: string) => norm(s).replace(/ /g, "");
@@ -76,9 +77,9 @@ const squash = (s: string) => norm(s).replace(/ /g, "");
 export type SearchHit = SearchEntry & { score: number };
 
 /** Every query word must appear (spacing/punctuation ignored); name matches rank first. */
-export function searchPortal(query: string, scope: SearchScope = "all", mode: SearchMode = "keyword"): SearchHit[] {
+export function searchPortal(query: string, scope: SearchScope = "all", mode: SearchMode = "keyword", index: SearchEntry[] = searchIndex): SearchHit[] {
   const words = norm(query).split(" ").filter(Boolean).map(squash);
-  const pool = searchIndex.filter((e) => scope === "all" || e.type === scope);
+  const pool = index.filter((e) => scope === "all" || e.type === scope);
   if (!words.length) return pool.map((e) => ({ ...e, score: 0 }));
   return pool
     .map((e) => {

@@ -1,4 +1,4 @@
-import { getPage, segmentsText, type Block } from "@/lib/site";
+import { getPage, segmentsText, type Block, type SitePage } from "@/lib/site";
 import { searchIn, type Offer, type OfferType, type SearchScope } from "@/lib/push-sell";
 
 /**
@@ -7,9 +7,9 @@ import { searchIn, type Offer, type OfferType, type SearchScope } from "@/lib/pu
  * text stays the only source. Labels and values are shown exactly as stored.
  */
 export const UP_SELL_SLUG = "special-offer-campaign";
-const page = getPage(UP_SELL_SLUG)!;
+const page = getPage(UP_SELL_SLUG);
 
-export const upSellTitle = page.title;
+export const upSellTitle = page?.title ?? "Up-Sell Offer Campaign";
 
 // English/Banglish words for the Bangla product words, used only for search matching.
 // Patterns are matched on NFC text so "য়" typed either way still matches.
@@ -48,8 +48,9 @@ function parseRow(blocks: Block[], i: number): Offer {
   for (const line of lines(blocks)) {
     const m = line.match(/^(.+?):\s*(.+)$/);
     if (!m) continue;
-    const label = m[1]!;
-    const value = m[2]!;
+    const label = m[1];
+    const value = m[2];
+    if(!label || !value) continue;
     const key = label.replace(/\s+/g, "");
     if (key === "সুবিধা") {
       offer.benefit = value;
@@ -73,12 +74,19 @@ function parseRow(blocks: Block[], i: number): Offer {
   return offer;
 }
 
-export const upSellOffers: Offer[] = page.nodes
+export function parseUpSell(page: SitePage | undefined) {
+ heading = undefined;
+ const offers: Offer[] = (page?.nodes ?? [])
   .filter((n) => n.kind === "row")
+  .filter(n => !(n as typeof n & { hidden?: boolean }).hidden)
   .map((n, i) => parseRow(n.columns.flat(), i));
+ return { offers, heading };
+}
+const original = parseUpSell(page);
+export const upSellOffers = original.offers;
 
 /** Bold green paragraph that opens the page (shown above the offers), e.g. "বিশেষ কম্বো অফার". */
-export const upSellHeading = heading;
+export const upSellHeading = original.heading;
 
 export function searchUpSell(query: string, scope: SearchScope = "all") {
   return searchIn(upSellOffers, query, scope);

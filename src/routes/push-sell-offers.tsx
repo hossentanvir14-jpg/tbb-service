@@ -5,6 +5,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
  * section. Old bookmarks of this URL land on the campaign page.
  */
 export const Route = createFileRoute("/push-sell-offers")({
+  head: () => ({ meta: [{title:"Push-Sell offers — PKG Service Portal"},{name:"description",content:"Continue to the Push-Sell Offer Campaign."},{property:"og:title",content:"Push-Sell offers — PKG Service Portal"},{property:"og:description",content:"The portal's Push-Sell Offer Campaign."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary"}] }),
   beforeLoad: () => {
     throw redirect({ to: "/push-sell-offer-campaign", replace: true });
   },

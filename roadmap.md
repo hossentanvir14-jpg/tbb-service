@@ -1,5 +1,14 @@
 # Roadmap
 
+## Centralized CMS
+- [x] Connect Cloud and import 32 original pages, independent campaign/consultancy documents and original image references
+- [x] Secure sign-in, profiles, separate roles and access controls; authenticated editing/publishing verified with a temporary account (removed)
+- [x] Structured content editors for pages/products/FAQs, categories, separate campaigns, navigation data, links, contacts and settings
+- [x] Private media upload/preview, drafts, publish/discard, activity history and content backup/version restore controls
+- [x] Public content reads Cloud; authenticated publish/read-back/sign-out and media upload/delete verified; 57 tests passed
+- [ ] First real Super Admin approval — waiting for the user's account at /auth to be created and identified
+- [ ] Complete visual CMS refinements — full homepage/consultancy preview, utility/search label editing, section backgrounds/icons, direct image replacement picker, per-page assignments and comprehensive restore/security testing remain unfinished
+
 - [x] Rebuild the Paikarighor FAQ Google Site as "PKG Service Portal" (green theme), keeping all original content
   - [x] Inventory + content capture
   - [x] Images uploaded
@@ -19,14 +28,14 @@
   - [x] 5. Push-Sell Break Portal card below Special Offer Campaign (new tab)
   - [x] 6. Rename Delivery Courier Check → Delivery Partner Check (keep URL)
   - [x] 7. Admin password lock for bulk Excel/CSV (server-checked secret, signed session, rate limit)
-  - [ ] 8. Admin editing in Cloud database — blocked: no admin system or Cloud exists; needs user decision
+  - [x] 8. Admin editing and publishing now save in Cloud; real first-admin approval pending above
   - [x] 9. Final QA for parts 2–7 (browser + 32 tests)
 - [x] Push-Sell update brief:
   - [x] Acne Free Consultancy moved right below Push-Sell Break Portal
   - [x] Number badges removed from portal cards and group cards; green card styling
   - [x] Push-Sell Offer Campaign page with all 18 offers + English-only search
   - [x] Separate Push-Sell Offer slab and page below it, reusing the same 18 records
-  - [ ] Offer editing saved in Lovable Cloud — blocked: no Cloud/admin system exists yet; needs user decision
+  - [x] Offer editing now saves in Cloud through the CMS
 
 ## Home search & category slabs
 - [x] English-only portal search (Everything/Products/Categories/FAQs/Offers, keyword or product name, View All, Clear, Close) with a search box on the home page
@@ -39,7 +48,7 @@
 - [x] Outbound Helpline Number → 09643214972 (contact card with tel: link + Closing Guideline NV scripts)
 - [x] Rename Special Offer Campaign → Up-Sell অফার ক্যাম্পেইন (same URL)
 - [x] Up-Sell campaign with Push-Sell features: offer cards, type badges, prices, English search, copy
-- [ ] Up-Sell admin editing + database saving — blocked: the portal has no admin system or Cloud database yet; needs user decision
+- [x] Up-Sell admin editing + Cloud saving using the original page rows independently
 
 ## Campaign rename & Break Portal position
 - [x] Rename Up-Sell অফার ক্যাম্পেইন → Push-Sell Offer Campaign (same URL, offers and search kept)
@@ -48,4 +57,4 @@
 ## Two separate offer campaigns
 - [x] Rename the current campaign (special-offer-campaign) → Up-Sell Offer Campaign (offers, search, copy kept)
 - [x] Restore the 18-offer Push-Sell Offer Campaign card right below it on home + menu link, with search and copy
-- [ ] Admin add/edit/delete for both campaigns with Lovable Cloud — blocked: no admin system or Cloud database exists yet; needs user decision
+- [x] Both campaigns have independent Cloud draft editing; first real admin approval pending above

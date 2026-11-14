@@ -11,11 +11,16 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SlugRouteImport } from './routes/$slug'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AcneFreeConsultancyRouteImport } from './routes/acne-free-consultancy'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DeliveryCourierCheckRouteImport } from './routes/delivery-courier-check'
 import { Route as PushSellOfferCampaignRouteImport } from './routes/push-sell-offer-campaign'
 import { Route as PushSellOffersRouteImport } from './routes/push-sell-offers'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SpecialOfferCampaignRouteImport } from './routes/special-offer-campaign'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ApiPublicCmsMediaPathRouteImport } from './routes/api/public/cms-media/$path'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -27,9 +32,18 @@ const SlugRoute = SlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AcneFreeConsultancyRoute = AcneFreeConsultancyRouteImport.update({
   id: '/acne-free-consultancy',
   path: '/acne-free-consultancy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DeliveryCourierCheckRoute = DeliveryCourierCheckRouteImport.update({
@@ -47,9 +61,24 @@ const PushSellOffersRoute = PushSellOffersRouteImport.update({
   path: '/push-sell-offers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SpecialOfferCampaignRoute = SpecialOfferCampaignRouteImport.update({
   id: '/special-offer-campaign',
   path: '/special-offer-campaign',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiPublicCmsMediaPathRoute = ApiPublicCmsMediaPathRouteImport.update({
+  id: '/api/public/cms-media/$path',
+  path: '/api/public/cms-media/$path',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -57,29 +86,42 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/acne-free-consultancy': typeof AcneFreeConsultancyRoute
+  '/auth': typeof AuthRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
   '/push-sell-offers': typeof PushSellOffersRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/special-offer-campaign': typeof SpecialOfferCampaignRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/api/public/cms-media/$path': typeof ApiPublicCmsMediaPathRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/acne-free-consultancy': typeof AcneFreeConsultancyRoute
+  '/auth': typeof AuthRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
   '/push-sell-offers': typeof PushSellOffersRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/special-offer-campaign': typeof SpecialOfferCampaignRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/api/public/cms-media/$path': typeof ApiPublicCmsMediaPathRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/$slug': typeof SlugRoute
   '/acne-free-consultancy': typeof AcneFreeConsultancyRoute
+  '/auth': typeof AuthRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
   '/push-sell-offers': typeof PushSellOffersRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/special-offer-campaign': typeof SpecialOfferCampaignRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/api/public/cms-media/$path': typeof ApiPublicCmsMediaPathRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -87,38 +129,55 @@ export interface FileRouteTypes {
     | '/'
     | '/$slug'
     | '/acne-free-consultancy'
+    | '/auth'
     | '/delivery-courier-check'
     | '/push-sell-offer-campaign'
     | '/push-sell-offers'
+    | '/reset-password'
     | '/special-offer-campaign'
+    | '/admin'
+    | '/api/public/cms-media/$path'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/$slug'
     | '/acne-free-consultancy'
+    | '/auth'
     | '/delivery-courier-check'
     | '/push-sell-offer-campaign'
     | '/push-sell-offers'
+    | '/reset-password'
     | '/special-offer-campaign'
+    | '/admin'
+    | '/api/public/cms-media/$path'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/$slug'
     | '/acne-free-consultancy'
+    | '/auth'
     | '/delivery-courier-check'
     | '/push-sell-offer-campaign'
     | '/push-sell-offers'
+    | '/reset-password'
     | '/special-offer-campaign'
+    | '/_authenticated/admin'
+    | '/api/public/cms-media/$path'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   SlugRoute: typeof SlugRoute
   AcneFreeConsultancyRoute: typeof AcneFreeConsultancyRoute
+  AuthRoute: typeof AuthRoute
   DeliveryCourierCheckRoute: typeof DeliveryCourierCheckRoute
   PushSellOfferCampaignRoute: typeof PushSellOfferCampaignRoute
   PushSellOffersRoute: typeof PushSellOffersRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SpecialOfferCampaignRoute: typeof SpecialOfferCampaignRoute
+  ApiPublicCmsMediaPathRoute: typeof ApiPublicCmsMediaPathRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -137,11 +196,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/acne-free-consultancy': {
       id: '/acne-free-consultancy'
       path: '/acne-free-consultancy'
       fullPath: '/acne-free-consultancy'
       preLoaderRoute: typeof AcneFreeConsultancyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/delivery-courier-check': {
@@ -165,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PushSellOffersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/special-offer-campaign': {
       id: '/special-offer-campaign'
       path: '/special-offer-campaign'
@@ -172,17 +252,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SpecialOfferCampaignRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/cms-media/$path': {
+      id: '/api/public/cms-media/$path'
+      path: '/api/public/cms-media/$path'
+      fullPath: '/api/public/cms-media/$path'
+      preLoaderRoute: typeof ApiPublicCmsMediaPathRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   SlugRoute: SlugRoute,
   AcneFreeConsultancyRoute: AcneFreeConsultancyRoute,
+  AuthRoute: AuthRoute,
   DeliveryCourierCheckRoute: DeliveryCourierCheckRoute,
   PushSellOfferCampaignRoute: PushSellOfferCampaignRoute,
   PushSellOffersRoute: PushSellOffersRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SpecialOfferCampaignRoute: SpecialOfferCampaignRoute,
+  ApiPublicCmsMediaPathRoute: ApiPublicCmsMediaPathRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -5,7 +5,9 @@ import { OfferCard } from "@/components/offers/OfferCard";
 import { OfferPageHeader, revealOffer } from "@/components/offers/OfferPageHeader";
 import { OfferSearchDialog, type OfferSearchConfig } from "@/components/offers/OfferSearchDialog";
 import { SITE_NAME } from "@/lib/site";
-import { searchUpSell, upSellHeading, upSellOffers, upSellTitle } from "@/lib/up-sell";
+import { searchUpSell, upSellHeading, upSellOffers, upSellTitle, parseUpSell } from "@/lib/up-sell";
+import { useSiteContent } from "@/components/cms/CmsProvider";
+import { searchIn } from "@/lib/push-sell";
 
 const TITLE = `${upSellTitle} — ${SITE_NAME}`;
 const DESC = "Up-Sell combo offers with prices and offer benefits for the পাইকারিঘর service team, with offer search and copy.";
@@ -40,6 +42,10 @@ export const Route = createFileRoute("/special-offer-campaign")({
 });
 
 function UpSellCampaignPage() {
+  const { getPage } = useSiteContent();
+  const page = getPage("special-offer-campaign");
+  const { offers: upSellOffers, heading: upSellHeading } = parseUpSell(page);
+  const upSellTitle = page?.title ?? "Up-Sell Offer Campaign";
   const [searchOpen, setSearchOpen] = useState(false);
   const [highlight, setHighlight] = useState<string | null>(null);
   const hash = useLocation({ select: (l) => l.hash });
@@ -66,7 +72,7 @@ function UpSellCampaignPage() {
         open={searchOpen}
         onOpenChange={setSearchOpen}
         onPick={(id) => revealOffer(id, setHighlight)}
-        config={UP_SELL_SEARCH}
+        config={{...UP_SELL_SEARCH, search:(q,s)=>searchIn(upSellOffers,q,s)}}
       />
     </article>
   );

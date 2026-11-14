@@ -1,0 +1,4 @@
+CREATE POLICY cms_storage_read ON storage.objects FOR SELECT TO authenticated USING (bucket_id='cms-media' AND public.cms_current_role() IS NOT NULL);
+CREATE POLICY cms_storage_insert ON storage.objects FOR INSERT TO authenticated WITH CHECK(bucket_id='cms-media' AND public.cms_current_role() IN ('super_admin','content_admin'));
+CREATE POLICY cms_storage_update ON storage.objects FOR UPDATE TO authenticated USING(bucket_id='cms-media' AND public.cms_current_role() IN ('super_admin','content_admin')) WITH CHECK(bucket_id='cms-media' AND public.cms_current_role() IN ('super_admin','content_admin'));
+CREATE POLICY cms_storage_delete ON storage.objects FOR DELETE TO authenticated USING(bucket_id='cms-media' AND public.cms_current_role() IN ('super_admin','content_admin'));

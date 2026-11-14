@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794640025223,
+      "tag": "0000_cms_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794640056381,
+      "tag": "0001_cms_private_media",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794640217461,
+      "tag": "0002_cms_import_original",
+      "breakpoints": true
+    }
+  ]
+}

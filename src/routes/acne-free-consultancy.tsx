@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import content from "@/content/acne-consultancy.json";
 import { imageUrl, SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { useCmsBundle, useSiteContent } from "@/components/cms/CmsProvider";
 
 /** Content is a word-for-word copy of the Free Acne Consultancy call journey; edit it in the JSON file. */
 type Part = { t: string; mark?: boolean };
@@ -64,6 +65,7 @@ function List({ items, ordered }: { items: string[]; ordered?: boolean | undefin
 }
 
 function ItemView({ item }: { item: Item }): ReactNode {
+  const { imageUrl } = useSiteContent();
   switch (item.type) {
     case "script":
       return (
@@ -159,6 +161,8 @@ function ItemView({ item }: { item: Item }): ReactNode {
 }
 
 function AcneConsultancyPage() {
+  const bundle = useCmsBundle();
+  const data = bundle.consultancy as unknown as { label:string; kicker:string; title:string; subtitle:string; steps:Step[] };
   const [done, setDone] = useState<Record<string, boolean>>({});
   const count = Object.values(done).filter(Boolean).length;
   const total = data.steps.length;

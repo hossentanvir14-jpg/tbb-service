@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useLocation,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
@@ -14,6 +15,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppShell } from "../components/portal/AppShell";
 import { Toaster } from "../components/ui/sonner";
+import { CmsProvider, contentQuery } from "../components/cms/CmsProvider";
+import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -76,6 +79,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: async ({ context }) => {
+    // Public reads only: drafts never enter SSR or the public query cache.
+    try { return { documents: await context.queryClient.fetchQuery(contentQuery) }; } catch { return { documents: [] }; }
+  },
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -126,13 +133,25 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { documents } = Route.useLoaderData();
+  const router = useRouter();
+  const pathname = useLocation({ select: l => l.pathname });
+  const admin = pathname === "/admin" || pathname === "/auth" || pathname === "/reset-password";
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange(event => {
+      if (!["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) return;
+      void router.invalidate();
+      if(event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+    });
+    return () => data.subscription.unsubscribe();
+  }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AppShell>
-        <Outlet />
-      </AppShell>
+      <CmsProvider initialDocuments={documents}>
+        {admin ? <Outlet /> : <AppShell><Outlet /></AppShell>}
+      </CmsProvider>
       <Toaster />
     </QueryClientProvider>
   );

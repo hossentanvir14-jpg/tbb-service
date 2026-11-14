@@ -122,6 +122,7 @@ function IngredientSlab({ rows }: { rows: Extract<PageNode, { kind: "row" }>[] }
 }
 
 export function PageContent({ page }: { page: SitePage }) {
+  page = { ...page, nodes: page.nodes.filter(n => !(n as PageNode & { hidden?: boolean }).hidden) };
   const copyable = ["faq", "sop", "guideline", "offer"].includes(page.kind);
   const ingredients = ingredientRows(page);
   const nodes = page.nodes.filter((n) => !ingredients.includes(n as Extract<PageNode, { kind: "row" }>));

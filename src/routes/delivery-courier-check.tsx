@@ -4,6 +4,7 @@ import { ChevronRight, Truck } from "lucide-react";
 import { BulkAdminGate } from "@/components/courier/BulkAdminGate";
 import { CourierZoneChecker } from "@/components/courier/CourierZoneChecker";
 import { home, SITE_NAME } from "@/lib/site";
+import { useSiteContent } from "@/components/cms/CmsProvider";
 
 const label = home.courierCheck.label;
 
@@ -22,6 +23,8 @@ export const Route = createFileRoute("/delivery-courier-check")({
 });
 
 function CourierCheckPage() {
+  const { home } = useSiteContent();
+  const label = home.courierCheck.label;
   return (
     <article className="pb-16">
       <header className="bg-forest text-primary-foreground">

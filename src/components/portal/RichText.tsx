@@ -3,7 +3,8 @@ import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
-import { imageUrl, isInternal, segmentsText, type Block, type Segment, type Tone } from "@/lib/site";
+import { isInternal, segmentsText, type Block, type Segment, type Tone } from "@/lib/site";
+import { useSiteContent } from "@/components/cms/CmsProvider";
 
 const TONE_CLASS: Record<Tone, string> = {
   red: "text-tone-red",
@@ -95,11 +96,13 @@ function CopyButton({ text }: { text: string }) {
 }
 
 function ImageBlock({ src }: { src: string }) {
+  const { imageUrl, imageMeta } = useSiteContent();
   const url = imageUrl(src);
+  const meta = imageMeta(src);
   if (!url) return null;
   return (
     <a href={url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl border border-border bg-muted shadow-card">
-      <img src={url} alt="" loading="lazy" className="h-auto w-full object-cover transition-transform duration-500 hover:scale-[1.02]" />
+      <img src={url} alt={meta?.alt ?? ""} loading="lazy" className={cn("h-auto w-full transition-transform duration-500 hover:scale-[1.02]", meta?.fit === "contain" ? "object-contain" : "object-cover", meta?.position === "top" ? "object-top" : meta?.position === "bottom" ? "object-bottom" : meta?.position === "left" ? "object-left" : meta?.position === "right" ? "object-right" : "object-center")} />
     </a>
   );
 }

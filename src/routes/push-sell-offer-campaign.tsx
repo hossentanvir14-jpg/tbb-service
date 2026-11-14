@@ -6,6 +6,8 @@ import { OfferPageHeader, revealOffer } from "@/components/offers/OfferPageHeade
 import { OfferSearchDialog } from "@/components/offers/OfferSearchDialog";
 import { offers } from "@/lib/push-sell";
 import { home, SITE_NAME } from "@/lib/site";
+import { usePushSell, useSiteContent } from "@/components/cms/CmsProvider";
+import { searchIn } from "@/lib/push-sell";
 
 const TITLE = `${home.pushSellCampaign.label} — ${SITE_NAME}`;
 const DESC = "All 18 Push-Sell combo offers with products, offer benefits, regular and final prices for the পাইকারিঘর service team.";
@@ -25,6 +27,8 @@ export const Route = createFileRoute("/push-sell-offer-campaign")({
 });
 
 function CampaignPage() {
+  const { offers } = usePushSell();
+  const { home } = useSiteContent();
   const [searchOpen, setSearchOpen] = useState(false);
   const [highlight, setHighlight] = useState<string | null>(null);
   // Portal search links to a single offer as /push-sell-offer-campaign#offer-NN.
@@ -42,7 +46,7 @@ function CampaignPage() {
           ))}
         </div>
       </div>
-      <OfferSearchDialog open={searchOpen} onOpenChange={setSearchOpen} onPick={(id) => revealOffer(id, setHighlight)} />
+      <OfferSearchDialog open={searchOpen} onOpenChange={setSearchOpen} onPick={(id) => revealOffer(id, setHighlight)} config={{search:(q,s)=>searchIn(offers,q,s),scopes:[{value:"all",label:"Search Offers"},{value:"product",label:"Search by Product Name"},{value:"combo",label:"Search by Offer Name"},{value:"type",label:"Search by Offer Type"}],placeholder:"Search offers, products or keywords...",description:"Search Push-Sell offers",hint:"",emptyHint:"Try another product name or offer type."}} />
     </article>
   );
 }

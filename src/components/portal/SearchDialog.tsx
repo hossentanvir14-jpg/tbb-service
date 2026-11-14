@@ -7,6 +7,7 @@ import { getPage } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import {
   SCOPE_LABEL,
+  buildSearchIndex,
   searchPortal,
   snippet,
   type SearchEntry,
@@ -14,6 +15,7 @@ import {
   type SearchScope,
 } from "@/lib/portal-search";
 import { KIND_ICON } from "./kind-icons";
+import { useSiteContent, usePushSell } from "@/components/cms/CmsProvider";
 
 /** English-only search window over all portal content (content itself stays as stored). */
 export const SEARCH_PLACEHOLDER = "Search products, categories, FAQs, offers or keywords...";
@@ -32,6 +34,9 @@ function iconFor(e: SearchEntry) {
 }
 
 export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const { home, pages } = useSiteContent();
+  const { offers } = usePushSell();
+  const index = useMemo(() => buildSearchIndex(home, pages, offers), [home, pages, offers]);
   const [q, setQ] = useState("");
   const [scope, setScope] = useState<SearchScope>("all");
   const [mode, setMode] = useState<SearchMode>("keyword");
@@ -42,7 +47,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
   const refocus = () => requestAnimationFrame(() => inputRef.current?.focus());
   const query = q.trim();
 
-  const results = useMemo(() => searchPortal(query, scope, mode), [query, scope, mode]);
+  const results = useMemo(() => searchPortal(query, scope, mode, index), [query, scope, mode, index]);
   const visible = showAll ? results : results.slice(0, PREVIEW);
 
   const reset = () => {

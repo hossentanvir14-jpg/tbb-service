@@ -1,0 +1,54 @@
+import { z } from "zod";
+
+export type CmsRole = "super_admin" | "content_admin" | "editor";
+export type Value = null | string | number | boolean | Value[] | { [key: string]: Value };
+export const documentKeys = ["site", "push-sell", "consultancy", "assets", "settings"] as const;
+export type DocumentKey = typeof documentKeys[number];
+const segment = z.object({ t: z.string(), b: z.number().optional(), c: z.enum(["red", "green", "blue", "violet", "maroon"]).optional(), h: z.string().optional() }).passthrough();
+const block = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("p"), content: z.array(segment) }).passthrough(),
+  z.object({ type: z.literal("h1"), content: z.array(segment) }).passthrough(),
+  z.object({ type: z.literal("h2"), content: z.array(segment) }).passthrough(),
+  z.object({ type: z.literal("h3"), content: z.array(segment) }).passthrough(),
+  z.object({ type: z.literal("li"), content: z.array(segment), list: z.enum(["ul", "ol"]), level: z.number() }).passthrough(),
+  z.object({ type: z.literal("image"), src: z.string() }).passthrough(),
+  z.object({ type: z.literal("button"), label: z.string(), href: z.string() }).passthrough(),
+]);
+const node = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("row"), columns: z.array(z.array(block)).min(1).max(4) }).passthrough(),
+  z.object({ kind: z.literal("fields"), items: z.array(z.object({ label: z.string(), blocks: z.array(block) }).passthrough()) }).passthrough(),
+  z.object({ kind: z.literal("table"), header: z.array(z.string()), rows: z.array(z.array(z.array(block))) }).passthrough(),
+]);
+const link = z.object({ label: z.string(), href: z.string() }).passthrough();
+const group = z.object({ label: z.string(), links: z.array(link) }).passthrough();
+export const pageSchema = z.object({ slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), title: z.string().min(1), pageTitle: z.string(), kind: z.enum(["product", "faq", "sop", "guideline", "offer", "resource", "gallery"]), source: z.string(), nodes: z.array(node), photo: z.string().optional(), hidden: z.boolean().optional() }).passthrough();
+const homeSchema = z.object({ productGroups: z.array(group), faqGroups: z.array(group), resources: z.array(link), courierCheck: link, special: link, breakPortal: link, acneConsultancy: link, pushSellCampaign: link, contacts: z.array(z.object({label:z.string(),number:z.string()})), source:z.string() }).passthrough();
+const offer = z.object({ id:z.string().min(1), name:z.string().min(1), details:z.array(z.object({label:z.string(),value:z.string()})), hidden:z.boolean().optional() }).passthrough();
+export function canEdit(role: CmsRole | null, key: string, assignments: string[] = []) {
+  return role === "super_admin" || (role === "content_admin" && key !== "settings") || (role === "editor" && key !== "settings" && assignments.includes(key));
+}
+export function canPublish(role: CmsRole | null) { return role === "super_admin" || role === "content_admin"; }
+export function validateDocument(key: DocumentKey, value: unknown): Value {
+  if (key === "site") {
+    const parsed = z.object({home:homeSchema,pages:z.array(pageSchema)}).passthrough().parse(value);
+    const slugs=parsed.pages.map(p=>p.slug);
+    if(new Set(slugs).size!==slugs.length) throw new Error("Page addresses must be unique");
+    if(slugs.some(s=>["admin","auth","reset-password"].includes(s))) throw new Error("This page address is reserved");
+  } else if(key === "push-sell") {
+    const parsed=z.object({title:z.string(),source:z.string(),offers:z.array(offer)}).passthrough().parse(value);
+    if(new Set(parsed.offers.map(o=>o.id)).size!==parsed.offers.length) throw new Error("Offer IDs must be unique");
+  } else if(key === "consultancy") {
+    z.object({label:z.string(),title:z.string(),kicker:z.string(),subtitle:z.string(),steps:z.array(z.object({id:z.string(),title:z.string(),navTitle:z.string(),items:z.array(z.object({type:z.enum(["script","sub","note","empty","p","rich","list","table","routine","products","price"])}).passthrough())}).passthrough())}).passthrough().parse(value);
+  } else if(key === "assets") {
+    z.record(z.object({url:z.string(),alt:z.string().optional(),fit:z.enum(["cover","contain"]).optional(),position:z.enum(["center","top","bottom","left","right"]).optional()}).passthrough()).parse(value);
+  } else z.object({name:z.string().min(1),description:z.string(),language:z.enum(["bn","en"]),logo:z.string(),favicon:z.string(),brandColors:z.record(z.string().regex(/^#[0-9a-fA-F]{6}$/))}).passthrough().parse(value);
+  // Validate every destination, including rich-text links; disallow executable URL schemes.
+  const walk=(v:unknown):void=>{
+    if(Array.isArray(v)) { v.forEach(walk); return; }
+    if(v && typeof v === "object") for(const [k,x] of Object.entries(v)) {
+      if(["href","h","url","favicon","hero"].includes(k) && typeof x === "string" && x && !(/^(https?:\/\/|\/|#|tel:|mailto:)/i.test(x)) ) throw new Error(`Invalid link in ${k}`);
+      walk(x);
+    }
+  };walk(value);
+  return JSON.parse(JSON.stringify(value)) as Value;
+}

@@ -25,28 +25,16 @@ import { categoryId } from "@/lib/portal-search";
 import { offers } from "@/lib/push-sell";
 import { getPage, home, imageUrl, isInternal, pages, SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { useSiteContent, usePushSell, contentQuery } from "@/components/cms/CmsProvider";
+import { cmsHead } from "@/lib/cms-head";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "PKG Service Portal — পাইকারিঘর" },
-      {
-        name: "description",
-        content: "Hair, Face, Body, Lip & Maju product pages, FAQ, SOP, guidelines and helpline numbers for the পাইকারিঘর service team.",
-      },
-      { property: "og:title", content: "PKG Service Portal — পাইকারিঘর" },
-      {
-        property: "og:description",
-        content: "Product details, FAQ, SOP and guidelines for the পাইকারিঘর service team.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  loader: async ({context}) => ({documents:await context.queryClient.ensureQueryData(contentQuery).catch(()=>[])}),
+  head: ({loaderData}) => cmsHead(loaderData?.documents??[],"Home","Hair, Face, Body, Lip & Maju product pages, FAQ, SOP, guidelines and helpline numbers for the পাইকারিঘর service team."),
   component: Index,
 });
 
-function photoFor(href: string) {
+function photoFor(href: string, pages: ReturnType<typeof useSiteContent>["pages"], imageUrl: (key: string) => string | undefined) {
   const p = pages.find((x) => `/${x.slug}` === href);
   return p?.photo ? imageUrl(p.photo) : undefined;
 }
@@ -77,6 +65,7 @@ function GroupCard({
   /** Subtle green background for the product category cards. */
   tinted?: boolean;
 }) {
+  const { pages, imageUrl } = useSiteContent();
   return (
     <section
       id={id}
@@ -93,7 +82,7 @@ function GroupCard({
       </h3>
       <ul className={links.length > 3 ? "grid gap-1.5 sm:grid-cols-2" : "space-y-1.5"}>
         {links.map((l) => {
-          const photo = photoFor(l.href);
+          const photo = photoFor(l.href, pages, imageUrl);
           return (
             <li key={l.label + l.href}>
               <SmartLink
@@ -120,6 +109,7 @@ function GroupCard({
 
 /** Premium portal link card: the whole card is the link; external targets open in a new tab. */
 function PortalCard({ label, href, wide = false, tinted = false }: { label: string; href: string; wide?: boolean; tinted?: boolean }) {
+  const { getPage } = useSiteContent();
   const external = !isInternal(href);
   const page = external ? undefined : getPage(href.slice(1));
   const Icon = wide ? Coffee : page ? KIND_ICON[page.kind] : Globe;
@@ -192,6 +182,8 @@ function ContactCard({ label, number }: { label: string; number: string }) {
 }
 
 function Index() {
+  const { home, SITE_NAME, settings } = useSiteContent();
+  const { offers } = usePushSell();
   // The original homepage shows the "Non-Voice Order Cancel Guideline" button twice; show it once.
   const resources = home.resources.filter(
     (r, i, arr) => arr.findIndex((x) => x.label === r.label && x.href === r.href) === i,
@@ -207,7 +199,7 @@ function Index() {
     <div className="pb-16">
       <section className="relative overflow-hidden bg-forest text-primary-foreground">
         <img
-          src={heroImage}
+          src={String(settings.hero || heroImage)}
           alt=""
           width={1600}
           height={640}

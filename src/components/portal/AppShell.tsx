@@ -4,11 +4,12 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { home, logoUrl, pages, SITE_NAME } from "@/lib/site";
+import { useSiteContent } from "@/components/cms/CmsProvider";
 import { KIND_ICON } from "./kind-icons";
 import { SearchDialog } from "./SearchDialog";
 
 function Brand() {
+  const { logoUrl, SITE_NAME } = useSiteContent();
   return (
     <Link to="/" className="flex items-center gap-3">
       <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-sidebar-foreground shadow-card">
@@ -23,6 +24,7 @@ function Brand() {
 }
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
+  const { home, pages } = useSiteContent();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const item = "flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.92rem] leading-snug transition-colors";
   const idle = "text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
@@ -104,6 +106,7 @@ function SearchTrigger({ onClick, className }: { onClick: () => void; className?
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const { settings } = useSiteContent();
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -213,7 +216,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
 
-      <main className="paper-grain min-h-screen">{children}</main>
+      <main className="paper-grain min-h-screen">{children}{settings.footer && <footer className="border-t border-border px-5 py-6 text-center text-sm text-muted-foreground">{String(settings.footer)}</footer>}</main>
     </div>
   );
 }

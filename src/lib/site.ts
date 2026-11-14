@@ -28,6 +28,7 @@ export type SitePage = {
   source: string;
   photo?: string;
   nodes: PageNode[];
+  hidden?: boolean;
 };
 export type LinkItem = { label: string; href: string };
 export type HomeData = {
