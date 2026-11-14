@@ -27,7 +27,7 @@ const STATUS = {
   none: {
     name: "",
     status: "Address Verification Required",
-    message: "ঠিকানা শনাক্ত করা যায়নি। অনুগ্রহ করে আরও বিস্তারিত ঠিকানা দিন।",
+    message: "ঠিকানাটি স্পষ্টভাবে শনাক্ত করা যায়নি। অনুগ্রহ করে সম্পূর্ণ ঠিকানা ও থানার নাম লিখুন।",
     box: "border-destructive/40 bg-destructive/10",
     text: "text-destructive",
   },

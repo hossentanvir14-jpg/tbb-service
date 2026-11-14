@@ -2,7 +2,16 @@ import { GatewayError, generateResponse } from "@lovable.dev/ai-gateway";
 
 import { findHianThana, HIAN_THANAS, type CourierResult, type CourierSource } from "./courier";
 
-export const VERIFY_MESSAGE = "ঠিকানা শনাক্ত করা যায়নি। অনুগ্রহ করে আরও বিস্তারিত ঠিকানা দিন।";
+export const VERIFY_MESSAGE = "ঠিকানাটি স্পষ্টভাবে শনাক্ত করা যায়নি। অনুগ্রহ করে সম্পূর্ণ ঠিকানা ও থানার নাম লিখুন।";
+
+/** Lookup failures never surface as an error; the address is flagged for verification instead. */
+const unplaced = (address: string): CourierResult => ({
+  area: address.trim(),
+  thana: null,
+  courier: null,
+  reason: VERIFY_MESSAGE,
+  sources: [],
+});
 
 /** Asks the AI (with web search) which police station an unknown address belongs to. */
 export async function lookupWithAi(address: string): Promise<CourierResult> {
@@ -43,10 +52,9 @@ export async function lookupWithAi(address: string): Promise<CourierResult> {
     });
   } catch (e) {
     if (e instanceof GatewayError) {
-      console.error("courier AI lookup failed", e.code, e.ids);
-      throw new Error("AI থেকে ফলাফল পাওয়া যায়নি। একটু পরে আবার চেষ্টা করুন।");
-    }
-    throw e;
+      console.error("courier location lookup failed", e.code, e.ids);
+    } else console.error("courier location lookup failed", e);
+    return unplaced(address);
   }
 
   let text = "";
@@ -66,7 +74,7 @@ export async function lookupWithAi(address: string): Promise<CourierResult> {
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error("AI থেকে ফলাফল পাওয়া যায়নি।");
+    return unplaced(address);
   }
 
   // The AI only names the place; the courier is decided by the 19-thana list.
