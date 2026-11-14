@@ -1,6 +1,6 @@
 import { GatewayError, generateResponse } from "@lovable.dev/ai-gateway";
 
-import { findHianThana, HIAN_THANAS, type CourierResult, type CourierSource } from "./courier";
+import { findHianThana, HIAN_THANAS, matchAddress, type CourierResult, type CourierSource } from "./courier";
 
 export const VERIFY_MESSAGE = "ঠিকানাটি স্পষ্টভাবে শনাক্ত করা যায়নি। অনুগ্রহ করে সম্পূর্ণ ঠিকানা ও থানার নাম লিখুন।";
 
@@ -12,6 +12,51 @@ const unplaced = (address: string): CourierResult => ({
   reason: VERIFY_MESSAGE,
   sources: [],
 });
+
+const PATHAO_FOUND = (area: string) => `${area} নির্ধারিত ১৯টি থানার বাইরে, তাই Pathao Courier।`;
+
+/**
+ * Map lookup (OpenStreetMap geocoder, Bangladesh only). The found place's full
+ * address is run through the same 19-thana rules; a found place that matches
+ * none of them is Pathao. Returns null only when no place is found at all.
+ */
+export async function lookupWithMap(address: string): Promise<CourierResult | null> {
+  // Try the full address, then drop leading parts (house/road) until a place is found.
+  const pieces = address.split(/[,،।]/).map((x) => x.trim()).filter(Boolean);
+  for (let i = 0; i < Math.min(pieces.length, 3); i++) {
+    const r = await geocode(address, pieces.slice(i).join(", "));
+    if (r !== undefined) return r;
+  }
+  return null;
+}
+
+async function geocode(address: string, query: string): Promise<CourierResult | null | undefined> {
+  let places: { display_name: string; name?: string; lat: string; lon: string }[];
+  try {
+    const url =
+      "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=bd&accept-language=en&q=" +
+      encodeURIComponent(query);
+    const r = await fetch(url, { headers: { "User-Agent": "PKG-Service-Portal/1.0 (delivery partner check)" } });
+    if (!r.ok) {
+      console.error("courier map lookup failed", r.status, await r.text());
+      return null;
+    }
+    places = await r.json();
+  } catch (e) {
+    console.error("courier map lookup failed", e);
+    return null;
+  }
+  const p = places[0];
+  if (!p) return undefined;
+  const parts = p.display_name.split(",").map((x) => x.trim()).filter((x) => x && !/^\d+$/.test(x));
+  const area = parts.filter((x) => !/bangladesh|division/i.test(x)).slice(0, 3).join(", ") || p.name || address;
+  const sources: CourierSource[] = [
+    { title: `OpenStreetMap: ${p.display_name}`, url: `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=16/${p.lat}/${p.lon}` },
+  ];
+  const m = matchAddress(`${address}, ${p.display_name}`);
+  if (m) return { ...m, area: m.courier === "Hian Courier" ? m.area : area, sources };
+  return { area, thana: null, courier: "Pathao", reason: PATHAO_FOUND(area), sources };
+}
 
 /** Asks the AI (with web search) which police station an unknown address belongs to. */
 export async function lookupWithAi(address: string): Promise<CourierResult> {
@@ -54,7 +99,7 @@ export async function lookupWithAi(address: string): Promise<CourierResult> {
     if (e instanceof GatewayError) {
       console.error("courier location lookup failed", e.code, e.ids);
     } else console.error("courier location lookup failed", e);
-    return unplaced(address);
+    return (await lookupWithMap(address)) ?? unplaced(address);
   }
 
   let text = "";
@@ -74,7 +119,7 @@ export async function lookupWithAi(address: string): Promise<CourierResult> {
   try {
     parsed = JSON.parse(text);
   } catch {
-    return unplaced(address);
+    return (await lookupWithMap(address)) ?? unplaced(address);
   }
 
   // The AI only names the place; the courier is decided by the 19-thana list.
@@ -90,13 +135,12 @@ export async function lookupWithAi(address: string): Promise<CourierResult> {
       sources: top,
     };
   const thana = parsed.thana_bn.trim() || null;
-  if (!parsed.found || !parsed.outside_certain)
-    return { area: parsed.found ? area : address, thana, courier: null, reason: VERIFY_MESSAGE, sources: top };
+  if (!parsed.found) return (await lookupWithMap(address)) ?? unplaced(address);
   return {
     area,
     thana,
     courier: "Pathao",
-    reason: `${thana ?? area} নির্ধারিত ১৯টি থানার বাইরে, তাই Pathao Courier।`,
+    reason: PATHAO_FOUND(thana ?? area),
     sources: top,
   };
 }
