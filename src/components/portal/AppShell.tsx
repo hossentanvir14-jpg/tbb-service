@@ -105,7 +105,7 @@ function SearchTrigger({ onClick, className }: { onClick: () => void; className?
   );
 }
 
-function BackButton() {
+function BackButton({ className, compact }: { className?: string; compact?: boolean }) {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   if (pathname === "/") return null;
@@ -116,13 +116,14 @@ function BackButton() {
     else void navigate({ to: "/" });
   };
   return (
-    <div className="px-4 pt-4 md:px-8 lg:pt-6">
+    <div className={className}>
       <button
         type="button"
         onClick={goBack}
         className="inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary transition-colors hover:bg-primary/20 active:scale-95"
       >
-        <ArrowLeft className="size-4" /> Back
+        <ArrowLeft className="size-4" />
+        <span className={compact ? "sr-only sm:not-sr-only" : ""}>Back</span>
       </button>
     </div>
   );
@@ -214,6 +215,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <Menu className="size-5" />
         </button>
+        <BackButton compact className="[&_button]:border-sidebar-primary/40 [&_button]:bg-sidebar-primary/15 [&_button]:text-sidebar-primary" />
         <div className="flex-1">
           <Brand />
         </div>
@@ -239,7 +241,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
 
-      <main className="paper-grain min-h-screen"><BackButton />{children}{settings.footer && <footer className="border-t border-border px-5 py-6 text-center text-sm text-muted-foreground">{String(settings.footer)}</footer>}</main>
+      <main className="paper-grain min-h-screen"><BackButton className={cn("hidden px-4 pt-4 md:px-8 lg:block", collapsed && "lg:ps-32")} />{children}{settings.footer && <footer className="border-t border-border px-5 py-6 text-center text-sm text-muted-foreground">{String(settings.footer)}</footer>}</main>
     </div>
   );
 }
