@@ -64,6 +64,7 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-tone-red: var(--tone-red);
+  --color-pathao: var(--pathao);
   --color-tone-green: var(--tone-green);
   --color-tone-blue: var(--tone-blue);
   --color-tone-violet: var(--tone-violet);
@@ -113,6 +114,7 @@
   --sidebar-ring: oklch(0.78 0.13 82);
 
   --tone-red: oklch(0.53 0.2 27);
+  --pathao: #e63950;
   --tone-green: oklch(0.5 0.15 148);
   --tone-blue: oklch(0.48 0.16 258);
   --tone-violet: oklch(0.5 0.18 300);
