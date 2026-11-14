@@ -58,3 +58,10 @@
 - [x] Rename the current campaign (special-offer-campaign) → Up-Sell Offer Campaign (offers, search, copy kept)
 - [x] Restore the 18-offer Push-Sell Offer Campaign card right below it on home + menu link, with search and copy
 - [x] Both campaigns have independent Cloud draft editing; first real admin approval pending above
+
+## Smart courier checker & sidebar auto-collapse
+- [x] HIAN / Pathao / Address Verification Required result card; AI only identifies the place, rules decide
+- [x] Other-district addresses (Bangla + English) go to Pathao; bare "Dhaka" asks for verification
+- [x] Bulk check: Recommended Courier column, Total/HIAN/Pathao/Unrecognized summary, works without Delivery Partner column
+- [x] Sidebar starts collapsed on first login/visit and remembers each user's choice on their account
+

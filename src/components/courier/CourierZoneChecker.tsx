@@ -1,5 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Copy, ExternalLink, Loader2, MapPin, Search, Square, Truck } from "lucide-react";
+import { CircleAlert, CircleCheck, Check, Copy, ExternalLink, Loader2, MapPin, Search, Square, Truck } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -8,14 +8,31 @@ import { thanasInResult, type CourierResult } from "@/lib/courier";
 import { checkCourierAddress } from "@/lib/courier.functions";
 import { cn } from "@/lib/utils";
 
-const courierTone = (c: CourierResult["courier"]) =>
-  c === "Hian Courier" ? "text-tone-green" : c === "Pathao" ? "text-destructive" : "";
-const courierBox = (c: CourierResult["courier"]) =>
-  c === "Hian Courier"
-    ? "border-tone-green/40 bg-tone-green/10"
-    : c === "Pathao"
-      ? "border-destructive/40 bg-destructive/10"
-      : "border-border";
+/** Result card text per outcome — the courier itself always comes from the 19-thana rules. */
+const STATUS = {
+  "Hian Courier": {
+    name: "HIAN Courier",
+    status: "HIAN Eligible",
+    message: "এই ঠিকানায় HIAN কুরিয়ার প্রযোজ্য।",
+    box: "border-tone-green/40 bg-tone-green/10",
+    text: "text-tone-green",
+  },
+  Pathao: {
+    name: "Pathao Courier",
+    status: "Pathao Eligible",
+    message: "এই ঠিকানায় Pathao কুরিয়ার প্রযোজ্য।",
+    box: "border-tone-blue/40 bg-tone-blue/10",
+    text: "text-tone-blue",
+  },
+  none: {
+    name: "",
+    status: "Address Verification Required",
+    message: "ঠিকানা শনাক্ত করা যায়নি। অনুগ্রহ করে আরও বিস্তারিত ঠিকানা দিন।",
+    box: "border-destructive/40 bg-destructive/10",
+    text: "text-destructive",
+  },
+} as const;
+const statusOf = (c: CourierResult["courier"]) => STATUS[c ?? "none"];
 
 export function CourierZoneChecker() {
   const check = useServerFn(checkCourierAddress);
@@ -80,7 +97,7 @@ export function CourierZoneChecker() {
             id="courier-address"
             className="min-h-52 resize-y bg-background text-base"
             maxLength={1200}
-            placeholder="এখানে ঠিকানা লিখুন…"
+            placeholder="গ্রাহকের সম্পূর্ণ ঠিকানা লিখুন..."
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             disabled={loading}
@@ -119,19 +136,28 @@ export function CourierZoneChecker() {
           )}
           {result && (
             <div className="space-y-4 break-words">
+              {(() => {
+                const st = statusOf(result.courier);
+                return (
+                  <div className={cn("space-y-1.5 rounded-xl border px-4 py-3", st.box)}>
+                    <p className={cn("flex items-center gap-2 text-sm font-semibold uppercase tracking-wide", st.text)}>
+                      {result.courier ? <CircleCheck className="size-4" /> : <CircleAlert className="size-4" />}
+                      {st.status}
+                    </p>
+                    {st.name && <p className={cn("font-display text-2xl font-bold", st.text)}>{st.name}</p>}
+                    <p className="font-medium">{st.message}</p>
+                  </div>
+                );
+              })()}
               <p>
-                <strong>Area/Thana:</strong> {result.area}
-                {result.thana && result.area !== result.thana ? ` / ${result.thana}` : ""}
+                <strong>Detected Thana:</strong> {result.thana ?? (result.courier ? result.area : "—")}
+                {result.thana && result.area !== result.thana ? ` (${result.area})` : ""}
               </p>
-              <p className={cn("rounded-xl border px-4 py-3 text-xl", courierBox(result.courier))}>
-                <strong>Courier:</strong>{" "}
-                <span className={cn("font-bold", courierTone(result.courier))}>
-                  {result.courier ?? "পূর্ণ ঠিকানা প্রয়োজন"}
-                </span>
-              </p>
-              <p>
-                <strong>Reason:</strong> {result.reason}
-              </p>
+              {result.courier && (
+                <p>
+                  <strong>Reason:</strong> {result.reason}
+                </p>
+              )}
 
               {thanas.length > 0 && (
                 <div className="space-y-3 rounded-xl border border-tone-green/40 bg-tone-green/10 p-4">
@@ -210,7 +236,7 @@ export function CourierZoneChecker() {
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(
-                      `Area/Thana: ${result.area}${result.thana ? ` / ${result.thana}` : ""}\nCourier: ${result.courier ?? "পূর্ণ ঠিকানা প্রয়োজন"}\nReason: ${result.reason}`,
+                      `Thana: ${result.thana ?? result.area}\nCourier: ${statusOf(result.courier).name || statusOf(result.courier).status}\nReason: ${result.reason}`,
                     );
                     setCopied(true);
                   } catch {

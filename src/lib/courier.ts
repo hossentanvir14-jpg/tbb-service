@@ -21,6 +21,8 @@ export type CourierResult = {
 
 export const HIAN_THANAS = zones.hianThanas as HianThana[];
 export const PATHAO_AREAS = zones.pathaoAreas as Place[];
+/** Districts other than Dhaka and Gazipur — the 19 Hian thanas lie only inside those two. */
+export const OUTSIDE_DISTRICTS = zones.outsideDistricts as (Place & { aliases: string[] })[];
 
 /** Areas outside Dhaka city that Pathao serves even though they look nearby. */
 const PATHAO_FIRST: Place[] = [
@@ -57,14 +59,52 @@ function has(normalized: string, term: string) {
   return p ? p.test(normalized) : false;
 }
 
+/** Words that name only a city/country, never a thana — an address made only of these can't be placed. */
+const GENERIC_WORDS = new Set([
+  "dhaka", "ঢাকা", "bangladesh", "বাংলাদেশ", "city", "সিটি", "district", "জেলা", "division", "বিভাগ",
+  "sadar", "সদর", "town", "শহর", "metropolitan", "মহানগর",
+]);
+
+/** True when the address names only Dhaka / Bangladesh (or a postcode) and no area or thana. */
+export function isTooVague(address: string) {
+  const words = normalizeAddress(address).split(" ").filter(Boolean);
+  return words.every((w) => GENERIC_WORDS.has(w) || /^[0-9০-৯]+$/.test(w));
+}
+
+/** Removes "<district> road/highway" phrases — e.g. Dhaka–Mymensingh Highway runs through Uttara. */
+const stripRoadNames = (t: string) =>
+  t.replace(/[\p{L}\p{M}]+\s*(road|highway|rd|রোড|মহাসড়ক|হাইওয়ে|সড়ক)/gu, " ");
+
+/** Hian sub-area names that contain a district word (e.g. "Rana Bhola" in Turag) — removed before the district check. */
+let districtLookalikes: string[] | null = null;
+function hianLookalikes() {
+  if (districtLookalikes) return districtLookalikes;
+  const words = new Set(OUTSIDE_DISTRICTS.flatMap((d) => [d.en, d.bn, ...d.aliases].map(normalizeAddress)));
+  districtLookalikes = HIAN_THANAS.flatMap((z) => z.subAreas.flatMap((s) => [s.en, s.bn, ...s.aliases]))
+    .map(normalizeAddress)
+    .filter((term) => term.includes(" ") && term.split(" ").some((w) => words.has(w)));
+  return districtLookalikes;
+}
+
 /** Instant rule-based check. Returns null when the address matches no known area. */
 export function matchAddress(address: string): Omit<CourierResult, "sources"> | null {
   const t = normalizeAddress(address);
-  if (!t) return null;
+  if (!t || isTooVague(address)) return null;
 
   for (const z of PATHAO_FIRST)
     if (has(t, z.en) || has(t, z.bn))
       return { area: z.bn, thana: z.bn, courier: "Pathao", reason: `${z.bn} এলাকায় Pathao Courier সেবা দেয়।` };
+
+  let noRoads = stripRoadNames(t);
+  for (const term of hianLookalikes()) if (has(noRoads, term)) noRoads = noRoads.split(term).join(" ");
+  for (const z of OUTSIDE_DISTRICTS)
+    if ([z.en, z.bn, ...z.aliases].some((a) => has(noRoads, a)))
+      return {
+        area: z.bn,
+        thana: null,
+        courier: "Pathao",
+        reason: `${z.bn} জেলা ঢাকা/গাজীপুরের বাইরে — নির্ধারিত ১৯টি থানার কোনোটি নয়, তাই Pathao Courier।`,
+      };
 
   for (const z of HIAN_THANAS)
     if (has(t, z.bn) || has(t, `${z.bn} থানা`) || z.aliases.some((a) => has(t, a)))
@@ -144,37 +184,41 @@ export function partnerCourier(partner: string): Courier | null {
 export type BulkRow = {
   invoice: string;
   address: string;
+  /** Empty when the file has no Delivery Partner column. */
   partner: string;
-  expected: Courier;
+  /** Recommended courier; null = address not recognised, needs verification. */
+  expected: Courier | null;
   thana: string | null;
-  match: boolean;
+  /** Delivery Partner matches the recommendation; null when unrecognised or no partner column. */
+  match: boolean | null;
 };
 
 const findColumn = (cols: string[], re: RegExp) => cols.find((c) => re.test(c.replace(/^\uFEFF+/, "").trim()));
 
 /**
- * Checks every order row: the expected courier comes from the address (unknown
- * addresses default to Pathao) and is compared with the Delivery Partner column.
- * Returns null when the Customer Address or Delivery Partner column is missing.
+ * Checks every order row: the recommended courier comes from the address rules;
+ * addresses the rules can't place are flagged for verification (never guessed).
+ * When a Delivery Partner column exists it is compared with the recommendation.
+ * Returns null when no Customer Address column is found.
  */
 export function checkOrderRows(rows: Record<string, unknown>[]): BulkRow[] | null {
   const cols = Object.keys(rows[0] ?? {});
   const addrCol = findColumn(cols, /^customer\s*address$|^address$|ঠিকানা/i);
+  if (!addrCol) return null;
   const partnerCol = findColumn(cols, /^delivery\s*partner$|^courier$/i);
-  if (!addrCol || !partnerCol) return null;
   const invoiceCol = findColumn(cols, /^invoice$/i);
   return rows.map((row) => {
     const address = String(row[addrCol] ?? "").replace(/\s+/g, " ").trim();
-    const partner = String(row[partnerCol] ?? "").trim();
+    const partner = partnerCol ? String(row[partnerCol] ?? "").trim() : "";
     const m = address ? matchAddress(address) : null;
-    const expected = m?.courier ?? "Pathao";
+    const expected = m?.courier ?? null;
     return {
       invoice: invoiceCol ? String(row[invoiceCol] ?? "") : "",
       address,
       partner,
       expected,
       thana: m?.thana ?? null,
-      match: partnerCourier(partner) === expected,
+      match: expected && partnerCol ? partnerCourier(partner) === expected : null,
     };
   });
 }

@@ -1,10 +1,12 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Stethoscope, Tags, Truck } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { useSiteContent } from "@/components/cms/CmsProvider";
+import { supabase } from "@/integrations/supabase/client";
+import { readLocalPref, resolveSidebarCollapsed, sidebarStorageKey } from "@/lib/sidebar-pref";
 import { KIND_ICON } from "./kind-icons";
 import { SearchDialog } from "./SearchDialog";
 
@@ -129,20 +131,60 @@ function BackButton({ className, compact }: { className?: string; compact?: bool
   );
 }
 
+/** Saves the sidebar state on the signed-in user's own profile (the query only runs once awaited). */
+function saveToAccount(uid: string, collapsed: boolean) {
+  void supabase
+    .from("profiles")
+    .update({ sidebar_collapsed: collapsed })
+    .eq("id", uid)
+    .then(({ error }) => {
+      if (error) console.warn("Could not save sidebar preference", error.message);
+    });
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { settings } = useSiteContent();
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  // Starts collapsed: that is the state for anyone with no saved preference yet.
+  const [collapsed, setCollapsed] = useState(true);
+  // undefined = not loaded yet, null = not signed in.
+  const userRef = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
-    setCollapsed(window.localStorage.getItem("pkg-sidebar-hidden") === "1");
+    let active = true;
+    async function load(uid: string | null) {
+      userRef.current = uid;
+      const key = sidebarStorageKey(uid);
+      let saved = readLocalPref(window.localStorage.getItem(key));
+      if (saved !== null) setCollapsed(saved);
+      if (uid) {
+        const { data } = await supabase.from("profiles").select("sidebar_collapsed").eq("id", uid).maybeSingle();
+        if (!active || userRef.current !== uid) return;
+        if (data?.sidebar_collapsed != null) saved = data.sidebar_collapsed;
+        else if (data) saveToAccount(uid, resolveSidebarCollapsed(saved));
+      }
+      const next = resolveSidebarCollapsed(saved);
+      setCollapsed(next);
+      window.localStorage.setItem(key, next ? "1" : "0");
+    }
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      const uid = session?.user.id ?? null;
+      // Run outside the auth callback so the profile query can't block the auth client.
+      if (uid !== userRef.current) setTimeout(() => void load(uid), 0);
+    });
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
   const toggleSidebar = () => {
     setCollapsed((prev) => {
       const next = !prev;
-      window.localStorage.setItem("pkg-sidebar-hidden", next ? "1" : "0");
+      const uid = userRef.current ?? null;
+      window.localStorage.setItem(sidebarStorageKey(uid), next ? "1" : "0");
+      if (uid) saveToAccount(uid, next);
       return next;
     });
   };

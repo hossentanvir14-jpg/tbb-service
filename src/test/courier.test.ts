@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkOrderRows, HIAN_THANAS, matchAddress, partnerCourier } from "@/lib/courier";
+import { checkOrderRows, HIAN_THANAS, isTooVague, matchAddress, partnerCourier } from "@/lib/courier";
 
 describe("Delivery Courier Check rules", () => {
   it("Hian Courier covers exactly 19 thanas", () => {
@@ -30,18 +30,49 @@ describe("Delivery Courier Check rules", () => {
     expect(matchAddress("Kalikapur bazar, Chandina")).toBeNull();
   });
 
-  it("bulk check marks rows Right/Wrong and treats unknown addresses as Pathao", () => {
+  it("bulk check recommends couriers, flags unrecognised addresses and marks Right/Wrong", () => {
     const rows = checkOrderRows([
       { Invoice: "1", "Customer Address": "Sector 7, Uttara", "Delivery Partner": "Hian" },
       { Invoice: "2", "Customer Address": "Mirpur 10", "Delivery Partner": "Hian Courier" },
       { Invoice: "3", "Customer Address": "Kalikapur, Chandina", "Delivery Partner": "Pathao" },
+      { Invoice: "4", "Customer Address": "Station road, Pabna", "Delivery Partner": "Pathao" },
     ]);
-    expect(rows?.map((r) => r.match)).toEqual([true, false, true]);
-    expect(rows?.[2]?.expected).toBe("Pathao");
+    expect(rows?.map((r) => r.expected)).toEqual(["Hian Courier", "Pathao", null, "Pathao"]);
+    expect(rows?.map((r) => r.match)).toEqual([true, false, null, true]);
   });
 
-  it("bulk check needs Customer Address and Delivery Partner columns", () => {
+  it("bulk check works without a Delivery Partner column", () => {
+    const rows = checkOrderRows([{ "Customer Address": "Tongi, Gazipur" }]);
+    expect(rows?.[0]?.expected).toBe("Hian Courier");
+    expect(rows?.[0]?.match).toBeNull();
+  });
+
+  it("bulk check needs a Customer Address column", () => {
     expect(checkOrderRows([{ Invoice: "1", Name: "x" }])).toBeNull();
+  });
+
+  it("addresses in other districts go to Pathao (Bangla and English)", () => {
+    expect(matchAddress("পাবনা সদর")?.courier).toBe("Pathao");
+    expect(matchAddress("Comilla, Laksam")?.courier).toBe("Pathao");
+  });
+
+  it("Bangla and spelling variants of Hian thanas go to Hian", () => {
+    expect(matchAddress("উত্তরা সেক্টর ১০")?.courier).toBe("Hian Courier");
+    expect(matchAddress("টঙ্গী")?.courier).toBe("Hian Courier");
+    expect(matchAddress("তুরাগ")?.courier).toBe("Hian Courier");
+    expect(matchAddress("Uttara Sector 10")?.courier).toBe("Hian Courier");
+    expect(matchAddress("Rana Bhola, Turag")?.courier).toBe("Hian Courier");
+  });
+
+  it("Dhaka-Mymensingh highway in Uttara is not read as Mymensingh district", () => {
+    expect(matchAddress("Jasimuddin, Dhaka Mymensingh highway, Uttara")?.courier).toBe("Hian Courier");
+  });
+
+  it("only 'Dhaka' needs address verification", () => {
+    expect(isTooVague("Dhaka")).toBe(true);
+    expect(isTooVague("ঢাকা, বাংলাদেশ")).toBe(true);
+    expect(matchAddress("Dhaka")).toBeNull();
+    expect(isTooVague("Uttara, Dhaka")).toBe(false);
   });
 
   it("reads the courier from the Delivery Partner column", () => {

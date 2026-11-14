@@ -237,18 +237,21 @@ export type Database = {
           created_at: string
           display_name: string
           id: string
+          sidebar_collapsed: boolean | null
         }
         Insert: {
           avatar_url?: string | null
           created_at?: string
           display_name?: string
           id: string
+          sidebar_collapsed?: boolean | null
         }
         Update: {
           avatar_url?: string | null
           created_at?: string
           display_name?: string
           id?: string
+          sidebar_collapsed?: boolean | null
         }
         Relationships: []
       }

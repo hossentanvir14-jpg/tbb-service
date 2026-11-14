@@ -1,4 +1,4 @@
-import { CircleCheck, CircleX, Download, FileSpreadsheet, Loader2, LogOut, ShieldCheck } from "lucide-react";
+import { CircleAlert, CircleCheck, CircleX, Download, FileSpreadsheet, Loader2, LogOut, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -9,7 +9,10 @@ import { cn } from "@/lib/utils";
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const CHUNK = 2000;
-type Filter = "all" | "right" | "wrong";
+type Filter = "all" | "hian" | "pathao" | "unknown" | "right" | "wrong";
+
+const recommended = (r: BulkRow) =>
+  r.expected === "Hian Courier" ? "HIAN Courier" : r.expected === "Pathao" ? "Pathao Courier" : "Address Verification Required";
 
 // The spreadsheet library is loaded only when a file is chosen, so the page stays light.
 const loadXlsx = () => import("xlsx");
@@ -51,7 +54,7 @@ export function BulkCourierCheck({ token, onLogout, onExpired }: { token: string
         checked = res.rows ? checked.concat(res.rows) : null;
       }
       if (!checked) {
-        toast.error("'Customer Address' ও 'Delivery Partner' কলাম পাওয়া যায়নি");
+        toast.error("'Customer Address' কলাম পাওয়া যায়নি");
         return;
       }
       setRows(checked);
@@ -66,9 +69,25 @@ export function BulkCourierCheck({ token, onLogout, onExpired }: { token: string
 
   const counts = useMemo(() => {
     const r = rows ?? [];
-    return { total: r.length, right: r.filter((x) => x.match).length, wrong: r.filter((x) => !x.match).length };
+    return {
+      total: r.length,
+      hian: r.filter((x) => x.expected === "Hian Courier").length,
+      pathao: r.filter((x) => x.expected === "Pathao").length,
+      unknown: r.filter((x) => !x.expected).length,
+      right: r.filter((x) => x.match === true).length,
+      wrong: r.filter((x) => x.match === false).length,
+    };
   }, [rows]);
-  const shown = (rows ?? []).filter((r) => filter === "all" || (filter === "right" ? r.match : !r.match));
+  const hasPartner = (rows ?? []).some((r) => r.match !== null || r.partner);
+  const keep: Record<Filter, (r: BulkRow) => boolean> = {
+    all: () => true,
+    hian: (r) => r.expected === "Hian Courier",
+    pathao: (r) => r.expected === "Pathao",
+    unknown: (r) => !r.expected,
+    right: (r) => r.match === true,
+    wrong: (r) => r.match === false,
+  };
+  const shown = (rows ?? []).filter(keep[filter]);
 
   async function download() {
     if (!rows) return;
@@ -78,9 +97,9 @@ export function BulkCourierCheck({ token, onLogout, onExpired }: { token: string
         Invoice: r.invoice,
         "Customer Address": r.address,
         "Delivery Partner": r.partner,
-        "Expected Courier": r.expected,
         Thana: r.thana ?? "",
-        Result: r.match ? "Right" : "Wrong",
+        "Recommended Courier": recommended(r),
+        Result: r.match === null ? (r.expected ? "" : "Verify address") : r.match ? "Right" : "Wrong",
       })),
     );
     const wb = XLSX.utils.book_new();
@@ -105,8 +124,8 @@ export function BulkCourierCheck({ token, onLogout, onExpired }: { token: string
         </Button>
       </div>
       <p className="text-sm text-muted-foreground">
-        অর্ডার এক্সপোর্ট ফাইল দিন — <b>Customer Address</b> ও <b>Delivery Partner</b> কলাম মিলিয়ে প্রতিটি অর্ডার Right না
-        Wrong তা দেখাবে।
+        অর্ডার এক্সপোর্ট ফাইল দিন — <b>Customer Address</b> কলাম থেকে প্রতিটি অর্ডারের থানা ও Recommended Courier বের করবে।
+        <b>Delivery Partner</b> কলাম থাকলে সেটি মিলিয়ে Right না Wrong তাও দেখাবে।
       </p>
 
       <label
@@ -152,23 +171,24 @@ export function BulkCourierCheck({ token, onLogout, onExpired }: { token: string
       {rows && (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className={cn(chip, "border-border", filter === "all" && "font-bold")} onClick={() => setFilter("all")}>
-              মোট {counts.total}
-            </button>
-            <button
-              type="button"
-              className={cn(chip, "border-tone-green/40 bg-tone-green/10 text-tone-green", filter === "right" && "font-bold")}
-              onClick={() => setFilter("right")}
-            >
-              Right {counts.right}
-            </button>
-            <button
-              type="button"
-              className={cn(chip, "border-destructive/40 bg-destructive/10 text-destructive", filter === "wrong" && "font-bold")}
-              onClick={() => setFilter("wrong")}
-            >
-              Wrong {counts.wrong}
-            </button>
+            {(
+              [
+                ["all", `Total Orders ${counts.total}`, "border-border"],
+                ["hian", `HIAN ${counts.hian}`, "border-tone-green/40 bg-tone-green/10 text-tone-green"],
+                ["pathao", `Pathao ${counts.pathao}`, "border-tone-blue/40 bg-tone-blue/10 text-tone-blue"],
+                ["unknown", `Unrecognized ${counts.unknown}`, "border-destructive/40 bg-destructive/10 text-destructive"],
+                ...(hasPartner
+                  ? ([
+                      ["right", `Right ${counts.right}`, "border-tone-green/40 text-tone-green"],
+                      ["wrong", `Wrong ${counts.wrong}`, "border-destructive/40 text-destructive"],
+                    ] as const)
+                  : []),
+              ] as const
+            ).map(([f, text, tone]) => (
+              <button key={f} type="button" className={cn(chip, tone, filter === f && "font-bold ring-2 ring-ring/40")} onClick={() => setFilter(f)}>
+                {text}
+              </button>
+            ))}
             <Button size="sm" variant="outline" className="ms-auto" onClick={() => void download()}>
               <Download />
               ফলাফল ডাউনলোড
@@ -179,7 +199,7 @@ export function BulkCourierCheck({ token, onLogout, onExpired }: { token: string
             <table className="w-full text-sm">
               <thead className="sticky top-0 bg-secondary text-left">
                 <tr>
-                  {["Invoice", "ঠিকানা", "Delivery Partner", "হওয়া উচিত", "ফলাফল"].map((h) => (
+                  {["Invoice", "ঠিকানা", ...(hasPartner ? ["Delivery Partner"] : []), "Recommended Courier", ...(hasPartner ? ["ফলাফল"] : [])].map((h) => (
                     <th key={h} className="px-3 py-2 font-semibold">
                       {h}
                     </th>
@@ -194,23 +214,39 @@ export function BulkCourierCheck({ token, onLogout, onExpired }: { token: string
                       {r.address}
                       {r.thana && <div className="text-xs text-muted-foreground">{r.thana}</div>}
                     </td>
-                    <td className="px-3 py-2">{r.partner}</td>
-                    <td className={cn("px-3 py-2 font-semibold", r.expected === "Hian Courier" ? "text-tone-green" : "text-destructive")}>
-                      {r.expected}
-                    </td>
-                    <td className="px-3 py-2">
-                      {r.match ? (
-                        <span className="inline-flex items-center gap-1 font-bold text-tone-green">
-                          <CircleCheck className="size-4" />
-                          Right
-                        </span>
+                    {hasPartner && <td className="px-3 py-2">{r.partner}</td>}
+                    <td
+                      className={cn(
+                        "px-3 py-2 font-semibold",
+                        r.expected === "Hian Courier" ? "text-tone-green" : r.expected === "Pathao" ? "text-tone-blue" : "text-destructive",
+                      )}
+                    >
+                      {r.expected ? (
+                        recommended(r)
                       ) : (
-                        <span className="inline-flex items-center gap-1 font-bold text-destructive">
-                          <CircleX className="size-4" />
-                          Wrong
+                        <span className="inline-flex items-center gap-1">
+                          <CircleAlert className="size-4 shrink-0" />
+                          {recommended(r)}
                         </span>
                       )}
                     </td>
+                    {hasPartner && (
+                      <td className="px-3 py-2">
+                        {r.match === true ? (
+                          <span className="inline-flex items-center gap-1 font-bold text-tone-green">
+                            <CircleCheck className="size-4" />
+                            Right
+                          </span>
+                        ) : r.match === false ? (
+                          <span className="inline-flex items-center gap-1 font-bold text-destructive">
+                            <CircleX className="size-4" />
+                            Wrong
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

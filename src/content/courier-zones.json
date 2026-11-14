@@ -2460,5 +2460,374 @@
    "en": "Sylhet",
    "bn": "সিলেট"
   }
+ ],
+ "outsideDistricts": [
+  {
+   "en": "Bagerhat",
+   "bn": "বাগেরহাট",
+   "aliases": []
+  },
+  {
+   "en": "Bandarban",
+   "bn": "বান্দরবান",
+   "aliases": []
+  },
+  {
+   "en": "Barguna",
+   "bn": "বরগুনা",
+   "aliases": []
+  },
+  {
+   "en": "Barishal",
+   "bn": "বরিশাল",
+   "aliases": [
+    "barisal",
+    "borishal"
+   ]
+  },
+  {
+   "en": "Bhola",
+   "bn": "ভোলা",
+   "aliases": []
+  },
+  {
+   "en": "Bogura",
+   "bn": "বগুড়া",
+   "aliases": [
+    "bogra",
+    "বগুরা"
+   ]
+  },
+  {
+   "en": "Brahmanbaria",
+   "bn": "ব্রাহ্মণবাড়িয়া",
+   "aliases": [
+    "b baria",
+    "bbaria",
+    "brahmanbaria"
+   ]
+  },
+  {
+   "en": "Chandpur",
+   "bn": "চাঁদপুর",
+   "aliases": [
+    "chadpur"
+   ]
+  },
+  {
+   "en": "Chapainawabganj",
+   "bn": "চাঁপাইনবাবগঞ্জ",
+   "aliases": [
+    "chapai nawabganj",
+    "chapai"
+   ]
+  },
+  {
+   "en": "Chattogram",
+   "bn": "চট্টগ্রাম",
+   "aliases": [
+    "chittagong",
+    "ctg",
+    "chottogram"
+   ]
+  },
+  {
+   "en": "Chuadanga",
+   "bn": "চুয়াডাঙ্গা",
+   "aliases": []
+  },
+  {
+   "en": "Cox's Bazar",
+   "bn": "কক্সবাজার",
+   "aliases": [
+    "coxs bazar",
+    "cox bazar",
+    "coxsbazar"
+   ]
+  },
+  {
+   "en": "Cumilla",
+   "bn": "কুমিল্লা",
+   "aliases": [
+    "comilla",
+    "kumilla"
+   ]
+  },
+  {
+   "en": "Dinajpur",
+   "bn": "দিনাজপুর",
+   "aliases": []
+  },
+  {
+   "en": "Faridpur",
+   "bn": "ফরিদপুর",
+   "aliases": []
+  },
+  {
+   "en": "Feni",
+   "bn": "ফেনী",
+   "aliases": []
+  },
+  {
+   "en": "Gaibandha",
+   "bn": "গাইবান্ধা",
+   "aliases": []
+  },
+  {
+   "en": "Gopalganj",
+   "bn": "গোপালগঞ্জ",
+   "aliases": []
+  },
+  {
+   "en": "Habiganj",
+   "bn": "হবিগঞ্জ",
+   "aliases": [
+    "hobiganj"
+   ]
+  },
+  {
+   "en": "Jamalpur",
+   "bn": "জামালপুর",
+   "aliases": []
+  },
+  {
+   "en": "Jashore",
+   "bn": "যশোর",
+   "aliases": [
+    "jessore",
+    "josore"
+   ]
+  },
+  {
+   "en": "Jhalokati",
+   "bn": "ঝালকাঠি",
+   "aliases": [
+    "jhalakathi"
+   ]
+  },
+  {
+   "en": "Jhenaidah",
+   "bn": "ঝিনাইদহ",
+   "aliases": [
+    "jhenaidaha"
+   ]
+  },
+  {
+   "en": "Joypurhat",
+   "bn": "জয়পুরহাট",
+   "aliases": [
+    "jaipurhat"
+   ]
+  },
+  {
+   "en": "Khagrachhari",
+   "bn": "খাগড়াছড়ি",
+   "aliases": [
+    "khagrachari"
+   ]
+  },
+  {
+   "en": "Khulna",
+   "bn": "খুলনা",
+   "aliases": []
+  },
+  {
+   "en": "Kishoreganj",
+   "bn": "কিশোরগঞ্জ",
+   "aliases": [
+    "kishorganj"
+   ]
+  },
+  {
+   "en": "Kurigram",
+   "bn": "কুড়িগ্রাম",
+   "aliases": []
+  },
+  {
+   "en": "Kushtia",
+   "bn": "কুষ্টিয়া",
+   "aliases": []
+  },
+  {
+   "en": "Lakshmipur",
+   "bn": "লক্ষ্মীপুর",
+   "aliases": [
+    "laxmipur",
+    "lakshipur"
+   ]
+  },
+  {
+   "en": "Lalmonirhat",
+   "bn": "লালমনিরহাট",
+   "aliases": []
+  },
+  {
+   "en": "Madaripur",
+   "bn": "মাদারীপুর",
+   "aliases": []
+  },
+  {
+   "en": "Magura",
+   "bn": "মাগুরা",
+   "aliases": []
+  },
+  {
+   "en": "Manikganj",
+   "bn": "মানিকগঞ্জ",
+   "aliases": []
+  },
+  {
+   "en": "Meherpur",
+   "bn": "মেহেরপুর",
+   "aliases": []
+  },
+  {
+   "en": "Moulvibazar",
+   "bn": "মৌলভীবাজার",
+   "aliases": [
+    "moulvi bazar",
+    "maulvibazar"
+   ]
+  },
+  {
+   "en": "Munshiganj",
+   "bn": "মুন্সীগঞ্জ",
+   "aliases": [
+    "munshigonj"
+   ]
+  },
+  {
+   "en": "Mymensingh",
+   "bn": "ময়মনসিংহ",
+   "aliases": [
+    "mymenshingh"
+   ]
+  },
+  {
+   "en": "Naogaon",
+   "bn": "নওগাঁ",
+   "aliases": []
+  },
+  {
+   "en": "Narail",
+   "bn": "নড়াইল",
+   "aliases": []
+  },
+  {
+   "en": "Narayanganj",
+   "bn": "নারায়ণগঞ্জ",
+   "aliases": [
+    "narayangonj"
+   ]
+  },
+  {
+   "en": "Narsingdi",
+   "bn": "নরসিংদী",
+   "aliases": [
+    "narshingdi"
+   ]
+  },
+  {
+   "en": "Natore",
+   "bn": "নাটোর",
+   "aliases": []
+  },
+  {
+   "en": "Netrokona",
+   "bn": "নেত্রকোণা",
+   "aliases": [
+    "netrakona"
+   ]
+  },
+  {
+   "en": "Nilphamari",
+   "bn": "নীলফামারী",
+   "aliases": []
+  },
+  {
+   "en": "Noakhali",
+   "bn": "নোয়াখালী",
+   "aliases": []
+  },
+  {
+   "en": "Pabna",
+   "bn": "পাবনা",
+   "aliases": []
+  },
+  {
+   "en": "Panchagarh",
+   "bn": "পঞ্চগড়",
+   "aliases": []
+  },
+  {
+   "en": "Patuakhali",
+   "bn": "পটুয়াখালী",
+   "aliases": []
+  },
+  {
+   "en": "Pirojpur",
+   "bn": "পিরোজপুর",
+   "aliases": []
+  },
+  {
+   "en": "Rajbari",
+   "bn": "রাজবাড়ী",
+   "aliases": []
+  },
+  {
+   "en": "Rajshahi",
+   "bn": "রাজশাহী",
+   "aliases": []
+  },
+  {
+   "en": "Rangamati",
+   "bn": "রাঙ্গামাটি",
+   "aliases": []
+  },
+  {
+   "en": "Rangpur",
+   "bn": "রংপুর",
+   "aliases": []
+  },
+  {
+   "en": "Satkhira",
+   "bn": "সাতক্ষীরা",
+   "aliases": []
+  },
+  {
+   "en": "Shariatpur",
+   "bn": "শরীয়তপুর",
+   "aliases": []
+  },
+  {
+   "en": "Sherpur",
+   "bn": "শেরপুর",
+   "aliases": []
+  },
+  {
+   "en": "Sirajganj",
+   "bn": "সিরাজগঞ্জ",
+   "aliases": []
+  },
+  {
+   "en": "Sunamganj",
+   "bn": "সুনামগঞ্জ",
+   "aliases": []
+  },
+  {
+   "en": "Sylhet",
+   "bn": "সিলেট",
+   "aliases": []
+  },
+  {
+   "en": "Tangail",
+   "bn": "টাঙ্গাইল",
+   "aliases": []
+  },
+  {
+   "en": "Thakurgaon",
+   "bn": "ঠাকুরগাঁও",
+   "aliases": []
+  }
  ]
 }

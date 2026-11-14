@@ -2,7 +2,7 @@ import { GatewayError, generateResponse } from "@lovable.dev/ai-gateway";
 
 import { findHianThana, HIAN_THANAS, type CourierResult, type CourierSource } from "./courier";
 
-const NOT_FOUND = "এলাকাটি নিশ্চিতভাবে পাওয়া যায়নি। পূর্ণ ঠিকানা ও থানার নাম দিন।";
+export const VERIFY_MESSAGE = "ঠিকানা শনাক্ত করা যায়নি। অনুগ্রহ করে আরও বিস্তারিত ঠিকানা দিন।";
 
 /** Asks the AI (with web search) which police station an unknown address belongs to. */
 export async function lookupWithAi(address: string): Promise<CourierResult> {
@@ -17,7 +17,9 @@ export async function lookupWithAi(address: string): Promise<CourierResult> {
         "You identify the police station (থানা) of a Bangladesh delivery address. Search the web when unsure. " +
         `Hian Courier covers only these 19 police stations: ${thanaList}. ` +
         "Set hian_thana to the exact English name from that list when the address is inside one of them, otherwise an empty string. " +
-        "area_bn: the locality name in Bangla. thana_bn: the police station in Bangla, or empty if unknown. found: false if you cannot locate the place.",
+        "area_bn: the locality name in Bangla. thana_bn: the police station in Bangla, or empty if unknown. found: false if you cannot locate the place. " +
+        "outside_certain: true only when you are sure the address is NOT inside any of those 19 police stations " +
+        "(for example it is in another district); false when the address is too vague to tell (e.g. only 'Dhaka' or only 'Gazipur').",
       input: `Address: ${address}`,
       text: {
         format: {
@@ -32,8 +34,9 @@ export async function lookupWithAi(address: string): Promise<CourierResult> {
               area_bn: { type: "string" },
               thana_bn: { type: "string" },
               hian_thana: { type: "string" },
+              outside_certain: { type: "boolean" },
             },
-            required: ["found", "area_bn", "thana_bn", "hian_thana"],
+            required: ["found", "area_bn", "thana_bn", "hian_thana", "outside_certain"],
           },
         },
       },
@@ -59,31 +62,33 @@ export async function lookupWithAi(address: string): Promise<CourierResult> {
     }
   }
 
-  let parsed: { found: boolean; area_bn: string; thana_bn: string; hian_thana: string };
+  let parsed: { found: boolean; area_bn: string; thana_bn: string; hian_thana: string; outside_certain: boolean };
   try {
     parsed = JSON.parse(text);
   } catch {
     throw new Error("AI থেকে ফলাফল পাওয়া যায়নি।");
   }
 
-  const hian = findHianThana(parsed.hian_thana);
+  // The AI only names the place; the courier is decided by the 19-thana list.
+  const hian = parsed.found ? findHianThana(parsed.hian_thana) : undefined;
   const area = parsed.area_bn.trim() || address;
+  const top = sources.slice(0, 5);
   if (hian)
     return {
       area,
       thana: hian.bn,
       courier: "Hian Courier",
       reason: `${area} এলাকাটি ${hian.bn} থানার আওতাভুক্ত, যা হিয়ান কুরিয়ার সেবা দেয়।`,
-      sources: sources.slice(0, 5),
+      sources: top,
     };
   const thana = parsed.thana_bn.trim() || null;
+  if (!parsed.found || !parsed.outside_certain)
+    return { area: parsed.found ? area : address, thana, courier: null, reason: VERIFY_MESSAGE, sources: top };
   return {
     area,
     thana,
     courier: "Pathao",
-    reason: parsed.found
-      ? `${thana ?? area} নির্ধারিত ১৯টি থানার বাইরে, তাই Pathao Courier।`
-      : `${NOT_FOUND} নির্ধারিত ১৯টি থানার কোনোটিতে মেলেনি, তাই Pathao।`,
-    sources: sources.slice(0, 5),
+    reason: `${thana ?? area} নির্ধারিত ১৯টি থানার বাইরে, তাই Pathao Courier।`,
+    sources: top,
   };
 }
