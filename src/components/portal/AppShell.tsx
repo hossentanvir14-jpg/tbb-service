@@ -107,6 +107,9 @@ function SearchTrigger({ onClick, className }: { onClick: () => void; className?
   );
 }
 
+/** Back button colours for the dark sidebar, rail and phone header. */
+const ON_SIDEBAR = "[&_button]:border-sidebar-primary/40 [&_button]:bg-sidebar-primary/15 [&_button]:text-sidebar-primary [&_button:hover]:bg-sidebar-primary/25";
+
 function BackButton({ className, compact }: { className?: string; compact?: boolean }) {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -205,7 +208,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className={cn("min-h-screen transition-[padding] duration-300", collapsed ? "lg:ps-0" : "lg:ps-80")}>
+    <div className={cn("min-h-screen transition-[padding] duration-300", collapsed ? "lg:ps-32" : "lg:ps-80")}>
       <aside
         aria-hidden={collapsed}
         inert={collapsed}
@@ -227,6 +230,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <PanelLeftClose className="size-5" />
             </button>
           </div>
+          <BackButton className={ON_SIDEBAR} />
           <SearchTrigger onClick={() => setSearchOpen(true)} />
         </div>
         <div className="scrollbar-thin flex-1 overflow-y-auto px-3 py-4">
@@ -234,21 +238,30 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <button
-        type="button"
-        aria-label="Show menu"
-        title="Show menu (Ctrl B)"
-        onClick={toggleSidebar}
+      {/* Desktop with the menu hidden: a slim pinned rail, Menu on top and Back directly below it. */}
+      <div
         className={cn(
-          "fixed start-4 top-4 z-30 hidden items-center gap-2 rounded-lg bg-sidebar px-3 py-2 text-sm font-medium text-sidebar-foreground shadow-card transition-opacity hover:bg-sidebar-accent",
-          collapsed ? "lg:flex" : "pointer-events-none opacity-0",
+          "fixed inset-y-0 start-0 z-30 hidden w-32 flex-col gap-2 bg-sidebar p-3 shadow-card",
+          collapsed ? "lg:flex" : "pointer-events-none",
         )}
+        aria-hidden={!collapsed}
+        inert={!collapsed}
       >
-        <PanelLeftOpen className="size-5" />
-        Menu
-      </button>
+        <button
+          type="button"
+          aria-label="Show menu"
+          title="Show menu (Ctrl B)"
+          onClick={toggleSidebar}
+          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent"
+        >
+          <PanelLeftOpen className="size-5" />
+          Menu
+        </button>
+        <BackButton className={cn(ON_SIDEBAR, "[&_button]:w-full")} />
+      </div>
 
-      <header className="sticky top-0 z-20 flex items-center gap-2 bg-sidebar px-4 py-3 text-sidebar-foreground shadow-card lg:hidden">
+      <header className="sticky top-0 z-20 bg-sidebar px-4 py-3 text-sidebar-foreground shadow-card lg:hidden">
+       <div className="flex items-center gap-2">
         <button
           type="button"
           aria-label="Open menu"
@@ -257,7 +270,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <Menu className="size-5" />
         </button>
-        <BackButton compact className="[&_button]:border-sidebar-primary/40 [&_button]:bg-sidebar-primary/15 [&_button]:text-sidebar-primary" />
         <div className="flex-1">
           <Brand />
         </div>
@@ -269,6 +281,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <Search className="size-5" />
         </button>
+       </div>
+        <BackButton className={cn(ON_SIDEBAR, "mt-2")} />
       </header>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -283,7 +297,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
 
-      <main className="paper-grain min-h-screen"><BackButton className={cn("hidden px-4 pt-4 md:px-8 lg:block", collapsed && "lg:ps-32")} />{children}{settings.footer && <footer className="border-t border-border px-5 py-6 text-center text-sm text-muted-foreground">{String(settings.footer)}</footer>}</main>
+      <main className="paper-grain min-h-screen">{children}{settings.footer && <footer className="border-t border-border px-5 py-6 text-center text-sm text-muted-foreground">{String(settings.footer)}</footer>}</main>
     </div>
   );
 }

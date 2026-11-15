@@ -76,3 +76,4 @@
 - [ ] Google Maps lookup — blocked: needs a Google Maps connection from a workspace admin
 
 - [x] Delivery Partner Check: removed Unrecognized / Address Verification Required — every address is HIAN Select or Pathao (single, bulk, export); typo-tolerant matching added.
+- [x] Portal UI update: static (non-blinking) glass Break Portal slabs, two Acne FAQ scripts reworded (file + live content), Back pinned under Menu (desktop rail/sidebar, phone header), Hair/Face/Body/Lip & Maju products open in new tab, Enter runs কুরিয়ার যাচাই (Shift+Enter = new line, double-submit guarded)

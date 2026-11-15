@@ -48,6 +48,9 @@ function openCategory(id: string, setHighlight: (id: string | null) => void) {
   highlightTimer = window.setTimeout(() => setHighlight(null), 2200);
 }
 
+/** Product entries in these four home-page categories open in a new browser tab. */
+const PRODUCT_CATEGORIES_NEW_TAB = ["Hair", "Face", "Body", "Lip & Maju"];
+
 function GroupCard({
   label,
   links,
@@ -55,6 +58,7 @@ function GroupCard({
   id,
   highlighted = false,
   tinted = false,
+  newTab = false,
 }: {
   label: string;
   links: { label: string; href: string }[];
@@ -64,6 +68,8 @@ function GroupCard({
   highlighted?: boolean;
   /** Subtle green background for the product category cards. */
   tinted?: boolean;
+  /** Open each product page in a new browser tab (the four product categories). */
+  newTab?: boolean;
 }) {
   const { pages, imageUrl } = useSiteContent();
   return (
@@ -87,6 +93,7 @@ function GroupCard({
             <li key={l.label + l.href}>
               <SmartLink
                 href={l.href}
+                newTab={newTab}
                 className="group flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-accent"
               >
                 {photo ? (
@@ -276,6 +283,7 @@ function Index() {
                 links={g.links}
                 index={i}
                 tinted
+                newTab={PRODUCT_CATEGORIES_NEW_TAB.includes(g.label)}
               />
             ))}
           </div>

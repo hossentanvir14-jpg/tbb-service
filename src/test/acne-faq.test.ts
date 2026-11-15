@@ -27,3 +27,19 @@ describe("Acne Pack FAQ addition", () => {
     expect(page ? pageText(page) : "").toContain("ম্যাম, আমাদের একনি প্যাক এর দাম মাত্র ৪২০ টাকা।");
   });
 });
+describe("Acne Pack FAQ updated customer scripts", () => {
+  const text = () => {
+    const page = getPage("acne-pack-faq");
+    return page ? pageText(page) : "";
+  };
+  it("uses the new long-term acne script without 'পার্মানেন্টভাবে'", () => {
+    expect(text()).toContain(
+      "ম্যাম, যেহেতু আপনি দীর্ঘদিন ধরে একনি সমস্যা ফেইস করছেন এক্ষেত্রে আপনি আমাদের একনি প্যাকটি ব্যবহার করুন, ইনশা আল্লাহ আপনার একনি সমস্যাটি সমাধান করে সকল ধরনের দাগও দূর করে দিবে।",
+    );
+    expect(text()).not.toMatch(/সমস্যাটি পার্মানেন্টভাবে\s+সমাধান করে সকল/);
+  });
+  it("ends the 'what do you have for acne' answer with 'ইনশা আল্লাহ সমাধান হয়ে যাবে।'", () => {
+    expect(text()).toContain("তাই ব্রণ বা একনি যে কোন সমস্যা সমাধানে আমাদের একনি প্যাকটি ব্যবহার করুন ইনশা আল্লাহ সমাধান হয়ে যাবে।");
+    expect(text()).not.toContain("পার্মানেন্ট একটি রেজাল্ট পাবেন");
+  });
+});

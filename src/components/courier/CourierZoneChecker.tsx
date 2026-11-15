@@ -38,9 +38,12 @@ export function CourierZoneChecker() {
   const [copied, setCopied] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const run = useRef(0);
+  // Synchronous lock so a fast double Enter/click can't start two checks before state updates.
+  const busy = useRef(false);
 
   async function submit() {
-    if (loading || !address.trim()) return;
+    if (busy.current || loading || !address.trim()) return;
+    busy.current = true;
     const id = ++run.current;
     setLoading(true);
     setError("");
@@ -56,12 +59,16 @@ export function CourierZoneChecker() {
     } catch (e) {
       if (run.current === id) setError(e instanceof Error ? e.message : "যাচাই করা যায়নি।");
     } finally {
-      if (run.current === id) setLoading(false);
+      if (run.current === id) {
+        setLoading(false);
+        busy.current = false;
+      }
     }
   }
 
   const stop = () => {
     run.current++;
+    busy.current = false;
     setLoading(false);
   };
 
@@ -95,6 +102,14 @@ export function CourierZoneChecker() {
             placeholder="গ্রাহকের সম্পূর্ণ ঠিকানা লিখুন..."
             value={address}
             onChange={(e) => setAddress(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter runs the same check as the button; Shift+Enter adds a new line; ignore while typing with an IME.
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                e.currentTarget.form?.requestSubmit();
+              }
+            }}
+            enterKeyHint="search"
             disabled={loading}
           />
           <div className="flex gap-2">
