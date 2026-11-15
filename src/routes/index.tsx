@@ -126,7 +126,7 @@ function PortalCard({
   href: string;
   wide?: boolean;
   tinted?: boolean;
-  /** Animated glass slab style for the two Break Portal links. */
+  /** Premium solid slab style for the two Break Portal links. */
   glass?: "lavender" | "emerald";
 }) {
   const { getPage } = useSiteContent();
@@ -138,18 +138,21 @@ function PortalCard({
       <SmartLink
         href={href}
         className={
-          `glass-slab slab-${glass} group relative flex h-full min-h-[5.5rem] items-center gap-4 overflow-hidden rounded-2xl px-5 py-4 outline-none ` +
+          `premium-slab slab-${glass} group relative flex h-full min-h-[5.5rem] items-center gap-4 overflow-hidden rounded-2xl px-5 py-4 outline-none ` +
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 " +
           (wide ? "md:min-h-[6.5rem] md:px-7" : "")
         }
       >
-        <span className="relative z-10 grid size-11 shrink-0 place-items-center rounded-xl border border-current/30 bg-current/15 shadow-[inset_0_1px_0_oklch(1_0_0/0.4)] backdrop-blur-md">
+        <span className="slab-icon relative grid size-12 shrink-0 place-items-center rounded-xl">
           <Icon className="size-5" />
         </span>
-        <span className={"relative z-10 min-w-0 flex-1 break-words font-medium leading-snug drop-shadow-sm " + (wide ? "font-display text-xl font-semibold md:text-2xl" : "")}>
-          {label}
+        <span className="relative min-w-0 flex-1">
+          <span aria-hidden className="slab-kicker mb-1.5 block h-0.5 w-8 rounded-full bg-current" />
+          <span className={"block break-words font-display font-semibold leading-snug tracking-tight " + (wide ? "text-xl md:text-2xl" : "text-lg")}>
+            {label}
+          </span>
         </span>
-        <span className="relative z-10 grid size-9 shrink-0 place-items-center rounded-full border border-current/35 bg-current/15 backdrop-blur-md transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
+        <span className="slab-arrow relative grid size-9 shrink-0 place-items-center rounded-full">
           {external ? <ExternalLink className="size-4" /> : <ArrowUpRight className="size-4" />}
         </span>
         {external && <span className="sr-only">(নতুন ট্যাবে খুলবে)</span>}

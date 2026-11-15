@@ -43,3 +43,20 @@ describe("Acne Pack FAQ updated customer scripts", () => {
     expect(text()).not.toContain("পার্মানেন্ট একটি রেজাল্ট পাবেন");
   });
 });
+describe("Acne Pack FAQ final script wording", () => {
+  const text = () => {
+    const page = getPage("acne-pack-faq");
+    return (page ? pageText(page) : "").normalize("NFC");
+  };
+  it("uses the updated 'first use' script with no permanent-result wording", () => {
+    expect(text()).toContain(
+      "ম্যাম, প্রথম ব্যবহার থেকেই আপনি পরিবর্তন দেখতে পারবেন এবং সম্পুর্ন প্যাকটি ব্যবহার করলে আপনার বর্তমান সমস্যা গুলো সমাধান হয়ে যাবে ইনশা আল্লাহ।".normalize("NFC"),
+    );
+    expect(text()).not.toContain("পার্মানেন্ট রেজাল্ট পাবেন");
+  });
+  it("keeps the 8-years script in the stated wording", () => {
+    expect(text()).toContain(
+      "আলহামদুলিল্লাহ ম্যাম, আমরা দীর্ঘ ৮ বছর ধরে অর্গানিক প্রোডাক্ট নিয়ে কাজ করছি, ইনশা আল্লাহ সবার মতো আপনার সমস্যাটিও সমাধান হয়ে যাবে, কাইন্ডলি আমাদের পেইজ ভিজিট করুন হাজার হাজার রিভিউ রয়েছে।".normalize("NFC"),
+    );
+  });
+});
