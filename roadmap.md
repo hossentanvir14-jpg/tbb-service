@@ -78,3 +78,5 @@
 - [x] Delivery Partner Check: removed Unrecognized / Address Verification Required — every address is HIAN Select or Pathao (single, bulk, export); typo-tolerant matching added.
 - [x] Portal UI update: static (non-blinking) glass Break Portal slabs, two Acne FAQ scripts reworded (file + live content), Back pinned under Menu (desktop rail/sidebar, phone header), Hair/Face/Body/Lip & Maju products open in new tab, Enter runs কুরিয়ার যাচাই (Shift+Enter = new line, double-submit guarded)
 - [x] Final updates: Acne FAQ 'first use' + '8 years' scripts reworded (file + live), Break Portal cards redesigned as solid premium lavender/emerald slabs (no glass, no animation)
+
+- [x] Replace only ম্যাম, → স্যার / ম্যাম, across existing FAQ templates and related customer scripts; preserve all other content and formatting (source + published content + existing drafts).
