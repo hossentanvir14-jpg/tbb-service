@@ -19,7 +19,8 @@ export const publishedDocuments = createServerFn({method:"GET"}).handler(async()
 export const adminWorkspace = createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).handler(async({context})=>{
   const {data:role,error}=await context.supabase.rpc("cms_current_role");
   if(error) throw new Error("Unable to check permissions");
-  if(!role) return {actors:{} as Record<string,string>,role:null,documents:[],drafts:[],assignments:[],activity:[],versions:[]};
+  const permsR=await context.supabase.rpc("cms_my_permissions");const perms:string[]=permsR.data??[];
+  if(!role || !perms.includes("dashboard")) return {actors:{} as Record<string,string>,role:null,perms:[] as string[],userId:context.userId,documents:[],drafts:[],assignments:[],activity:[],versions:[]};
   const results=await Promise.all([
     context.supabase.from("cms_documents").select("*"),context.supabase.from("cms_drafts").select("*"),
     context.supabase.from("cms_assignments").select("*"),context.supabase.from("cms_activity").select("*").order("created_at",{ascending:false}).limit(100),
@@ -27,7 +28,7 @@ export const adminWorkspace = createServerFn({method:"POST"}).middleware([requir
   ]);
   if(results.some(r=>r.error)) throw new Error("Unable to load workspace");
   const names=await context.supabase.rpc("cms_actor_names");
-  return {actors:Object.fromEntries((names.data??[]).map(a=>[a.id,a.display_name])) as Record<string,string>,role,documents:results[0]?.data??[],drafts:results[1]?.data??[],assignments:results[2]?.data??[],activity:results[3]?.data??[],versions:results[4]?.data??[]};
+  return {actors:Object.fromEntries((names.data??[]).map(a=>[a.id,a.display_name])) as Record<string,string>,role,perms,userId:context.userId,documents:results[0]?.data??[],drafts:results[1]?.data??[],assignments:results[2]?.data??[],activity:results[3]?.data??[],versions:results[4]?.data??[]};
 });
 export const saveDraft = createServerFn({method:"POST"}).middleware([requireSupabaseAuth])
   .inputValidator(d=>z.object({key:z.enum(documentKeys),content:z.unknown(),revision:z.number().int().min(0)}).parse(d))
@@ -68,9 +69,9 @@ export const importOriginalContent = createServerFn({method:"POST"}).middleware(
 const pathPart=z.union([z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),z.number().int().min(0).max(100000)]);
 /** Role of the signed-in user for showing on-page Edit Mode; null = no CMS access. */
 export const myCmsRole = createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).handler(async({context})=>{
-  const {data,error}=await context.supabase.rpc("cms_current_role");
-  if(error) throw new Error("Unable to check permissions");
-  return {role:(data??null) as Database["public"]["Enums"]["cms_role"]|null};
+  const [r,p]=await Promise.all([context.supabase.rpc("cms_current_role"),context.supabase.rpc("cms_my_permissions")]);
+  if(r.error||p.error) throw new Error("Unable to check permissions");
+  return {role:(r.data??null) as Database["public"]["Enums"]["cms_role"]|null,perms:(p.data??[]) as string[]};
 });
 /** Changes one location of a published document and publishes it immediately (admins only, conflict-checked in SQL). */
 export const inlinePatch = createServerFn({method:"POST"}).middleware([requireSupabaseAuth])
@@ -82,7 +83,7 @@ export const inlinePatch = createServerFn({method:"POST"}).middleware([requireSu
     if(!sameJson(getAt(doc.data.published,data.path),data.expected)) throw new Error("This content was changed by someone else. Reload the page and try again.");
     validateDocument(data.key,setAt(doc.data.published,data.path,data.value));
     const r=await context.supabase.rpc("cms_patch",{k:data.key,path:data.path.map(String),expected:data.expected as Json,new_value:data.value as Json,scope:data.scope,label:data.label});
-    if(r.error) throw new Error(r.error.message==="Forbidden"?"Only Super Admins and Content Admins can update live content.":r.error.message);
+    if(r.error) throw new Error(r.error.message==="Forbidden"?"You don't have permission to change this content. Ask a Super Admin for access.":r.error.message);
     return {id:r.data};
   });
 async function actorNames(supabase:SupabaseClient<Database>){
@@ -104,6 +105,8 @@ export const restoreChange = createServerFn({method:"POST"}).middleware([require
   .inputValidator(d=>z.object({id:z.string().uuid()}).parse(d))
   .handler(async({data,context})=>{
     const {getAt,setAt}=await import("./cms-patch");
+    const allowed=await context.supabase.rpc("cms_has_perm",{p:"restore"});
+    if(!allowed.data) throw new Error("You don't have permission to restore previous versions.");
     const c=await context.supabase.from("cms_changes").select("*").eq("id",data.id).single();
     if(c.error) throw new Error("Change not found");
     const key=c.data.document_key as typeof documentKeys[number];
@@ -114,6 +117,6 @@ export const restoreChange = createServerFn({method:"POST"}).middleware([require
     if(current===undefined || c.data.old_value==null) throw new Error("This content no longer exists, so it can't be restored here.");
     validateDocument(key,setAt(doc.data.published,path,c.data.old_value));
     const r=await context.supabase.rpc("cms_patch",{k:key,path:c.data.path,expected:current as Json,new_value:c.data.old_value,scope:c.data.scope,label:`Restored: ${c.data.label}`.slice(0,300)});
-    if(r.error) throw new Error(r.error.message==="Forbidden"?"Only Super Admins and Content Admins can restore content.":r.error.message);
+    if(r.error) throw new Error(r.error.message==="Forbidden"?"You don't have permission to restore this content.":r.error.message);
     return {ok:true};
   });

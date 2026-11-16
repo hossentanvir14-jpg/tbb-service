@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
-type Role = "super_admin" | "content_admin" | "editor" | null;
+type Role = "super_admin" | "content_admin" | "editor" | "viewer" | null;
 export type PatchInput = { key?: DocumentKey; path: CmsPath; expected: unknown; value: unknown; scope: string; label: string };
 type Pending = PatchInput & { id: string };
 /** Add / remove / change-link actions of the structured item that currently has the text cursor. */
@@ -66,7 +66,9 @@ export function EditModeProvider({ children }: { children: ReactNode }) {
   }, []);
   const roleQuery = useQuery({ queryKey: ["cms", "my-role", uid], queryFn: () => roleFn(), enabled: hydrated && !!uid, staleTime: 60_000, retry: false });
   const role: Role = uid ? (roleQuery.data?.role ?? null) : null;
-  const canEdit = role === "super_admin" || role === "content_admin";
+  // On-page edits go live on Save, so they need Publish Changes plus at least one editing area; SQL checks each change's area.
+  const perms = roleQuery.data?.perms ?? [];
+  const canEdit = role === "super_admin" || (perms.includes("publish") && perms.some((p) => p.startsWith("edit_")));
   const on = canEdit && active;
   const discard = useCallback(() => { setPending([]); setVersion((v) => v + 1); }, []);
   const setActive = useCallback((v: boolean) => {

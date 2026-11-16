@@ -43,6 +43,13 @@
       "when": 1794843458069,
       "tag": "0005_cms_actor_names_email_fallback",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794857372977,
+      "tag": "0006_users_access_management",
+      "breakpoints": true
     }
   ]
 }

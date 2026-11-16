@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AcceptInviteRouteImport } from './routes/accept-invite'
 import { Route as AcneFreeConsultancyRouteImport } from './routes/acne-free-consultancy'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DeliveryCourierCheckRouteImport } from './routes/delivery-courier-check'
@@ -34,6 +35,11 @@ const SlugRoute = SlugRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcceptInviteRoute = AcceptInviteRouteImport.update({
+  id: '/accept-invite',
+  path: '/accept-invite',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AcneFreeConsultancyRoute = AcneFreeConsultancyRouteImport.update({
@@ -85,6 +91,7 @@ const ApiPublicCmsMediaPathRoute = ApiPublicCmsMediaPathRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
+  '/accept-invite': typeof AcceptInviteRoute
   '/acne-free-consultancy': typeof AcneFreeConsultancyRoute
   '/auth': typeof AuthRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
@@ -98,6 +105,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
+  '/accept-invite': typeof AcceptInviteRoute
   '/acne-free-consultancy': typeof AcneFreeConsultancyRoute
   '/auth': typeof AuthRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/$slug': typeof SlugRoute
+  '/accept-invite': typeof AcceptInviteRoute
   '/acne-free-consultancy': typeof AcneFreeConsultancyRoute
   '/auth': typeof AuthRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
@@ -128,6 +137,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$slug'
+    | '/accept-invite'
     | '/acne-free-consultancy'
     | '/auth'
     | '/delivery-courier-check'
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$slug'
+    | '/accept-invite'
     | '/acne-free-consultancy'
     | '/auth'
     | '/delivery-courier-check'
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/$slug'
+    | '/accept-invite'
     | '/acne-free-consultancy'
     | '/auth'
     | '/delivery-courier-check'
@@ -170,6 +182,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   SlugRoute: typeof SlugRoute
+  AcceptInviteRoute: typeof AcceptInviteRoute
   AcneFreeConsultancyRoute: typeof AcneFreeConsultancyRoute
   AuthRoute: typeof AuthRoute
   DeliveryCourierCheckRoute: typeof DeliveryCourierCheckRoute
@@ -201,6 +214,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accept-invite': {
+      id: '/accept-invite'
+      path: '/accept-invite'
+      fullPath: '/accept-invite'
+      preLoaderRoute: typeof AcceptInviteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/acne-free-consultancy': {
@@ -284,6 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   SlugRoute: SlugRoute,
+  AcceptInviteRoute: AcceptInviteRoute,
   AcneFreeConsultancyRoute: AcneFreeConsultancyRoute,
   AuthRoute: AuthRoute,
   DeliveryCourierCheckRoute: DeliveryCourierCheckRoute,

@@ -243,6 +243,48 @@ export type Database = {
           },
         ]
       }
+      cms_user_access: {
+        Row: {
+          invited_at: string | null
+          invited_by: string | null
+          permissions: string[] | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          invited_at?: string | null
+          invited_by?: string | null
+          permissions?: string[] | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          invited_at?: string | null
+          invited_by?: string | null
+          permissions?: string[] | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cms_user_access_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cms_user_access_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cms_versions: {
         Row: {
           content: Json
@@ -326,6 +368,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cms_accept_invite: { Args: never; Returns: boolean }
       cms_actor_names: {
         Args: never
         Returns: {
@@ -333,6 +376,7 @@ export type Database = {
           id: string
         }[]
       }
+      cms_all_permissions: { Args: never; Returns: string[] }
       cms_can_edit: { Args: { k: string }; Returns: boolean }
       cms_current_role: {
         Args: never
@@ -342,7 +386,21 @@ export type Database = {
         Args: { expected_revision: number; k: string }
         Returns: undefined
       }
+      cms_doc_area: { Args: { k: string; path: string[] }; Returns: string }
+      cms_has_perm: { Args: { p: string }; Returns: boolean }
       cms_import_original: { Args: { payload: Json }; Returns: undefined }
+      cms_manage_user: {
+        Args: {
+          event: string
+          full_name: string
+          new_role: string
+          new_status: string
+          perms: string[]
+          target: string
+        }
+        Returns: undefined
+      }
+      cms_my_permissions: { Args: never; Returns: string[] }
       cms_patch: {
         Args: {
           expected: Json
@@ -358,6 +416,7 @@ export type Database = {
         Args: { expected_revision: number; k: string }
         Returns: undefined
       }
+      cms_role_defaults: { Args: { r: string }; Returns: string[] }
       cms_save_draft: {
         Args: { expected_revision?: number; k: string; payload: Json }
         Returns: number
@@ -372,7 +431,7 @@ export type Database = {
       }
     }
     Enums: {
-      cms_role: "super_admin" | "content_admin" | "editor"
+      cms_role: "super_admin" | "content_admin" | "editor" | "viewer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -500,7 +559,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      cms_role: ["super_admin", "content_admin", "editor"],
+      cms_role: ["super_admin", "content_admin", "editor", "viewer"],
     },
   },
 } as const

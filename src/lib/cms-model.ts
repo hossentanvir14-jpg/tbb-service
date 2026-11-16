@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export type CmsRole = "super_admin" | "content_admin" | "editor";
+export type CmsRole = "super_admin" | "content_admin" | "editor" | "viewer";
 export type Value = null | string | number | boolean | Value[] | { [key: string]: Value };
 export const documentKeys = ["site", "push-sell", "consultancy", "assets", "settings"] as const;
 export type DocumentKey = typeof documentKeys[number];
