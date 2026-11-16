@@ -29,6 +29,13 @@
       "when": 1794649001071,
       "tag": "0003_profile_sidebar_preference",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794842442098,
+      "tag": "0004_inline_content_editing",
+      "breakpoints": true
     }
   ]
 }

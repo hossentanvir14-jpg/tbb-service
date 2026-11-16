@@ -4,7 +4,11 @@ import { useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 import { isInternal, segmentsText, type Block, type Segment, type Tone } from "@/lib/site";
-import { useSiteContent } from "@/components/cms/CmsProvider";
+import { useCmsBundle, useSiteContent } from "@/components/cms/CmsProvider";
+import { EditControls, previewText, useEditMode, type BlockListEdit } from "@/components/cms/EditMode";
+import { BlockEditorDialog, ConfirmDelete, type EditorRequest } from "@/components/cms/BlockEditor";
+import { insertBlocks, removeBlock } from "@/lib/cms-patch";
+import { toast } from "sonner";
 
 const TONE_CLASS: Record<Tone, string> = {
   red: "text-tone-red",
@@ -124,7 +128,9 @@ export function ResourceButton({ label, href }: { label: string; href: string })
 }
 
 /** Renders a column of original blocks; consecutive list items become one list. */
-export function Blocks({ blocks, copyable = false }: { blocks: Block[]; copyable?: boolean }) {
+export function Blocks({ blocks, copyable = false, edit }: { blocks: Block[]; copyable?: boolean; edit?: BlockListEdit | undefined }) {
+  const { active } = useEditMode();
+  if (active && edit) return <EditableBlocks blocks={blocks} copyable={copyable} edit={edit} />;
   const out: ReactNode[] = [];
   let i = 0;
   while (i < blocks.length) {
@@ -181,4 +187,95 @@ export function Blocks({ blocks, copyable = false }: { blocks: Block[]; copyable
     i++;
   }
   return <div className="space-y-3">{out}</div>;
+}
+
+function short(b: Block) {
+  const t = previewText(b).replace(/\s+/g, " ").trim();
+  return t.length > 60 ? `${t.slice(0, 60)}…` : t || b.type;
+}
+
+/** Edit Mode view of a block list: every block gets Edit / Add below / Delete; saving publishes immediately. */
+function EditableBlocks({ blocks, copyable, edit }: { blocks: Block[]; copyable: boolean; edit: BlockListEdit }) {
+  const { patch } = useEditMode();
+  const bundleKeys = Object.keys((useCmsBundle().assets as Record<string, unknown>) ?? {});
+  const [req, setReq] = useState<{ r: EditorRequest; index: number } | null>(null);
+  const [del, setDel] = useState<number | null>(null);
+  async function commit(next: Block[], what: string) {
+    await patch({ path: edit.path, expected: blocks, value: next, scope: edit.scope, label: `${edit.label} · ${what}` });
+  }
+  async function onSave(result: Block[] | string) {
+    if (!req || typeof result === "string") return;
+    const { r, index } = req;
+    if (r.mode === "edit") await commit(blocks.map((b, i) => (i === index ? result[0]! : b)), `edited “${short(result[0]!)}”`);
+    else await commit(insertBlocks(blocks, index, result), `added “${short(result[0]!)}”`);
+    toast.success(r.mode === "edit" ? "Content updated and published" : "Content added and published");
+    setReq(null);
+  }
+  const controls = (b: Block, i: number) => (
+    <EditControls
+      label={short(b)}
+      onEdit={() => setReq({ index: i, r: { mode: "edit", block: b, title: edit.label } })}
+      onAdd={() => setReq({ index: i, r: { mode: "add", title: edit.label, near: b } })}
+      onDelete={() => setDel(i)}
+    />
+  );
+  return (
+    <div className="space-y-3 rounded-xl outline-2 outline-dashed outline-offset-4 outline-primary/30">
+      {blocks.map((b, i) => {
+        const frame = "rounded-md ring-primary/40 transition-shadow hover:ring-1";
+        if (b.type === "li") {
+          const Tag = b.list === "ol" ? "ol" : "ul";
+          return (
+            <Tag key={i} className={cn(frame, "ps-5 marker:text-primary", b.list === "ol" ? "list-decimal marker:font-semibold" : "list-disc")}>
+              <li style={{ marginInlineStart: `${(b.level - 1) * 1.25}rem` }} className="group/line relative">
+                <Inline segments={b.content} />
+                {copyable && <CopyButton text={segmentsText(b.content)} />}
+                {controls(b, i)}
+              </li>
+            </Tag>
+          );
+        }
+        if (b.type === "image" || b.type === "button")
+          return (
+            <div key={i} className={cn(frame, "space-y-1")}>
+              {b.type === "image" ? <ImageBlock src={b.src} /> : <ResourceButton label={b.label} href={b.href} />}
+              <div className="text-end">{controls(b, i)}</div>
+            </div>
+          );
+        const inner = (
+          <>
+            <Inline segments={b.content} />
+            {controls(b, i)}
+          </>
+        );
+        if (b.type === "h1" || b.type === "h2") return <h2 key={i} className={cn(frame, "pt-2 text-xl font-semibold text-foreground")}>{inner}</h2>;
+        if (b.type === "h3") return <h3 key={i} className={cn(frame, "pt-1 text-lg font-semibold")}>{inner}</h3>;
+        return (
+          <p key={i} className={cn(frame, "group/line relative whitespace-pre-line")}>
+            {inner}
+            {copyable && <CopyButton text={segmentsText(b.content)} />}
+          </p>
+        );
+      })}
+      <button
+        type="button"
+        onClick={() => setReq({ index: blocks.length - 1, r: { mode: "add", title: edit.label, near: blocks[blocks.length - 1] } })}
+        className="w-full rounded-lg border border-dashed border-primary/50 px-3 py-2 text-sm font-medium text-primary hover:bg-primary-soft"
+      >
+        + Add content here
+      </button>
+      <BlockEditorDialog request={req?.r ?? null} onClose={() => setReq(null)} onSave={onSave} imageKeys={bundleKeys} />
+      <ConfirmDelete
+        open={del !== null}
+        text={del !== null && blocks[del] ? previewText(blocks[del]) : ""}
+        onCancel={() => setDel(null)}
+        onConfirm={async () => {
+          if (del === null) return;
+          await commit(removeBlock(blocks, del), `deleted “${short(blocks[del]!)}”`);
+          toast.success("Content deleted");
+          setDel(null);
+        }}
+      />
+    </div>
+  );
 }

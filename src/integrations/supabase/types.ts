@@ -79,6 +79,57 @@ export type Database = {
           },
         ]
       }
+      cms_changes: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          document_key: string
+          id: string
+          label: string
+          new_value: Json | null
+          old_value: Json | null
+          path: string[]
+          scope: string
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          document_key: string
+          id?: string
+          label?: string
+          new_value?: Json | null
+          old_value?: Json | null
+          path: string[]
+          scope?: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          document_key?: string
+          id?: string
+          label?: string
+          new_value?: Json | null
+          old_value?: Json | null
+          path?: string[]
+          scope?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cms_changes_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cms_changes_document_key_fkey"
+            columns: ["document_key"]
+            isOneToOne: false
+            referencedRelation: "cms_documents"
+            referencedColumns: ["key"]
+          },
+        ]
+      }
       cms_documents: {
         Row: {
           key: string
@@ -275,6 +326,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cms_actor_names: {
+        Args: never
+        Returns: {
+          display_name: string
+          id: string
+        }[]
+      }
       cms_can_edit: { Args: { k: string }; Returns: boolean }
       cms_current_role: {
         Args: never
@@ -285,6 +343,17 @@ export type Database = {
         Returns: undefined
       }
       cms_import_original: { Args: { payload: Json }; Returns: undefined }
+      cms_patch: {
+        Args: {
+          expected: Json
+          k: string
+          label: string
+          new_value: Json
+          path: string[]
+          scope: string
+        }
+        Returns: string
+      }
       cms_publish: {
         Args: { expected_revision: number; k: string }
         Returns: undefined

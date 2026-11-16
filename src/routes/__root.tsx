@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppShell } from "../components/portal/AppShell";
 import { Toaster } from "../components/ui/sonner";
 import { CmsProvider, contentQuery } from "../components/cms/CmsProvider";
+import { AdminBar, EditModeProvider } from "../components/cms/EditMode";
 import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
@@ -150,7 +151,9 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <CmsProvider initialDocuments={documents}>
-        {admin ? <Outlet /> : <AppShell><Outlet /></AppShell>}
+        <EditModeProvider>
+          {admin ? <Outlet /> : <AppShell><Outlet /><AdminBar /></AppShell>}
+        </EditModeProvider>
       </CmsProvider>
       <Toaster />
     </QueryClientProvider>
