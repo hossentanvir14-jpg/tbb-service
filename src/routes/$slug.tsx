@@ -6,11 +6,8 @@ import { PageContent } from "@/components/portal/PageContent";
 import { getPage, imageUrl, KIND_LABEL, pages, SITE_NAME } from "@/lib/site";
 import { useSiteContent, contentQuery } from "@/components/cms/CmsProvider";
 import type { SitePage } from "@/lib/site";
-import { useState } from "react";
-import { toast } from "sonner";
 import { useCmsBundle } from "@/components/cms/CmsProvider";
-import { EditControls, useEditMode } from "@/components/cms/EditMode";
-import { BlockEditorDialog } from "@/components/cms/BlockEditor";
+import { InlineText } from "@/components/cms/InlineEdit";
 
 export const Route = createFileRoute("/$slug")({
   loader: async ({ params, context }) => {
@@ -67,7 +64,6 @@ function PageView() {
               {KIND_LABEL[page.kind]}
             </span>
             <h1 className="font-display text-3xl font-bold tracking-tight md:text-5xl">
-              {page.title}
               <TitleEdit page={page} />
             </h1>
           </div>
@@ -113,25 +109,10 @@ function PageView() {
   );
 }
 
+/** Page title (also used in the menu), typed in place while Edit Mode is on. */
 function TitleEdit({ page }: { page: SitePage }) {
-  const { active, patch } = useEditMode();
   const site = useCmsBundle().site as unknown as { pages: SitePage[] };
-  const [open, setOpen] = useState(false);
   const index = site.pages.findIndex((p) => p.slug === page.slug);
-  if (!active || index < 0) return null;
-  return (
-    <>
-      <EditControls label="page title" onEdit={() => setOpen(true)} className="text-base" />
-      <BlockEditorDialog
-        request={open ? { mode: "plain", value: page.title, title: "Page title (also used in the menu)" } : null}
-        onClose={() => setOpen(false)}
-        onSave={async (v) => {
-          if (typeof v !== "string") return;
-          await patch({ path: ["pages", index, "title"], expected: page.title, value: v, scope: page.slug, label: `Page title “${page.title}” → “${v}”` });
-          toast.success("Title updated and published");
-          setOpen(false);
-        }}
-      />
-    </>
-  );
+  if (index < 0) return <>{page.title}</>;
+  return <InlineText path={["pages", index, "title"]} value={page.title} scope={page.slug} label="Page title" />;
 }

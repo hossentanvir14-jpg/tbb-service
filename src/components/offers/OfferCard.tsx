@@ -2,6 +2,9 @@ import { BadgePercent, Check, Copy, Gift, Sparkles, Truck, type LucideIcon } fro
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
+import { InlineText } from "@/components/cms/InlineEdit";
+import type { DocumentKey } from "@/lib/cms-model";
+import type { CmsPath } from "@/lib/cms-patch";
 import { offerTypes, type Offer, type OfferType } from "@/lib/push-sell";
 
 export const TYPE_ICON: Record<OfferType, LucideIcon> = {
@@ -69,12 +72,17 @@ export function OfferCard({
   offer,
   highlighted = false,
   copyable = false,
+  edit,
 }: {
   offer: Offer;
   highlighted?: boolean;
   /** Shows a Copy button that copies the offer details. */
   copyable?: boolean;
+  /** Where the offer is stored, so its text can be typed in place in Edit Mode. */
+  edit?: { docKey: DocumentKey; path: CmsPath; scope: string } | undefined;
 }) {
+  const T = (sub: CmsPath, value: string, label: string, multiline = false) =>
+    edit ? <InlineText docKey={edit.docKey} path={[...edit.path, ...sub]} value={value} scope={edit.scope} label={`${offer.name} · ${label}`} multiline={multiline} /> : value;
   const reduced = offer.regular && offer.final && offer.regular !== offer.final;
   return (
     <article
@@ -88,19 +96,19 @@ export function OfferCard({
       <div className="flex flex-1 flex-col gap-4 p-5">
         <header>
           <div className="flex items-start justify-between gap-3">
-            <h3 className="font-display text-xl font-semibold leading-snug text-primary">{offer.name}</h3>
+            <h3 className="font-display text-xl font-semibold leading-snug text-primary">{T(["name"], offer.name, "offer name")}</h3>
             {copyable && <CopyOfferButton offer={offer} />}
           </div>
-          {offer.nameBn && <p className="mt-0.5 text-[0.95rem] text-muted-foreground">{offer.nameBn}</p>}
+          {offer.nameBn && <p className="mt-0.5 text-[0.95rem] text-muted-foreground">{T(["nameBn"], offer.nameBn, "Bangla name")}</p>}
           <TypeBadges offer={offer} className="mt-3" />
         </header>
 
         {offer.details.length > 0 && (
           <dl className="space-y-2 text-[0.95rem]">
-            {offer.details.map((d) => (
+            {offer.details.map((d, i) => (
               <div key={d.label}>
-                <dt className="text-xs font-semibold text-muted-foreground">{d.label}</dt>
-                <dd className="leading-snug">{d.value}</dd>
+                <dt className="text-xs font-semibold text-muted-foreground">{T(["details", i, "label"], d.label, "detail label")}</dt>
+                <dd className="leading-snug">{T(["details", i, "value"], d.value, d.label, true)}</dd>
               </div>
             ))}
           </dl>
@@ -111,7 +119,7 @@ export function OfferCard({
             <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
               <Sparkles className="size-3.5" /> Offer Benefit
             </p>
-            <p className="mt-1 font-medium leading-snug text-secondary-foreground">{offer.benefit}</p>
+            <p className="mt-1 font-medium leading-snug text-secondary-foreground">{T(["benefit"], offer.benefit, "offer benefit", true)}</p>
           </div>
         )}
 
@@ -120,12 +128,12 @@ export function OfferCard({
             <>
               <div>
                 <p className="text-xs text-sidebar-muted">{offer.finalLabel ?? "Final Price"}</p>
-                <p className="font-display text-2xl font-bold text-gold">{offer.final}</p>
+                <p className="font-display text-2xl font-bold text-gold">{T(["final"], offer.final, "final price")}</p>
               </div>
               {offer.regular && (
                 <div className="text-end">
                   <p className="text-xs text-sidebar-muted">{offer.regularLabel ?? "Regular Price"}</p>
-                  <p className={cn("font-medium", reduced && "line-through opacity-75")}>{offer.regular}</p>
+                  <p className={cn("font-medium", reduced && "line-through opacity-75")}>{T(["regular"], offer.regular, "regular price")}</p>
                 </div>
               )}
             </>

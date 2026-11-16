@@ -7,7 +7,8 @@ import { OfferSearchDialog } from "@/components/offers/OfferSearchDialog";
 import { offers } from "@/lib/push-sell";
 import { home, SITE_NAME } from "@/lib/site";
 import { useCmsBundle, usePushSell, useSiteContent } from "@/components/cms/CmsProvider";
-import { AddToList, EditableItem, EditableValue } from "@/components/cms/Editable";
+import { AddToList, EditableItem } from "@/components/cms/Editable";
+import { InlineText } from "@/components/cms/InlineEdit";
 import type { Offer } from "@/lib/push-sell";
 
 const SCOPE = "push-sell-offer-campaign";
@@ -48,13 +49,12 @@ function CampaignPage() {
   }, [hash]);
   return (
     <article className="pb-16">
-      <OfferPageHeader title={home.pushSellCampaign.label} count={offers.length} onSearch={() => setSearchOpen(true)} />
+      <OfferPageHeader title={home.pushSellCampaign.label} titleNode={<InlineText path={["home", "pushSellCampaign", "label"]} value={rawLabel.label} scope={SCOPE} label="Campaign name" />} count={offers.length} onSearch={() => setSearchOpen(true)} />
       <div className="animate-rise mx-auto max-w-6xl px-5 pt-8 md:px-10">
-        <div className="mb-3 flex justify-end empty:hidden"><EditableValue path={["home", "pushSellCampaign"]} value={rawLabel} only={["label"]} scope={SCOPE} label="Campaign name" /></div>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {offers.map((o) => (
             <EditableItem key={o.id} docKey="push-sell" listPath={["offers"]} list={rawOffers} index={rawOffers.indexOf(o)} scope={SCOPE} label={`Offer ${o.name}`} templates={offerTemplate(rawOffers)}>
-              <OfferCard offer={o} highlighted={highlight === o.id} copyable />
+              <OfferCard offer={o} highlighted={highlight === o.id} copyable edit={{ docKey: "push-sell", path: ["offers", rawOffers.indexOf(o)], scope: SCOPE }} />
             </EditableItem>
           ))}
         </div>

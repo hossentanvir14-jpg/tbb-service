@@ -32,7 +32,9 @@ import { offers } from "@/lib/push-sell";
 import { getPage, home, imageUrl, isInternal, pages, SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { useSiteContent, usePushSell, contentQuery, useCmsBundle } from "@/components/cms/CmsProvider";
-import { AddToList, EditableItem, EditableValue } from "@/components/cms/Editable";
+import { AddToList, EditableItem, LinkScope } from "@/components/cms/Editable";
+import { InlineText } from "@/components/cms/InlineEdit";
+import type { ReactNode } from "react";
 import type { HomeData } from "@/lib/site";
 import { cmsHead } from "@/lib/cms-head";
 
@@ -97,8 +99,7 @@ function GroupCard({
     >
       <h3 className="mb-3 flex items-center gap-2 font-display text-xl font-semibold text-primary">
         <span aria-hidden className="h-5 w-1 rounded-full bg-gold-gradient" />
-        {label}
-        <EditableValue path={[...path, "label"]} value={raw.label} scope={scope} label={`${label} · category name`} />
+        <InlineText path={[...path, "label"]} value={raw.label} scope={scope} label={`${label} · category name`} />
       </h3>
       <ul className={links.length > 3 ? "grid gap-1.5 sm:grid-cols-2" : "space-y-1.5"}>
         {links.map((l) => {
@@ -117,7 +118,7 @@ function GroupCard({
                     <Sparkles className="size-4" />
                   </span>
                 )}
-                <span className="flex-1 leading-snug">{l.label}</span>
+                <span className="flex-1 leading-snug"><InlineText path={[...path, "links", raw.links.indexOf(l), "label"]} value={l.label} scope={scope} label={`${label} · link`} /></span>
                 <ArrowRight className="size-4 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />
               </SmartLink>
             </EditableItem>
@@ -137,7 +138,7 @@ function PortalCard({
   tinted = false,
   glass,
 }: {
-  label: string;
+  label: ReactNode;
   href: string;
   wide?: boolean;
   tinted?: boolean;
@@ -204,7 +205,7 @@ function PortalCard({
   );
 }
 
-function ContactCard({ label, number }: { label: string; number: string }) {
+function ContactCard({ label, number, labelNode, numberNode }: { label: string; number: string; labelNode?: ReactNode; numberNode?: ReactNode }) {
   const [copied, setCopied] = useState(false);
   const isPay = /payment/i.test(label);
   const Icon = isPay ? Wallet : Phone;
@@ -214,16 +215,16 @@ function ContactCard({ label, number }: { label: string; number: string }) {
         <Icon className="size-5" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm text-sidebar-muted">{label}</p>
+        <p className="text-sm text-sidebar-muted">{labelNode ?? label}</p>
         {/outbound helpline/i.test(label) ? (
           <a
             href={`tel:${number}`}
             className="font-display text-xl font-semibold tracking-wide underline-offset-4 hover:text-sidebar-primary hover:underline"
           >
-            {number}
+            {numberNode ?? number}
           </a>
         ) : (
-          <p className="font-display text-xl font-semibold tracking-wide">{number}</p>
+          <p className="font-display text-xl font-semibold tracking-wide">{numberNode ?? number}</p>
         )}
       </div>
       <button
@@ -272,9 +273,9 @@ function Index() {
   const { home, SITE_NAME, settings } = useSiteContent();
   const { offers } = usePushSell();
   const raw = (useCmsBundle().site as unknown as { home: HomeData }).home;
-  /** Pencil for one of the named home cards (label and link). */
-  const cardEdit = (k: "courierCheck" | "special" | "pushSellCampaign" | "acneConsultancy" | "breakPortal" | "upSellBreakPortal", links = false) =>
-    raw[k] ? <div className="mt-1 flex justify-end"><EditableValue path={["home", k]} value={raw[k]} scope="home" label={`${raw[k]!.label} card`} links={links} only={links ? undefined : ["label"]} /></div> : null;
+  /** Label of one of the named home cards, typed in place in Edit Mode. */
+  const cardLabel = (k: "courierCheck" | "special" | "pushSellCampaign" | "acneConsultancy" | "breakPortal" | "upSellBreakPortal") =>
+    raw[k] ? <InlineText path={["home", k, "label"]} value={raw[k]!.label} scope="home" label={`${raw[k]!.label} card`} /> : home[k].label;
   // The original homepage shows the "Non-Voice Order Cancel Guideline" button twice; show it once.
   const resources = home.resources.filter(
     (r, i, arr) => arr.findIndex((x) => x.label === r.label && x.href === r.href) === i,
@@ -350,8 +351,8 @@ function Index() {
         <section>
           <div className="grid auto-rows-fr gap-3 md:grid-cols-2 lg:grid-cols-3 md:gap-4">
             {resources.map((r, i) => (
-              <EditableItem key={`${r.label}-${i}`} listPath={["home", "resources"]} list={raw.resources} index={raw.resources.indexOf(r)} scope="home" label="Portal link" links templates={LINK_TEMPLATE} className="flex flex-col [&>*:first-child]:h-auto [&>*:first-child]:flex-1">
-                <PortalCard label={r.label} href={r.href} tinted />
+              <EditableItem key={`${r.label}-${i}`} listPath={["home", "resources"]} list={raw.resources} index={raw.resources.indexOf(r)} scope="home" label="Portal link" links templates={LINK_TEMPLATE} className="h-full">
+                <PortalCard label={<InlineText path={["home", "resources", raw.resources.indexOf(r), "label"]} value={r.label} scope="home" label="Portal link" />} href={r.href} tinted />
               </EditableItem>
             ))}
           </div>
@@ -361,36 +362,33 @@ function Index() {
           >
             <span className="flex items-center gap-3 font-display text-2xl font-semibold">
               <Truck className="size-6 text-gold" />
-              {home.courierCheck.label}
+              {cardLabel("courierCheck")}
             </span>
             <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </Link>
-          {cardEdit("courierCheck")}
           <SmartLink
             href={home.special.href}
             className="group mt-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-forest p-6 text-primary-foreground shadow-lift"
           >
             <span className="flex items-center gap-3 font-display text-2xl font-semibold">
               <Sparkles className="size-6 text-gold" />
-              {home.special.label}
+              {cardLabel("special")}
             </span>
             <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </SmartLink>
-          {cardEdit("special")}
           <Link
             to="/push-sell-offer-campaign"
             className="group mt-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-forest p-6 text-primary-foreground shadow-lift transition-transform hover:-translate-y-0.5"
           >
             <span className="flex min-w-0 flex-wrap items-center gap-3 font-display text-2xl font-semibold">
               <Tags className="size-6 shrink-0 text-gold" />
-              {home.pushSellCampaign.label}
+              {cardLabel("pushSellCampaign")}
               <span className="rounded-full border border-sidebar-primary/40 px-2.5 py-0.5 font-sans text-xs font-medium text-sidebar-primary">
                 {offers.length} Offers
               </span>
             </span>
             <ArrowUpRight className="size-6 shrink-0 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </Link>
-          {cardEdit("pushSellCampaign")}
           <Link
             to="/acne-free-consultancy"
             className="group mt-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl border border-primary/25 bg-primary-soft/70 p-6 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift active:scale-[0.99]"
@@ -399,18 +397,21 @@ function Index() {
               <span className="grid size-11 place-items-center rounded-xl bg-gold-gradient text-sidebar-primary-foreground">
                 <Stethoscope className="size-5" />
               </span>
-              {home.acneConsultancy.label}
+              {cardLabel("acneConsultancy")}
             </span>
             <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </Link>
-          {cardEdit("acneConsultancy")}
           <div className="mt-4">
-            <PortalCard label={home.breakPortal.label} href={home.breakPortal.href} wide glass="lavender" />
-            {cardEdit("breakPortal", true)}
+            <LinkScope path={["home", "breakPortal"]} value={raw.breakPortal} scope="home" label="Push-Sell Break Portal card">
+              <PortalCard label={cardLabel("breakPortal")} href={home.breakPortal.href} wide glass="lavender" />
+            </LinkScope>
           </div>
           <div className="mt-4">
-            <PortalCard label={home.upSellBreakPortal.label} href={home.upSellBreakPortal.href} wide glass="emerald" />
-            {cardEdit("upSellBreakPortal", true)}
+            {raw.upSellBreakPortal ? (
+              <LinkScope path={["home", "upSellBreakPortal"]} value={raw.upSellBreakPortal} scope="home" label="Up-Sell Break Portal card">
+                <PortalCard label={cardLabel("upSellBreakPortal")} href={home.upSellBreakPortal.href} wide glass="emerald" />
+              </LinkScope>
+            ) : <PortalCard label={home.upSellBreakPortal.label} href={home.upSellBreakPortal.href} wide glass="emerald" />}
           </div>
         </section>
 
@@ -418,7 +419,9 @@ function Index() {
           <div className="grid gap-3 md:grid-cols-2">
             {home.contacts.map((c, i) => (
               <EditableItem key={c.label} listPath={["home", "contacts"]} list={raw.contacts} index={i} scope="home" label="Contact number" templates={() => [{ label: "Contact", value: { label: "", number: "" } }]}>
-                <ContactCard label={c.label} number={c.number} />
+                <ContactCard label={c.label} number={c.number}
+                  labelNode={<InlineText path={["home", "contacts", i, "label"]} value={c.label} scope="home" label="Contact name" />}
+                  numberNode={<InlineText path={["home", "contacts", i, "number"]} value={c.number} scope="home" label="Contact number" />} />
               </EditableItem>
             ))}
           </div>

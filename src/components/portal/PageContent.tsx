@@ -1,11 +1,8 @@
 import { cn } from "@/lib/utils";
 import type { PageNode, SitePage } from "@/lib/site";
-import { useState } from "react";
-import { toast } from "sonner";
 import { Blocks } from "./RichText";
 import { useCmsBundle } from "@/components/cms/CmsProvider";
-import { EditControls, useEditMode } from "@/components/cms/EditMode";
-import { BlockEditorDialog } from "@/components/cms/BlockEditor";
+import { InlineText } from "@/components/cms/InlineEdit";
 import type { CmsPath } from "@/lib/cms-patch";
 
 /** Where a node lives in the site document, for on-page editing. */
@@ -49,8 +46,6 @@ function Row({ node, copyable, loc }: { node: Extract<PageNode, { kind: "row" }>
 }
 
 function Fields({ node, loc }: { node: Extract<PageNode, { kind: "fields" }>; loc?: Loc | undefined }) {
-  const { active, patch } = useEditMode();
-  const [labelAt, setLabelAt] = useState<number | null>(null);
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {node.items.map((it, i) => (
@@ -63,27 +58,13 @@ function Fields({ node, loc }: { node: Extract<PageNode, { kind: "fields" }>; lo
         >
           <h2 className="flex items-center gap-2 border-b border-border bg-primary-soft px-5 py-2.5 text-sm font-semibold tracking-wide text-secondary-foreground">
             <span className="size-1.5 rounded-full bg-gold" />
-            {it.label}
-            {active && loc && <EditControls label={it.label} onEdit={() => setLabelAt(i)} />}
+            {loc ? <InlineText path={[...loc.path, "items", i, "label"]} value={it.label} scope={loc.scope} label={`${loc.title} · section heading`} /> : it.label}
           </h2>
           <div className={cn("px-5 py-4", i === 0 && "text-lg font-medium")}>
             <Blocks blocks={it.blocks} edit={loc && { path: [...loc.path, "items", i, "blocks"], scope: loc.scope, label: `${loc.title} · ${it.label}` }} />
           </div>
         </section>
       ))}
-      {loc && (
-        <BlockEditorDialog
-          request={labelAt !== null && node.items[labelAt] ? { mode: "plain", value: node.items[labelAt]!.label, title: `${loc.title} · section heading` } : null}
-          onClose={() => setLabelAt(null)}
-          onSave={async (v) => {
-            if (labelAt === null || typeof v !== "string") return;
-            const old = node.items[labelAt]!.label;
-            await patch({ path: [...loc.path, "items", labelAt, "label"], expected: old, value: v, scope: loc.scope, label: `${loc.title} · heading “${old}” → “${v}”` });
-            toast.success("Heading updated and published");
-            setLabelAt(null);
-          }}
-        />
-      )}
     </div>
   );
 }

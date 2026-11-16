@@ -91,3 +91,7 @@
 - [x] Edit Mode (edit/add/delete/history/restore) on Home, Up-Sell, Push-Sell, Acne Free Consultancy and the Hair/Face/Body/Lip & Maju categories
 - [x] Super Admin password updated through the sign-in system (sign-in verified)
 - [x] Admin Login button at the top right of Home; sign-out returns to the visitor view
+
+## Document-style editing & remembered sign-in
+- [x] Click-and-type editing on every editable section with one Save Changes button, unsaved indicator, formatting toolbar and toolbar item actions
+- [x] Sign-in page remembers the admin Gmail; password-only repeat sign-in; Use another account

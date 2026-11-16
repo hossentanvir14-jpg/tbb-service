@@ -6,7 +6,10 @@ import content from "@/content/acne-consultancy.json";
 import { imageUrl, SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { useCmsBundle, useSiteContent } from "@/components/cms/CmsProvider";
-import { AddToList, EditableItem, EditableValue, type Template } from "@/components/cms/Editable";
+import { AddToList, EditableItem, type Template } from "@/components/cms/Editable";
+import { InlineList, InlineText } from "@/components/cms/InlineEdit";
+import { useEditMode } from "@/components/cms/EditMode";
+import type { CmsPath } from "@/lib/cms-patch";
 
 const SCOPE = "acne-free-consultancy";
 const ITEM_TEMPLATES = (): Template[] => [
@@ -65,7 +68,9 @@ function CopyText({ text }: { text: string }) {
   );
 }
 
-function List({ items, ordered }: { items: string[]; ordered?: boolean | undefined }) {
+function List({ items, ordered, path }: { items: string[]; ordered?: boolean | undefined; path: CmsPath }) {
+  const { active } = useEditMode();
+  if (active) return <InlineList docKey="consultancy" path={path} items={items} ordered={ordered} scope={SCOPE} label="List" />;
   const Tag = ordered ? "ol" : "ul";
   return (
     <Tag className={cn("space-y-2 ps-6 marker:text-primary", ordered ? "list-decimal marker:font-semibold" : "list-disc")}>
@@ -76,58 +81,61 @@ function List({ items, ordered }: { items: string[]; ordered?: boolean | undefin
   );
 }
 
-function ItemView({ item }: { item: Item }): ReactNode {
+function ItemView({ item, path }: { item: Item; path: CmsPath }): ReactNode {
   const { imageUrl } = useSiteContent();
+  const T = (sub: CmsPath, value: string, label: string, multiline = true) => (
+    <InlineText docKey="consultancy" path={[...path, ...sub]} value={value} scope={SCOPE} label={label} multiline={multiline} />
+  );
   switch (item.type) {
     case "script":
       return (
         <blockquote className="relative rounded-xl border-s-4 border-primary bg-muted p-4 pe-12 italic">
-          {item.text}
+          {T(["text"], item.text, "Script")}
           <CopyText text={item.text} />
         </blockquote>
       );
     case "sub":
-      return <h3 className="mt-6 border-b border-border pb-1 text-lg font-semibold">{item.text}</h3>;
+      return <h3 className="mt-6 border-b border-border pb-1 text-lg font-semibold">{T(["text"], item.text, "Sub-heading", false)}</h3>;
     case "note":
-      return <p className="font-bold text-tone-red">{item.text}</p>;
+      return <p className="font-bold text-tone-red">{T(["text"], item.text, "Note")}</p>;
     case "empty":
-      return <p className="text-sm text-muted-foreground">{item.text}</p>;
+      return <p className="text-sm text-muted-foreground">{T(["text"], item.text, "Text")}</p>;
     case "p":
-      return <p className={cn(item.bold && "font-semibold")}>{item.text}</p>;
+      return <p className={cn(item.bold && "font-semibold")}>{T(["text"], item.text, "Paragraph")}</p>;
     case "rich":
       return (
         <p>
           {item.parts.map((p, i) =>
             p.mark ? (
               <mark key={i} className="rounded bg-gold-soft px-0.5 text-foreground">
-                {p.t}
+                {T(["parts", i, "t"], p.t, "Highlighted text")}
               </mark>
             ) : (
-              <span key={i}>{p.t}</span>
+              <span key={i}>{T(["parts", i, "t"], p.t, "Text")}</span>
             ),
           )}
         </p>
       );
     case "list":
-      return <List items={item.items} ordered={item.ordered} />;
+      return <List items={item.items} ordered={item.ordered} path={[...path, "items"]} />;
     case "table":
       return (
         <div className="overflow-hidden rounded-xl border border-border">
           <table className="w-full text-left text-sm">
             <thead className="bg-forest text-primary-foreground">
               <tr>
-                {item.header.map((h) => (
+                {item.header.map((h, i) => (
                   <th key={h} className="p-3">
-                    {h}
+                    {T(["header", i], h, "Column heading", false)}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {item.rows.map(([c, e]) => (
+              {item.rows.map(([c, e], r) => (
                 <tr key={c} className="border-t border-border odd:bg-muted/50">
-                  <td className="p-3 font-semibold">{c}</td>
-                  <td className="p-3">{e}</td>
+                  <td className="p-3 font-semibold">{T(["rows", r, 0], c ?? "", "Table cell")}</td>
+                  <td className="p-3">{T(["rows", r, 1], e ?? "", "Table cell")}</td>
                 </tr>
               ))}
             </tbody>
@@ -142,11 +150,11 @@ function ItemView({ item }: { item: Item }): ReactNode {
               <p className="font-semibold">
                 {c.lines.map((l, k) => (
                   <span key={k} className="block">
-                    {l}
+                    {T(["columns", i, "lines", k], l, "Routine heading", false)}
                   </span>
                 ))}
               </p>
-              <List ordered items={c.items} />
+              <List ordered items={c.items} path={[...path, "columns", i, "items"]} />
             </div>
           ))}
         </div>
@@ -154,10 +162,10 @@ function ItemView({ item }: { item: Item }): ReactNode {
     case "products":
       return (
         <div className="grid gap-5 sm:grid-cols-2">
-          {item.items.map((p) => (
+          {item.items.map((p, i) => (
             <figure key={p.name} className="overflow-hidden rounded-xl border border-border bg-muted">
               <img src={imageUrl(p.image)} alt={p.name} className="aspect-square w-full object-cover" loading="lazy" />
-              <figcaption className="p-3 text-center font-semibold">{p.name}</figcaption>
+              <figcaption className="p-3 text-center font-semibold">{T(["items", i, "name"], p.name, "Product name", false)}</figcaption>
             </figure>
           ))}
         </div>
@@ -165,8 +173,8 @@ function ItemView({ item }: { item: Item }): ReactNode {
     case "price":
       return (
         <div className="inline-flex items-center gap-3 rounded-xl border border-primary px-5 py-3">
-          <span className="font-semibold">{item.label}</span>
-          <span className="rounded-full bg-primary px-3 py-1 text-sm text-primary-foreground">{item.price}</span>
+          <span className="font-semibold">{T(["label"], item.label, "Price label", false)}</span>
+          <span className="rounded-full bg-primary px-3 py-1 text-sm text-primary-foreground">{T(["price"], item.price, "Price", false)}</span>
         </div>
       );
   }
@@ -190,13 +198,12 @@ function AcneConsultancyPage() {
             <ChevronRight className="size-3.5" />
             <span className="text-sidebar-foreground">{data.label}</span>
           </nav>
-          <p className="text-xs uppercase tracking-widest text-sidebar-primary">{data.kicker}<EditableValue docKey="consultancy" path={["kicker"]} value={data.kicker} scope={SCOPE} label="Small heading" /></p>
+          <p className="text-xs uppercase tracking-widest text-sidebar-primary"><InlineText docKey="consultancy" path={["kicker"]} value={data.kicker} scope={SCOPE} label="Small heading" /></p>
           <h1 className="mt-1 flex items-center gap-3 font-display text-3xl font-bold tracking-tight md:text-5xl">
             <Stethoscope className="size-9 shrink-0 text-gold" />
-            {data.title}
-            <EditableValue docKey="consultancy" path={["title"]} value={data.title} scope={SCOPE} label="Page title" className="text-base" />
+            <InlineText docKey="consultancy" path={["title"]} value={data.title} scope={SCOPE} label="Page title" />
           </h1>
-          <p className="mt-2 text-sidebar-muted">{data.subtitle}<EditableValue docKey="consultancy" path={["subtitle"]} value={data.subtitle} scope={SCOPE} label="Subtitle" /></p>
+          <p className="mt-2 text-sidebar-muted"><InlineText docKey="consultancy" path={["subtitle"]} value={data.subtitle} scope={SCOPE} label="Subtitle" /></p>
         </div>
       </header>
 
@@ -220,7 +227,7 @@ function AcneConsultancyPage() {
                     className="size-4 accent-sidebar-primary"
                   />
                   <a href={`#${s.id}`} className={cn("text-sm", done[s.id] && "line-through opacity-60")}>
-                    {i + 1}. {s.navTitle}
+                    {i + 1}. <InlineText docKey="consultancy" path={["steps", i, "navTitle"]} value={s.navTitle} scope={SCOPE} label="Step menu title" />
                   </a>
                 </div>
               ))}
@@ -230,18 +237,18 @@ function AcneConsultancyPage() {
 
         <div className="animate-rise min-w-0 space-y-6">
           {data.steps.map((s, i) => (
-            <EditableItem key={s.id} docKey="consultancy" listPath={["steps"]} list={data.steps} index={i} scope={SCOPE} label={`Step ${i + 1}`} only={["title", "navTitle"]} templates={STEP_TEMPLATE}>
+            <EditableItem key={s.id} docKey="consultancy" listPath={["steps"]} list={data.steps} index={i} scope={SCOPE} label={`Step ${i + 1}`} templates={STEP_TEMPLATE}>
             <section id={s.id} className="scroll-mt-20 rounded-2xl border border-border bg-card p-5 shadow-card md:p-8">
               <div className="mb-5 flex items-center gap-3">
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary font-semibold text-primary-foreground">
                   {i + 1}
                 </span>
-                <h2 className="font-display text-2xl font-semibold text-primary">{s.title}</h2>
+                <h2 className="font-display text-2xl font-semibold text-primary"><InlineText docKey="consultancy" path={["steps", i, "title"]} value={s.title} scope={SCOPE} label="Step title" /></h2>
               </div>
               <div className="space-y-4 leading-relaxed">
                 {s.items.map((it, k) => (
                   <EditableItem key={k} docKey="consultancy" listPath={["steps", i, "items"]} list={s.items} index={k} scope={SCOPE} label={`${s.navTitle}`} templates={ITEM_TEMPLATES}>
-                    <ItemView item={it} />
+                    <ItemView item={it} path={["steps", i, "items", k]} />
                   </EditableItem>
                 ))}
                 {!s.items.length && <AddToList docKey="consultancy" listPath={["steps", i, "items"]} list={s.items} scope={SCOPE} label="Content" templates={ITEM_TEMPLATES} />}

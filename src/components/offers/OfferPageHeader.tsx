@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { BadgePercent, ChevronRight, Search } from "lucide-react";
 
-export function OfferPageHeader({ title, count, onSearch }: { title: string; count: number; onSearch: () => void }) {
+export function OfferPageHeader({ title, titleNode, count, onSearch }: { title: string; titleNode?: ReactNode; count: number; onSearch: () => void }) {
   return (
     <header className="relative overflow-hidden bg-forest text-primary-foreground">
       <div className="relative mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-6 px-5 py-10 md:px-10 md:py-14">
@@ -17,7 +18,7 @@ export function OfferPageHeader({ title, count, onSearch }: { title: string; cou
             <BadgePercent className="size-3.5" />
             {count} Offers
           </span>
-          <h1 className="font-display text-3xl font-bold tracking-tight md:text-5xl">{title}</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight md:text-5xl">{titleNode ?? title}</h1>
         </div>
         <button
           type="button"

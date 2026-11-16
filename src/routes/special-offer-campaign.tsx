@@ -8,7 +8,7 @@ import { SITE_NAME } from "@/lib/site";
 import { searchUpSell, upSellHeading, upSellOffers, upSellTitle, parseUpSell } from "@/lib/up-sell";
 import { useCmsBundle, useSiteContent } from "@/components/cms/CmsProvider";
 import { useEditMode } from "@/components/cms/EditMode";
-import { EditableValue } from "@/components/cms/Editable";
+import { InlineText } from "@/components/cms/InlineEdit";
 import { PageContent } from "@/components/portal/PageContent";
 import type { SitePage } from "@/lib/site";
 import { searchIn } from "@/lib/push-sell";
@@ -65,9 +65,8 @@ function UpSellCampaignPage() {
       {active && page && (
         <div className="mx-auto max-w-6xl space-y-4 px-5 pt-8 md:px-10">
           <p className="flex flex-wrap items-center gap-2 rounded-xl border border-primary/30 bg-primary-soft p-3 text-sm">
-            Edit Mode: each offer card below is built from this text. Edit it here and the cards update straight away.
-            <span className="font-semibold">Page title: {page.title}</span>
-            {pageIndex >= 0 && <EditableValue path={["pages", pageIndex, "title"]} value={page.title} scope="special-offer-campaign" label="Page title" />}
+            Edit Mode: each offer card below is built from this text. Type here, then press Save Changes and the cards update.
+            <span className="font-semibold">Page title: {pageIndex >= 0 ? <InlineText path={["pages", pageIndex, "title"]} value={page.title} scope="special-offer-campaign" label="Page title" /> : page.title}</span>
           </p>
           <PageContent page={page} />
         </div>

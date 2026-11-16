@@ -8,7 +8,7 @@ import type { DocumentKey } from "@/lib/cms-model";
 import type { CmsPath } from "@/lib/cms-patch";
 import { cn } from "@/lib/utils";
 import { ConfirmDelete } from "./BlockEditor";
-import { EditControls, previewText, useEditMode } from "./EditMode";
+import { previewText, useEditMode } from "./EditMode";
 
 /**
  * On-page editing for structured text (home cards, offers, consultancy steps):
@@ -134,52 +134,64 @@ function short(v: V) { const t = previewText(v).replace(/\s+/g, " ").trim(); ret
 
 type Where = { docKey?: DocumentKey; scope: string; label: string; links?: boolean | undefined; only?: string[] | undefined };
 
-/** Pencil button that edits one stored value in place (a heading, a card label, a link). */
-export function EditableValue({ docKey = "site", path, value, scope, label, links, only, className }: Where & { path: CmsPath; value: V; className?: string | undefined }) {
-  const { active, patch } = useEditMode();
+/** Lets the toolbar's "Change link" edit the destination of one stored link (label stays typed in place). */
+export function LinkScope({ docKey = "site", path, value, scope, label, children, className }: Where & { path: CmsPath; value: { label: string; href: string }; children: ReactNode; className?: string }) {
+  const { active, patch, hasPending, setCurrent } = useEditMode();
   const [open, setOpen] = useState(false);
-  if (!active) return null;
+  if (!active) return <>{children}</>;
   return (
-    <>
-      <EditControls label={label} {...(className ? { className } : {})} onEdit={() => setOpen(true)} />
-      <ValueDialog open={open} title={label} value={value} links={links} only={only} onClose={() => setOpen(false)} onSave={async (v) => {
-        await patch({ key: docKey, path, expected: value, value: v, scope, label: `${label} · edited “${short(v)}”` });
-        toast.success("Content updated and published");
+    <div className={className} onFocus={(e) => { e.stopPropagation(); setCurrent({ label, onLink: () => setOpen(true) }); }}>
+      {children}
+      <ValueDialog open={open} title={`${label} · link`} value={value} links only={["href"]} onClose={() => setOpen(false)} onSave={async (v) => {
+        if (hasPending(docKey)) throw new Error("Save or discard your unsaved changes first.");
+        await patch({ key: docKey, path, expected: value, value: v, scope, label: `${label} · link changed` });
+        toast.success("Link updated and published");
         setOpen(false);
       }} />
-    </>
+    </div>
   );
 }
 
-/** One entry of a stored list with Edit / Add below / Delete controls while Edit Mode is on. */
-export function EditableItem({ docKey = "site", listPath, list, index, scope, label, links, only, templates, children, as = "div", className, controlsClassName }: Where & {
-  listPath: CmsPath; list: V[]; index: number; templates?: () => Template[]; children: ReactNode; as?: "div" | "li"; className?: string; controlsClassName?: string;
+/**
+ * One entry of a stored list. Its text is typed in place; while the cursor is inside it,
+ * the Edit Mode toolbar offers New item / Remove item (and Change link for links).
+ */
+export function EditableItem({ docKey = "site", listPath, list, index, scope, label, links, templates, children, as = "div", className }: Where & {
+  listPath: CmsPath; list: V[]; index: number; templates?: () => Template[]; children: ReactNode; as?: "div" | "li"; className?: string;
 }) {
-  const { active, patch } = useEditMode();
-  const [mode, setMode] = useState<"edit" | "add" | null>(null);
+  const { active, patch, hasPending, setCurrent } = useEditMode();
+  const [mode, setMode] = useState<"link" | "add" | null>(null);
   const [del, setDel] = useState(false);
   const Tag = as;
   if (!active) return as === "li" ? <li className={className}>{children}</li> : <>{children}</>;
   const item = list[index];
+  const guard = () => { if (hasPending(docKey)) { toast.error("Save or discard your unsaved changes first."); return false; } return true; };
   const commit = (next: V[], what: string) => patch({ key: docKey, path: listPath, expected: list, value: next, scope, label: `${label} · ${what}` });
   return (
-    <Tag className={cn(className, "rounded-lg outline-1 outline-dashed outline-offset-2 outline-primary/40")}>
+    <Tag className={className} onFocus={(e: { stopPropagation: () => void }) => {
+      e.stopPropagation();
+      setCurrent({
+        label: short(item),
+        ...(templates ? { onAdd: () => guard() && setMode("add") } : {}),
+        ...(links ? { onLink: () => guard() && setMode("link") } : {}),
+        onDelete: () => guard() && setDel(true),
+      });
+    }}>
       {children}
-      <div className={cn("mt-1 flex justify-end", controlsClassName)}>
-        <EditControls label={short(item)} onEdit={() => setMode("edit")} {...(templates ? { onAdd: () => setMode("add") } : {})} onDelete={() => setDel(true)} />
-      </div>
-      <ValueDialog open={mode !== null} title={label} value={mode === "edit" ? item : undefined} templates={mode === "add" ? templates?.() : undefined} links={links} only={only}
+      <ValueDialog open={mode !== null} title={label} value={mode === "link" ? item : undefined} templates={mode === "add" ? templates?.() : undefined} links={links} only={mode === "link" ? ["href"] : undefined}
         onClose={() => setMode(null)}
         onSave={async (v) => {
-          if (mode === "edit") await patch({ key: docKey, path: [...listPath, index], expected: item, value: v, scope, label: `${label} · edited “${short(v)}”` });
+          if (mode === "link") await patch({ key: docKey, path: [...listPath, index], expected: item, value: v, scope, label: `${label} · link changed` });
           else await commit([...list.slice(0, index + 1), v, ...list.slice(index + 1)], `added “${short(v)}”`);
-          toast.success(mode === "edit" ? "Content updated and published" : "Content added and published");
+          toast.success(mode === "link" ? "Link updated and published" : "Content added and published");
           setMode(null);
+          setCurrent(null);
         }} />
       <ConfirmDelete open={del} text={previewText(item)} onCancel={() => setDel(false)} onConfirm={async () => {
         await commit(list.filter((_, i) => i !== index), `deleted “${short(item)}”`);
         toast.success("Content deleted");
         setDel(false);
+        setCurrent(null);
       }} />
     </Tag>
   );
@@ -187,13 +199,14 @@ export function EditableItem({ docKey = "site", listPath, list, index, scope, la
 
 /** "+ Add" button at the end of a stored list (also used when the list is empty). */
 export function AddToList({ docKey = "site", listPath, list, scope, label, links, only, templates, className }: Where & { listPath: CmsPath; list: V[]; templates: () => Template[]; className?: string }) {
-  const { active, patch } = useEditMode();
+  const { active, patch, hasPending } = useEditMode();
   const [open, setOpen] = useState(false);
   if (!active) return null;
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={cn("w-full rounded-lg border border-dashed border-primary/50 bg-card px-3 py-2 text-sm font-medium text-primary hover:bg-primary-soft", className)}>+ Add {label.toLowerCase()}</button>
       <ValueDialog open={open} title={label} templates={open ? templates() : undefined} links={links} only={only} onClose={() => setOpen(false)} onSave={async (v) => {
+        if (hasPending(docKey)) throw new Error("Save or discard your unsaved changes first.");
         await patch({ key: docKey, path: listPath, expected: list, value: [...list, v], scope, label: `${label} · added “${short(v)}”` });
         toast.success("Content added and published");
         setOpen(false);
