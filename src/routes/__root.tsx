@@ -137,7 +137,7 @@ function RootComponent() {
   const { documents } = Route.useLoaderData();
   const router = useRouter();
   const pathname = useLocation({ select: l => l.pathname });
-  const admin = pathname === "/admin" || pathname === "/auth" || pathname === "/reset-password";
+  const admin = pathname === "/admin" || pathname === "/auth" || pathname === "/reset-password" || pathname === "/accept-invite";
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange(event => {
       if (!["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) return;
