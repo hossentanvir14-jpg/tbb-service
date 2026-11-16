@@ -76,10 +76,10 @@ export const myCmsRole = createServerFn({method:"POST"}).middleware([requireSupa
 export const inlinePatch = createServerFn({method:"POST"}).middleware([requireSupabaseAuth])
   .inputValidator(d=>z.object({key:z.enum(documentKeys),path:z.array(pathPart).min(1).max(16),expected:z.unknown(),value:z.unknown(),scope:z.string().max(120),label:z.string().max(300)}).parse(d))
   .handler(async({data,context})=>{
-    const {getAt,setAt}=await import("./cms-patch");
+    const {getAt,setAt,sameJson}=await import("./cms-patch");
     const doc=await context.supabase.from("cms_documents").select("published").eq("key",data.key).single();
     if(doc.error) throw new Error("Content unavailable");
-    if(JSON.stringify(getAt(doc.data.published,data.path))!==JSON.stringify(data.expected)) throw new Error("This content was changed by someone else. Reload the page and try again.");
+    if(!sameJson(getAt(doc.data.published,data.path),data.expected)) throw new Error("This content was changed by someone else. Reload the page and try again.");
     validateDocument(data.key,setAt(doc.data.published,data.path,data.value));
     const r=await context.supabase.rpc("cms_patch",{k:data.key,path:data.path.map(String),expected:data.expected as Json,new_value:data.value as Json,scope:data.scope,label:data.label});
     if(r.error) throw new Error(r.error.message==="Forbidden"?"Only Super Admins and Content Admins can update live content.":r.error.message);

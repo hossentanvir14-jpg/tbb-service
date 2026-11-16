@@ -36,6 +36,13 @@
       "when": 1794842442098,
       "tag": "0004_inline_content_editing",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794843458069,
+      "tag": "0005_cms_actor_names_email_fallback",
+      "breakpoints": true
     }
   ]
 }

@@ -80,3 +80,9 @@
 - [x] Final updates: Acne FAQ 'first use' + '8 years' scripts reworded (file + live), Break Portal cards redesigned as solid premium lavender/emerald slabs (no glass, no animation)
 
 - [x] Replace only ম্যাম, → স্যার / ম্যাম, across existing FAQ templates and related customer scripts; preserve all other content and formatting (source + published content + existing drafts).
+
+## On-page admin CMS (Edit Mode)
+- [x] Edit Mode on portal pages: edit/add/delete text, FAQ question & answer, headings, field labels, page titles; publishes immediately with conflict check
+- [x] Per-change history with who/when, view previous version, restore; dashboard totals and last-updated
+- [x] Show/hide password on sign-in
+- [ ] Requested 4-digit password: not set — sign-in requires at least 8 characters (user to choose a longer one via Forgot password)

@@ -46,3 +46,12 @@ describe("dashboard totals", () => {
     expect(s.editableSections).toBeGreaterThan(s.faqQuestions);
   });
 });
+
+describe("conflict check", () => {
+  it("treats the same content with different key order as unchanged, and real edits as changed", async () => {
+    const { sameJson } = await import("@/lib/cms-patch");
+    expect(sameJson([{ t: "a", b: 1, c: "red" }], [{ c: "red", b: 1, t: "a" }])).toBe(true);
+    expect(sameJson([{ t: "a" }], [{ t: "b" }])).toBe(false);
+    expect(sameJson([{ t: "a" }], [{ t: "a" }, { t: "b" }])).toBe(false);
+  });
+});

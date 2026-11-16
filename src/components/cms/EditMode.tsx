@@ -44,7 +44,7 @@ export function EditModeProvider({ children }: { children: ReactNode }) {
     await patchFn({ data: { key, path: p.path, expected: p.expected, value: p.value, scope: p.scope, label: p.label } });
     // Show the saved content straight away, then read the published copy back from the database.
     qc.setQueryData(contentQuery.queryKey, (rows) => rows?.map((r) => (r.key === key ? { ...r, published: setAt(r.published, p.path, p.value) } : r)));
-    await qc.invalidateQueries({ queryKey: ["cms"] });
+    void qc.invalidateQueries({ queryKey: ["cms"] });
   }, [patchFn, qc]);
   const value = useMemo(() => ({ role, canEdit, active: canEdit && active, setActive, patch }), [role, canEdit, active, setActive, patch]);
   return <EditCtx.Provider value={value}>{children}</EditCtx.Provider>;
@@ -77,7 +77,7 @@ export function HistoryList({ scope, compact }: { scope?: string | undefined; co
     setBusy(true);
     try {
       await restoreFn({ data: { id: confirm.id } });
-      await qc.invalidateQueries({ queryKey: ["cms"] });
+      void qc.invalidateQueries({ queryKey: ["cms"] });
       toast.success("Previous version restored");
       setConfirm(null);
     } catch (e) { toast.error(e instanceof Error ? e.message : "Restore failed"); } finally { setBusy(false); }
