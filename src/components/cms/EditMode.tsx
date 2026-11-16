@@ -18,8 +18,8 @@ import { cn } from "@/lib/utils";
 
 type Role = "super_admin" | "content_admin" | "editor" | null;
 export type PatchInput = { key?: DocumentKey; path: CmsPath; expected: unknown; value: unknown; scope: string; label: string };
-type Ctx = { role: Role; canEdit: boolean; active: boolean; setActive: (v: boolean) => void; patch: (p: PatchInput) => Promise<void> };
-const EditCtx = createContext<Ctx>({ role: null, canEdit: false, active: false, setActive: () => {}, patch: async () => {} });
+type Ctx = { signedIn: boolean; role: Role; canEdit: boolean; active: boolean; setActive: (v: boolean) => void; patch: (p: PatchInput) => Promise<void> };
+const EditCtx = createContext<Ctx>({ signedIn: false, role: null, canEdit: false, active: false, setActive: () => {}, patch: async () => {} });
 const STORE = "pkg-edit-mode";
 
 export function EditModeProvider({ children }: { children: ReactNode }) {
@@ -46,7 +46,7 @@ export function EditModeProvider({ children }: { children: ReactNode }) {
     qc.setQueryData(contentQuery.queryKey, (rows) => rows?.map((r) => (r.key === key ? { ...r, published: setAt(r.published, p.path, p.value) } : r)));
     void qc.invalidateQueries({ queryKey: ["cms"] });
   }, [patchFn, qc]);
-  const value = useMemo(() => ({ role, canEdit, active: canEdit && active, setActive, patch }), [role, canEdit, active, setActive, patch]);
+  const value = useMemo(() => ({ signedIn: !!uid, role, canEdit, active: canEdit && active, setActive, patch }), [uid, role, canEdit, active, setActive, patch]);
   return <EditCtx.Provider value={value}>{children}</EditCtx.Provider>;
 }
 export function useEditMode() { return useContext(EditCtx); }

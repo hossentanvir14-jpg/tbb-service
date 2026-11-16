@@ -89,4 +89,5 @@
 
 ## On-page editing for remaining sections
 - [x] Edit Mode (edit/add/delete/history/restore) on Home, Up-Sell, Push-Sell, Acne Free Consultancy and the Hair/Face/Body/Lip & Maju categories
-- [ ] Super Admin password 24752927 — refused by leaked-password protection; waiting for the user to choose a stronger password via Forgot password
+- [x] Super Admin password updated through the sign-in system (sign-in verified)
+- [x] Admin Login button at the top right of Home; sign-out returns to the visitor view

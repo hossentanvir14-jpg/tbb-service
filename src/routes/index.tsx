@@ -1,4 +1,7 @@
-import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useEditMode } from "@/components/cms/EditMode";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -6,6 +9,9 @@ import {
   Coffee,
   Copy,
   ExternalLink,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
   Globe,
   Phone,
   Search,
@@ -236,6 +242,32 @@ function ContactCard({ label, number }: { label: string; number: string }) {
   );
 }
 
+/** Top-right admin entry on the Home page: Admin Login for visitors, Dashboard + Sign out for signed-in accounts. */
+function AdminEntry() {
+  const { signedIn, role } = useEditMode();
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const pill = "inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/30 bg-primary-foreground/10 px-3 py-1.5 text-sm font-medium text-primary-foreground backdrop-blur-xl transition-colors hover:bg-primary-foreground/20 focus-visible:ring-2 focus-visible:ring-ring outline-none";
+  async function signOut() {
+    await qc.cancelQueries();
+    await supabase.auth.signOut();
+    void qc.invalidateQueries();
+    await navigate({ to: "/", replace: true });
+  }
+  return (
+    <div className="absolute end-4 top-4 z-10 flex flex-wrap justify-end gap-2 md:end-8 md:top-6">
+      {!signedIn ? (
+        <Link to="/auth" className={pill}><LogIn className="size-4" />Admin Login</Link>
+      ) : (
+        <>
+          {role && <Link to="/admin" className={pill}><LayoutDashboard className="size-4" /><span className="hidden sm:inline">Admin Dashboard</span><span className="sm:hidden">Dashboard</span></Link>}
+          <button type="button" onClick={() => void signOut()} className={pill}><LogOut className="size-4" />Sign out</button>
+        </>
+      )}
+    </div>
+  );
+}
+
 function Index() {
   const { home, SITE_NAME, settings } = useSiteContent();
   const { offers } = usePushSell();
@@ -265,6 +297,7 @@ function Index() {
           className="absolute inset-0 h-full w-full object-cover object-right opacity-90"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-sidebar via-sidebar/85 to-transparent" />
+        <AdminEntry />
         <div className="relative mx-auto max-w-6xl px-5 py-14 md:px-10 md:py-20">
           <button
             type="button"

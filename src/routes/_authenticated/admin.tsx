@@ -23,7 +23,7 @@ function AdminPage(){
  const [section,setSection]=useState("Overview");const [key,setKey]=useState<DocumentKey>("site");const [value,setValue]=useState<Value>(defaults.site);const [revision,setRevision]=useState(0);const [dirty,setDirty]=useState(false);const [busy,setBusy]=useState(false);const [preview,setPreview]=useState(false);const [open,setOpen]=useState(false);const [search,setSearch]=useState("");
  useEffect(()=>{const draft=query.data?.drafts.find(d=>d.document_key===key);const doc=query.data?.documents.find(d=>d.key===key);setValue((draft?.content??doc?.published??defaults[key]) as Value);setRevision(draft?.revision??0);setDirty(false);},[query.data,key]);
  useEffect(()=>{const before=(e:BeforeUnloadEvent)=>{if(dirty){e.preventDefault();e.returnValue="";}};window.addEventListener("beforeunload",before);return()=>window.removeEventListener("beforeunload",before);},[dirty]);
- async function signOut(){await qc.cancelQueries();qc.clear();await supabase.auth.signOut();await navigate({to:"/auth",replace:true});}
+ async function signOut(){await qc.cancelQueries();qc.clear();await supabase.auth.signOut();await navigate({to:"/",replace:true});}
  async function run(work:()=>Promise<unknown>){setBusy(true);try{await work();await qc.invalidateQueries({queryKey:["cms","workspace"]});}catch(e){toast.error(e instanceof Error?e.message:"Action failed");}finally{setBusy(false);}}
  function changeSection(s:string){if(dirty&&!confirm("Leave unsaved changes?"))return;setDirty(false);setSection(s);setOpen(false);setSearch("");setKey(s==="Website Settings"?"settings":s==="Media Library"?"assets":s==="Campaigns"?"push-sell":"site");}
  const role=query.data?.role??null;
