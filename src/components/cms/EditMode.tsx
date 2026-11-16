@@ -128,7 +128,7 @@ export function AdminBar() {
           </Button>
         )}
         {active && <Button size="sm" variant="outline" onClick={() => setHistoryOpen(true)}><History />History</Button>}
-        <Button size="sm" variant="ghost" asChild><Link to="/admin"><LayoutDashboard />Content Management</Link></Button>
+        <Button size="sm" variant="ghost" asChild><Link to="/admin" aria-label="Content Management"><LayoutDashboard /><span className="hidden sm:inline">Content Management</span></Link></Button>
       </div>
       <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
