@@ -56,8 +56,11 @@ export function previewText(v: unknown): string {
   if (typeof v === "string") return v;
   if (Array.isArray(v)) return v.map(previewText).filter(Boolean).join("\n");
   if (v && typeof v === "object") {
-    const o = v as { t?: string; content?: Segment[]; label?: string; src?: string };
+    const o = v as { t?: string; content?: Segment[]; label?: string; src?: string; name?: string; text?: string; title?: string; items?: unknown };
     if (typeof o.t === "string") return o.t;
+    if (typeof o.text === "string") return o.text;
+    if (typeof o.name === "string") return o.name;
+    if (typeof o.title === "string") return o.title;
     if (o.content) return o.content.map((s) => s.t).join("");
     if (o.label) return o.label;
     if (o.src) return `[image ${o.src}]`;
@@ -69,7 +72,7 @@ export function HistoryList({ scope, compact }: { scope?: string | undefined; co
   const historyFn = useServerFn(inlineHistory);
   const restoreFn = useServerFn(restoreChange);
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["cms", "history", scope ?? "all"], queryFn: () => historyFn({ data: { key: "site", ...(scope ? { scope } : {}) } }), retry: false });
+  const q = useQuery({ queryKey: ["cms", "history", scope ?? "all"], queryFn: () => historyFn({ data: scope ? { scope } : {} }), retry: false });
   const [confirm, setConfirm] = useState<{ id: string; label: string } | null>(null);
   const [busy, setBusy] = useState(false);
   async function restore() {
@@ -118,7 +121,7 @@ export function AdminBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [historyOpen, setHistoryOpen] = useState(false);
   if (!role) return null;
-  const scope = pathname === "/" ? undefined : pathname.slice(1);
+  const scope = pathname === "/" ? "home" : pathname.slice(1);
   return (
     <>
       <div className="fixed bottom-4 end-4 z-40 flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-border bg-card/95 p-2 shadow-lift backdrop-blur">

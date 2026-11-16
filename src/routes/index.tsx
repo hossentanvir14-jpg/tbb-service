@@ -25,7 +25,9 @@ import { categoryId } from "@/lib/portal-search";
 import { offers } from "@/lib/push-sell";
 import { getPage, home, imageUrl, isInternal, pages, SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { useSiteContent, usePushSell, contentQuery } from "@/components/cms/CmsProvider";
+import { useSiteContent, usePushSell, contentQuery, useCmsBundle } from "@/components/cms/CmsProvider";
+import { AddToList, EditableItem, EditableValue } from "@/components/cms/Editable";
+import type { HomeData } from "@/lib/site";
 import { cmsHead } from "@/lib/cms-head";
 
 export const Route = createFileRoute("/")({
@@ -48,8 +50,8 @@ function openCategory(id: string, setHighlight: (id: string | null) => void) {
   highlightTimer = window.setTimeout(() => setHighlight(null), 2200);
 }
 
-/** Product entries in these four home-page categories open in a new browser tab. */
-const PRODUCT_CATEGORIES_NEW_TAB = ["Hair", "Face", "Body", "Lip & Maju"];
+/** Product entries in the home-page product categories (Hair, Face, Body, Lip & Maju) open in a new browser tab. */
+const LINK_TEMPLATE = () => [{ label: "Link", value: { label: "", href: "/" } }];
 
 function GroupCard({
   label,
@@ -59,7 +61,10 @@ function GroupCard({
   highlighted = false,
   tinted = false,
   newTab = false,
+  path,
 }: {
+  /** Where this group is stored (home.productGroups.N), for on-page editing. */
+  path: ["home", "productGroups" | "faqGroups", number];
   label: string;
   links: { label: string; href: string }[];
   index: number;
@@ -72,6 +77,8 @@ function GroupCard({
   newTab?: boolean;
 }) {
   const { pages, imageUrl } = useSiteContent();
+  const raw = (useCmsBundle().site as unknown as { home: HomeData }).home[path[1]][path[2]]!;
+  const scope = "home";
   return (
     <section
       id={id}
@@ -85,12 +92,13 @@ function GroupCard({
       <h3 className="mb-3 flex items-center gap-2 font-display text-xl font-semibold text-primary">
         <span aria-hidden className="h-5 w-1 rounded-full bg-gold-gradient" />
         {label}
+        <EditableValue path={[...path, "label"]} value={raw.label} scope={scope} label={`${label} · category name`} />
       </h3>
       <ul className={links.length > 3 ? "grid gap-1.5 sm:grid-cols-2" : "space-y-1.5"}>
         {links.map((l) => {
           const photo = photoFor(l.href, pages, imageUrl);
           return (
-            <li key={l.label + l.href}>
+            <EditableItem key={l.label + l.href} as="li" listPath={[...path, "links"]} list={raw.links} index={raw.links.indexOf(l)} scope={scope} label={`${label} · link`} links templates={LINK_TEMPLATE}>
               <SmartLink
                 href={l.href}
                 newTab={newTab}
@@ -106,10 +114,11 @@ function GroupCard({
                 <span className="flex-1 leading-snug">{l.label}</span>
                 <ArrowRight className="size-4 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />
               </SmartLink>
-            </li>
+            </EditableItem>
           );
         })}
       </ul>
+      {!raw.links.length && <AddToList listPath={[...path, "links"]} list={raw.links} scope={scope} label="Link" links templates={LINK_TEMPLATE} />}
     </section>
   );
 }
@@ -230,6 +239,10 @@ function ContactCard({ label, number }: { label: string; number: string }) {
 function Index() {
   const { home, SITE_NAME, settings } = useSiteContent();
   const { offers } = usePushSell();
+  const raw = (useCmsBundle().site as unknown as { home: HomeData }).home;
+  /** Pencil for one of the named home cards (label and link). */
+  const cardEdit = (k: "courierCheck" | "special" | "pushSellCampaign" | "acneConsultancy" | "breakPortal" | "upSellBreakPortal", links = false) =>
+    raw[k] ? <div className="mt-1 flex justify-end"><EditableValue path={["home", k]} value={raw[k]} scope="home" label={`${raw[k]!.label} card`} links={links} only={links ? undefined : ["label"]} /></div> : null;
   // The original homepage shows the "Non-Voice Order Cancel Guideline" button twice; show it once.
   const resources = home.resources.filter(
     (r, i, arr) => arr.findIndex((x) => x.label === r.label && x.href === r.href) === i,
@@ -286,7 +299,8 @@ function Index() {
                 links={g.links}
                 index={i}
                 tinted
-                newTab={PRODUCT_CATEGORIES_NEW_TAB.includes(g.label)}
+                newTab
+                path={["home", "productGroups", i]}
               />
             ))}
           </div>
@@ -295,7 +309,7 @@ function Index() {
         <section>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {home.faqGroups.map((g, i) => (
-              <GroupCard key={g.label} label={g.label} links={g.links} index={i + 4} />
+              <GroupCard key={g.label} label={g.label} links={g.links} index={i + 4} path={["home", "faqGroups", i]} />
             ))}
           </div>
         </section>
@@ -303,7 +317,9 @@ function Index() {
         <section>
           <div className="grid auto-rows-fr gap-3 md:grid-cols-2 lg:grid-cols-3 md:gap-4">
             {resources.map((r, i) => (
-              <PortalCard key={`${r.label}-${i}`} label={r.label} href={r.href} tinted />
+              <EditableItem key={`${r.label}-${i}`} listPath={["home", "resources"]} list={raw.resources} index={raw.resources.indexOf(r)} scope="home" label="Portal link" links templates={LINK_TEMPLATE} className="flex flex-col [&>*:first-child]:h-auto [&>*:first-child]:flex-1">
+                <PortalCard label={r.label} href={r.href} tinted />
+              </EditableItem>
             ))}
           </div>
           <Link
@@ -316,6 +332,7 @@ function Index() {
             </span>
             <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </Link>
+          {cardEdit("courierCheck")}
           <SmartLink
             href={home.special.href}
             className="group mt-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-forest p-6 text-primary-foreground shadow-lift"
@@ -326,6 +343,7 @@ function Index() {
             </span>
             <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </SmartLink>
+          {cardEdit("special")}
           <Link
             to="/push-sell-offer-campaign"
             className="group mt-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-forest p-6 text-primary-foreground shadow-lift transition-transform hover:-translate-y-0.5"
@@ -339,6 +357,7 @@ function Index() {
             </span>
             <ArrowUpRight className="size-6 shrink-0 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </Link>
+          {cardEdit("pushSellCampaign")}
           <Link
             to="/acne-free-consultancy"
             className="group mt-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl border border-primary/25 bg-primary-soft/70 p-6 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift active:scale-[0.99]"
@@ -351,20 +370,26 @@ function Index() {
             </span>
             <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </Link>
+          {cardEdit("acneConsultancy")}
           <div className="mt-4">
             <PortalCard label={home.breakPortal.label} href={home.breakPortal.href} wide glass="lavender" />
+            {cardEdit("breakPortal", true)}
           </div>
           <div className="mt-4">
             <PortalCard label={home.upSellBreakPortal.label} href={home.upSellBreakPortal.href} wide glass="emerald" />
+            {cardEdit("upSellBreakPortal", true)}
           </div>
         </section>
 
         <section className="rounded-3xl bg-sidebar p-5 text-sidebar-foreground shadow-lift md:p-8">
           <div className="grid gap-3 md:grid-cols-2">
-            {home.contacts.map((c) => (
-              <ContactCard key={c.label} label={c.label} number={c.number} />
+            {home.contacts.map((c, i) => (
+              <EditableItem key={c.label} listPath={["home", "contacts"]} list={raw.contacts} index={i} scope="home" label="Contact number" templates={() => [{ label: "Contact", value: { label: "", number: "" } }]}>
+                <ContactCard label={c.label} number={c.number} />
+              </EditableItem>
             ))}
           </div>
+          {!raw.contacts.length && <AddToList listPath={["home", "contacts"]} list={raw.contacts} scope="home" label="Contact number" templates={() => [{ label: "Contact", value: { label: "", number: "" } }]} />}
         </section>
       </div>
       <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />

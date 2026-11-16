@@ -86,3 +86,7 @@
 - [x] Per-change history with who/when, view previous version, restore; dashboard totals and last-updated
 - [x] Show/hide password on sign-in
 - [ ] Requested 4-digit password: not set — sign-in requires at least 8 characters (user to choose a longer one via Forgot password)
+
+## On-page editing for remaining sections
+- [x] Edit Mode (edit/add/delete/history/restore) on Home, Up-Sell, Push-Sell, Acne Free Consultancy and the Hair/Face/Body/Lip & Maju categories
+- [ ] Super Admin password 24752927 — refused by leaked-password protection; waiting for the user to choose a stronger password via Forgot password

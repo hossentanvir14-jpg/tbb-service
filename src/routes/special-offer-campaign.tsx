@@ -6,7 +6,11 @@ import { OfferPageHeader, revealOffer } from "@/components/offers/OfferPageHeade
 import { OfferSearchDialog, type OfferSearchConfig } from "@/components/offers/OfferSearchDialog";
 import { SITE_NAME } from "@/lib/site";
 import { searchUpSell, upSellHeading, upSellOffers, upSellTitle, parseUpSell } from "@/lib/up-sell";
-import { useSiteContent } from "@/components/cms/CmsProvider";
+import { useCmsBundle, useSiteContent } from "@/components/cms/CmsProvider";
+import { useEditMode } from "@/components/cms/EditMode";
+import { EditableValue } from "@/components/cms/Editable";
+import { PageContent } from "@/components/portal/PageContent";
+import type { SitePage } from "@/lib/site";
 import { searchIn } from "@/lib/push-sell";
 
 const TITLE = `${upSellTitle} — ${SITE_NAME}`;
@@ -46,6 +50,9 @@ function UpSellCampaignPage() {
   const page = getPage("special-offer-campaign");
   const { offers: upSellOffers, heading: upSellHeading } = parseUpSell(page);
   const upSellTitle = page?.title ?? "Up-Sell Offer Campaign";
+  const { active } = useEditMode();
+  const rawPages = (useCmsBundle().site as unknown as { pages: SitePage[] }).pages;
+  const pageIndex = rawPages.findIndex((p) => p.slug === "special-offer-campaign");
   const [searchOpen, setSearchOpen] = useState(false);
   const [highlight, setHighlight] = useState<string | null>(null);
   const hash = useLocation({ select: (l) => l.hash });
@@ -55,6 +62,16 @@ function UpSellCampaignPage() {
   return (
     <article className="pb-16">
       <OfferPageHeader title={upSellTitle} count={upSellOffers.length} onSearch={() => setSearchOpen(true)} />
+      {active && page && (
+        <div className="mx-auto max-w-6xl space-y-4 px-5 pt-8 md:px-10">
+          <p className="flex flex-wrap items-center gap-2 rounded-xl border border-primary/30 bg-primary-soft p-3 text-sm">
+            Edit Mode: each offer card below is built from this text. Edit it here and the cards update straight away.
+            <span className="font-semibold">Page title: {page.title}</span>
+            {pageIndex >= 0 && <EditableValue path={["pages", pageIndex, "title"]} value={page.title} scope="special-offer-campaign" label="Page title" />}
+          </p>
+          <PageContent page={page} />
+        </div>
+      )}
       <div className="animate-rise mx-auto max-w-6xl px-5 pt-8 md:px-10">
         {upSellHeading && (
           <h2 className="mb-4 flex items-center gap-2 font-display text-2xl font-semibold text-tone-green">

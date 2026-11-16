@@ -6,6 +6,18 @@ import content from "@/content/acne-consultancy.json";
 import { imageUrl, SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { useCmsBundle, useSiteContent } from "@/components/cms/CmsProvider";
+import { AddToList, EditableItem, EditableValue, type Template } from "@/components/cms/Editable";
+
+const SCOPE = "acne-free-consultancy";
+const ITEM_TEMPLATES = (): Template[] => [
+  { label: "Script", value: { type: "script", text: "" } },
+  { label: "Paragraph", value: { type: "p", text: "" } },
+  { label: "Sub-heading", value: { type: "sub", text: "" } },
+  { label: "Red note", value: { type: "note", text: "" } },
+  { label: "Bullet list", value: { type: "list", items: [""] } },
+  { label: "Numbered list", value: { type: "list", items: [""], ordered: true } },
+];
+const STEP_TEMPLATE = (): Template[] => [{ label: "Step", value: { id: `step-${Date.now().toString(36)}`, navTitle: "", title: "", items: [] } }];
 
 /** Content is a word-for-word copy of the Free Acne Consultancy call journey; edit it in the JSON file. */
 type Part = { t: string; mark?: boolean };
@@ -178,12 +190,13 @@ function AcneConsultancyPage() {
             <ChevronRight className="size-3.5" />
             <span className="text-sidebar-foreground">{data.label}</span>
           </nav>
-          <p className="text-xs uppercase tracking-widest text-sidebar-primary">{data.kicker}</p>
+          <p className="text-xs uppercase tracking-widest text-sidebar-primary">{data.kicker}<EditableValue docKey="consultancy" path={["kicker"]} value={data.kicker} scope={SCOPE} label="Small heading" /></p>
           <h1 className="mt-1 flex items-center gap-3 font-display text-3xl font-bold tracking-tight md:text-5xl">
             <Stethoscope className="size-9 shrink-0 text-gold" />
             {data.title}
+            <EditableValue docKey="consultancy" path={["title"]} value={data.title} scope={SCOPE} label="Page title" className="text-base" />
           </h1>
-          <p className="mt-2 text-sidebar-muted">{data.subtitle}</p>
+          <p className="mt-2 text-sidebar-muted">{data.subtitle}<EditableValue docKey="consultancy" path={["subtitle"]} value={data.subtitle} scope={SCOPE} label="Subtitle" /></p>
         </div>
       </header>
 
@@ -217,7 +230,8 @@ function AcneConsultancyPage() {
 
         <div className="animate-rise min-w-0 space-y-6">
           {data.steps.map((s, i) => (
-            <section key={s.id} id={s.id} className="scroll-mt-20 rounded-2xl border border-border bg-card p-5 shadow-card md:p-8">
+            <EditableItem key={s.id} docKey="consultancy" listPath={["steps"]} list={data.steps} index={i} scope={SCOPE} label={`Step ${i + 1}`} only={["title", "navTitle"]} templates={STEP_TEMPLATE}>
+            <section id={s.id} className="scroll-mt-20 rounded-2xl border border-border bg-card p-5 shadow-card md:p-8">
               <div className="mb-5 flex items-center gap-3">
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary font-semibold text-primary-foreground">
                   {i + 1}
@@ -226,10 +240,14 @@ function AcneConsultancyPage() {
               </div>
               <div className="space-y-4 leading-relaxed">
                 {s.items.map((it, k) => (
-                  <ItemView key={k} item={it} />
+                  <EditableItem key={k} docKey="consultancy" listPath={["steps", i, "items"]} list={s.items} index={k} scope={SCOPE} label={`${s.navTitle}`} templates={ITEM_TEMPLATES}>
+                    <ItemView item={it} />
+                  </EditableItem>
                 ))}
+                {!s.items.length && <AddToList docKey="consultancy" listPath={["steps", i, "items"]} list={s.items} scope={SCOPE} label="Content" templates={ITEM_TEMPLATES} />}
               </div>
             </section>
+            </EditableItem>
           ))}
         </div>
       </div>

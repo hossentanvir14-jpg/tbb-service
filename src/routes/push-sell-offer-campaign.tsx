@@ -6,7 +6,15 @@ import { OfferPageHeader, revealOffer } from "@/components/offers/OfferPageHeade
 import { OfferSearchDialog } from "@/components/offers/OfferSearchDialog";
 import { offers } from "@/lib/push-sell";
 import { home, SITE_NAME } from "@/lib/site";
-import { usePushSell, useSiteContent } from "@/components/cms/CmsProvider";
+import { useCmsBundle, usePushSell, useSiteContent } from "@/components/cms/CmsProvider";
+import { AddToList, EditableItem, EditableValue } from "@/components/cms/Editable";
+import type { Offer } from "@/lib/push-sell";
+
+const SCOPE = "push-sell-offer-campaign";
+const offerTemplate = (list: Offer[]) => () => {
+  const n = Math.max(0, ...list.map((o) => Number(o.id.replace(/\D/g, "")) || 0)) + 1;
+  return [{ label: "Offer", value: { id: `offer-${String(n).padStart(2, "0")}`, name: "", nameBn: "", details: [{ label: "Products", value: "" }], benefit: "", regular: "", final: "" } }];
+};
 import { searchIn } from "@/lib/push-sell";
 
 const TITLE = `${home.pushSellCampaign.label} — ${SITE_NAME}`;
@@ -29,6 +37,8 @@ export const Route = createFileRoute("/push-sell-offer-campaign")({
 function CampaignPage() {
   const { offers } = usePushSell();
   const { home } = useSiteContent();
+  const rawOffers = (useCmsBundle()["push-sell"] as unknown as { offers: Offer[] }).offers;
+  const rawLabel = (useCmsBundle().site as unknown as { home: { pushSellCampaign: { label: string } } }).home.pushSellCampaign;
   const [searchOpen, setSearchOpen] = useState(false);
   const [highlight, setHighlight] = useState<string | null>(null);
   // Portal search links to a single offer as /push-sell-offer-campaign#offer-NN.
@@ -40,11 +50,15 @@ function CampaignPage() {
     <article className="pb-16">
       <OfferPageHeader title={home.pushSellCampaign.label} count={offers.length} onSearch={() => setSearchOpen(true)} />
       <div className="animate-rise mx-auto max-w-6xl px-5 pt-8 md:px-10">
+        <div className="mb-3 flex justify-end empty:hidden"><EditableValue path={["home", "pushSellCampaign"]} value={rawLabel} only={["label"]} scope={SCOPE} label="Campaign name" /></div>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {offers.map((o) => (
-            <OfferCard key={o.id} offer={o} highlighted={highlight === o.id} copyable />
+            <EditableItem key={o.id} docKey="push-sell" listPath={["offers"]} list={rawOffers} index={rawOffers.indexOf(o)} scope={SCOPE} label={`Offer ${o.name}`} templates={offerTemplate(rawOffers)}>
+              <OfferCard offer={o} highlighted={highlight === o.id} copyable />
+            </EditableItem>
           ))}
         </div>
+        {!offers.length && <AddToList docKey="push-sell" listPath={["offers"]} list={rawOffers} scope={SCOPE} label="Offer" templates={offerTemplate(rawOffers)} />}
       </div>
       <OfferSearchDialog open={searchOpen} onOpenChange={setSearchOpen} onPick={(id) => revealOffer(id, setHighlight)} config={{search:(q,s)=>searchIn(offers,q,s),scopes:[{value:"all",label:"Search Offers"},{value:"product",label:"Search by Product Name"},{value:"combo",label:"Search by Offer Name"},{value:"type",label:"Search by Offer Type"}],placeholder:"Search offers, products or keywords...",description:"Search Push-Sell offers",hint:"",emptyHint:"Try another product name or offer type."}} />
     </article>
