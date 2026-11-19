@@ -9,6 +9,7 @@ import { useCmsBundle, useSiteContent } from "@/components/cms/CmsProvider";
 import { AddToList, EditableItem, type Template } from "@/components/cms/Editable";
 import { InlineList, InlineText } from "@/components/cms/InlineEdit";
 import { useEditMode } from "@/components/cms/EditMode";
+import { ImageControls } from "@/components/cms/ImageControls";
 import type { CmsPath } from "@/lib/cms-patch";
 
 const SCOPE = "acne-free-consultancy";
@@ -163,8 +164,9 @@ function ItemView({ item, path }: { item: Item; path: CmsPath }): ReactNode {
       return (
         <div className="grid gap-5 sm:grid-cols-2">
           {item.items.map((p, i) => (
-            <figure key={p.name} className="overflow-hidden rounded-xl border border-border bg-muted">
-              <img src={imageUrl(p.image)} alt={p.name} className="aspect-square w-full object-cover" loading="lazy" />
+            <figure key={p.name} className="relative overflow-hidden rounded-xl border border-border bg-muted">
+              {imageUrl(p.image) ? <img src={imageUrl(p.image)} alt={p.name} className="aspect-square w-full object-cover" loading="lazy" /> : <div className="aspect-square w-full" />}
+              <ImageControls imageKey={p.image} label={p.name} />
               <figcaption className="p-3 text-center font-semibold">{T(["items", i, "name"], p.name, "Product name", false)}</figcaption>
             </figure>
           ))}

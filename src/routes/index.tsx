@@ -1,3 +1,4 @@
+import { ImageControls } from "@/components/cms/ImageControls";
 import { createFileRoute, Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -290,6 +291,7 @@ function Index() {
   return (
     <div className="pb-16">
       <section className="relative overflow-hidden bg-forest text-primary-foreground">
+        <ImageControls settingKey="hero" label="Home banner" superOnly />
         <img
           src={String(settings.hero || heroImage)}
           alt=""

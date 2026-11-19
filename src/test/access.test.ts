@@ -33,3 +33,14 @@ describe("Users & Access rules", () => {
     expect(pageArea({ slug: "non-voice-sop", kind: "sop" })).toBe("edit_scripts");
   });
 });
+
+import { canManageImages } from "@/lib/access";
+describe("image management", () => {
+  it("only Super Admin and Admin can replace or delete images", () => {
+    expect(canManageImages("super_admin")).toBe(true);
+    expect(canManageImages("content_admin")).toBe(true);
+    expect(canManageImages("editor")).toBe(false);
+    expect(canManageImages("viewer")).toBe(false);
+    expect(canManageImages(null)).toBe(false);
+  });
+});

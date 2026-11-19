@@ -14,7 +14,7 @@ function Brand() {
   const { logoUrl, SITE_NAME } = useSiteContent();
   return (
     <Link to="/" className="flex items-center gap-3">
-      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-sidebar-foreground shadow-card">
+      <span className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-sidebar-foreground shadow-card">
         {logoUrl && <img src={logoUrl} alt="পাইকারিঘর" className="size-9 object-contain" />}
       </span>
       <span className="leading-tight">

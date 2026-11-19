@@ -64,3 +64,8 @@ export function canEditDocument(role: AccessRole | null, perms: readonly string[
   if (key === "consultancy") return perms.includes("edit_consultancy");
   return key === "assets";
 }
+
+/** Picture Replace/Delete controls: Super Admin and Admin only (Editors and Viewers can only view images). */
+export function canManageImages(role: AccessRole | null | undefined) {
+  return role === "super_admin" || role === "content_admin";
+}

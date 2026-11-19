@@ -21,6 +21,7 @@ export default defineConfig({
     optimizeDeps: {
       include: [
         "@radix-ui/react-dialog",
+        "@radix-ui/react-alert-dialog",
         "class-variance-authority",
         "clsx",
         "tailwind-merge",

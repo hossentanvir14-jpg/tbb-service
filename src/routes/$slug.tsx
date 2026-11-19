@@ -1,3 +1,4 @@
+import { ImageControls } from "@/components/cms/ImageControls";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 
@@ -67,12 +68,15 @@ function PageView() {
               <TitleEdit page={page} />
             </h1>
           </div>
-          {photo && (
-            <img
+          {page.photo && (
+            <div className="relative hidden shrink-0 sm:block">
+            {photo && <img
               src={photo}
               alt={page.title}
-              className="hidden size-36 shrink-0 rotate-2 rounded-2xl border-4 border-sidebar-primary/40 object-cover shadow-lift sm:block md:size-48"
-            />
+              className="size-36 rotate-2 rounded-2xl border-4 border-sidebar-primary/40 object-cover shadow-lift sm:block md:size-48"
+            />}
+            <ImageControls imageKey={page.photo} label={`${page.title} photo`} />
+            </div>
           )}
         </div>
       </header>

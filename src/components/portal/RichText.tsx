@@ -1,3 +1,4 @@
+import { ImageControls } from "@/components/cms/ImageControls";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -107,8 +108,9 @@ function ImageBlock({ src }: { src: string }) {
   const meta = imageMeta(src);
   if (!url) return null;
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl border border-border bg-muted shadow-card">
+    <a href={url} target="_blank" rel="noopener noreferrer" className="relative block overflow-hidden rounded-xl border border-border bg-muted shadow-card">
       <img src={url} alt={meta?.alt ?? ""} loading="lazy" className={cn("h-auto w-full transition-transform duration-500 hover:scale-[1.02]", meta?.fit === "contain" ? "object-contain" : "object-cover", meta?.position === "top" ? "object-top" : meta?.position === "bottom" ? "object-bottom" : meta?.position === "left" ? "object-left" : meta?.position === "right" ? "object-right" : "object-center")} />
+      <ImageControls imageKey={src} label={src} />
     </a>
   );
 }
