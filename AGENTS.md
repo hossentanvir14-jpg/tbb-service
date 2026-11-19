@@ -54,4 +54,4 @@ use the editor.
 
 - The admin sign-in page remembers only the last signed-in admin email in localStorage (`pkg-admin-email`) and asks just for the password; passwords are never stored. Why: user wants password-only repeat sign-in without weakening authentication.
 - Users & Access: roles in `user_roles`, per-user status/permissions in `cms_user_access`; SQL (`cms_has_perm`, `cms_doc_area`, `cms_manage_user`) is the authority and `src/lib/access.ts` mirrors it for UI/tests. Why: backend-enforced permissions per content area.
-- Picture Replace/Delete uses `ImageControls` in Edit Mode (Super Admin/Admin only, `canManageImages`): it uploads to the private media bucket and publishes via `cms_patch` on the assets entry (or settings URL), so every placement updates and History can restore; delete sets the url to empty. Why: one keyed image record per picture.
+- Picture Replace/Delete: `ImageControls` (Super/Content Admin) uploads then `cms_patch`es the assets entry; empty url = deleted. Why: one keyed record per picture, History restores.
