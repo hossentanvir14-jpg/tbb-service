@@ -290,8 +290,7 @@ function Index() {
   }, [hash]);
   return (
     <div className="pb-16">
-      <section className="relative overflow-hidden bg-forest text-primary-foreground">
-        <ImageControls settingKey="hero" label="Home banner" superOnly />
+      <section className="group/img relative overflow-hidden bg-forest text-primary-foreground">
         <img
           src={String(settings.hero || heroImage)}
           alt=""
@@ -321,6 +320,7 @@ function Index() {
             <span className="hidden shrink-0 rounded-lg bg-primary px-3 py-1 text-sm font-medium text-primary-foreground sm:inline">Search</span>
           </button>
         </div>
+        <ImageControls settingKey="hero" label="Home banner" superOnly placement="bottom" />
       </section>
 
       <div className="mx-auto max-w-6xl space-y-14 px-5 pt-10 md:px-10">

@@ -69,7 +69,7 @@ function PageView() {
             </h1>
           </div>
           {page.photo && (
-            <div className="relative shrink-0 self-start sm:self-auto">
+            <div className="group/img relative shrink-0 self-start sm:self-auto">
             {photo && <img
               src={photo}
               alt={page.title}

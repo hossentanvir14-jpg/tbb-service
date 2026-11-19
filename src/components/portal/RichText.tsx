@@ -109,7 +109,7 @@ function ImageBlock({ src }: { src: string }) {
   const meta = imageMeta(src);
   if (!url) return null;
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer" className="relative block overflow-hidden rounded-xl border border-border bg-muted shadow-card">
+    <a href={url} target="_blank" rel="noopener noreferrer" className="group/img relative block overflow-hidden rounded-xl border border-border bg-muted shadow-card">
       <img src={url} alt={meta?.alt ?? ""} loading="lazy" className={cn("h-auto w-full transition-transform duration-500 hover:scale-[1.02]", meta?.fit === "contain" ? "object-contain" : "object-cover", meta?.position === "top" ? "object-top" : meta?.position === "bottom" ? "object-bottom" : meta?.position === "left" ? "object-left" : meta?.position === "right" ? "object-right" : "object-center")} />
       <ImageControls imageKey={src} label={src} />
     </a>
@@ -208,7 +208,7 @@ function SectionPictures({ keys }: { keys: string[] }) {
   return (
     <div className="mt-3 grid gap-3 sm:grid-cols-2">
       {keys.map((k) => (
-        <div key={k} className="relative min-h-24 overflow-hidden rounded-xl border border-dashed border-border bg-muted">
+        <div key={k} className="group/img relative min-h-24 overflow-hidden rounded-xl border border-dashed border-border bg-muted">
           {imageUrl(k) ? <img src={imageUrl(k)} alt="" className="h-auto w-full" loading="lazy" /> : <p className="p-4 pt-14 text-sm text-muted-foreground">Image deleted</p>}
           <ImageControls imageKey={k} label={k} />
         </div>

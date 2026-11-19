@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCmsBundle } from "./CmsProvider";
 import { useEditMode } from "./EditMode";
 import { canManageImages } from "@/lib/access";
+import { cn } from "@/lib/utils";
 
 const MAX = 10 * 1024 * 1024;
 const ACCEPT = "image/jpeg,image/jpg,image/png,image/webp,image/gif";
@@ -32,7 +33,7 @@ async function uploadImage(file: File) {
  * `imageKey` targets an entry of the assets document; `settingKey` targets a URL stored in settings (e.g. hero).
  * Place inside a positioned (`relative`) parent.
  */
-export function ImageControls({ imageKey, settingKey, label, superOnly }: { imageKey?: string; settingKey?: string; label: string; superOnly?: boolean }) {
+export function ImageControls({ imageKey, settingKey, label, superOnly, placement = "top" }: { imageKey?: string; settingKey?: string; label: string; superOnly?: boolean; placement?: "top" | "bottom" }) {
   const { active, role, patch, hasPending } = useEditMode();
   const bundle = useCmsBundle();
   const input = useRef<HTMLInputElement>(null);
@@ -64,7 +65,12 @@ export function ImageControls({ imageKey, settingKey, label, superOnly }: { imag
     finally { setBusy(false); setConfirm(false); }
   }
   return (
-    <div className="absolute end-2 top-2 z-20 flex max-w-[calc(100%-1rem)] flex-wrap justify-end gap-1.5" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+    <div className={cn(
+      "absolute end-2 z-20 flex max-w-[calc(100%-1rem)] flex-wrap justify-end gap-1.5 transition-opacity",
+      placement === "bottom" ? "bottom-2" : "top-2",
+      // Shown only while this picture is hovered or a control is focused; always shown on touch screens (no hover).
+      !busy && !confirm && "pointer-events-none opacity-0 group-hover/img:pointer-events-auto group-hover/img:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100",
+    )} onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
       {/* stopPropagation: the wrapper's preventDefault would otherwise cancel the native file picker */}
       <input ref={input} type="file" accept={ACCEPT + ",.jpg,.jpeg,.png,.webp,.gif"} className="hidden" onClick={(e) => e.stopPropagation()} onChange={(e) => void onFile(e.target.files?.[0])} />
       <Button size="sm" variant="secondary" disabled={busy} title="Replace Image" className="h-8 shadow-card" onClick={() => input.current?.click()}>{busy ? <Loader2 className="animate-spin" /> : <ImageUp />}<span className="max-sm:sr-only">{busy ? "Uploading…" : "Replace Image"}</span></Button>
