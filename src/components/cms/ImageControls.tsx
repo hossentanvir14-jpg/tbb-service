@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ImageUp, Trash2 } from "lucide-react";
+import { ImageUp, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -9,10 +9,11 @@ import { useEditMode } from "./EditMode";
 import { canManageImages } from "@/lib/access";
 
 const MAX = 10 * 1024 * 1024;
+const ACCEPT = "image/jpeg,image/jpg,image/png,image/webp,image/gif";
 
 /** Uploads an image into the private media library and returns its public (reference-gated) URL. */
 async function uploadImage(file: File) {
-  if (!file.type.startsWith("image/")) throw new Error("Please choose an image file");
+  if (!ACCEPT.split(",").includes(file.type)) throw new Error("Please choose a JPG, PNG, WEBP or GIF image");
   if (file.size > MAX) throw new Error("Images must be 10 MB or smaller");
   const path = crypto.randomUUID() + "-" + file.name.replace(/[^a-z0-9._-]/gi, "_");
   const bmp = await createImageBitmap(file);
@@ -51,8 +52,9 @@ export function ImageControls({ imageKey, settingKey, label, superOnly }: { imag
   async function onFile(file?: File) {
     if (!file) return;
     setBusy(true);
-    try { await apply(await uploadImage(file), "Replaced image"); toast.success("Image replaced everywhere it is used"); }
-    catch (e) { toast.error(e instanceof Error ? e.message : "Upload failed"); }
+    const t = toast.loading("Uploading image…");
+    try { await apply(await uploadImage(file), "Replaced image"); toast.success("Image replaced everywhere it is used", { id: t }); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Upload failed — the previous image was kept", { id: t }); }
     finally { setBusy(false); if (input.current) input.current.value = ""; }
   }
   async function onDelete() {
@@ -63,8 +65,9 @@ export function ImageControls({ imageKey, settingKey, label, superOnly }: { imag
   }
   return (
     <div className="absolute end-2 top-2 z-20 flex max-w-[calc(100%-1rem)] flex-wrap justify-end gap-1.5" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
-      <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
-      <Button size="sm" variant="secondary" disabled={busy} title="Replace Image" className="h-8 shadow-card" onClick={() => input.current?.click()}><ImageUp /><span className="max-sm:sr-only">Replace Image</span></Button>
+      {/* stopPropagation: the wrapper's preventDefault would otherwise cancel the native file picker */}
+      <input ref={input} type="file" accept={ACCEPT + ",.jpg,.jpeg,.png,.webp,.gif"} className="hidden" onClick={(e) => e.stopPropagation()} onChange={(e) => void onFile(e.target.files?.[0])} />
+      <Button size="sm" variant="secondary" disabled={busy} title="Replace Image" className="h-8 shadow-card" onClick={() => input.current?.click()}>{busy ? <Loader2 className="animate-spin" /> : <ImageUp />}<span className="max-sm:sr-only">{busy ? "Uploading…" : "Replace Image"}</span></Button>
       <Button size="sm" variant="destructive" disabled={busy} title="Delete Image" className="h-8 shadow-card" onClick={() => setConfirm(true)}><Trash2 /><span className="max-sm:sr-only">Delete Image</span></Button>
       <AlertDialog open={confirm} onOpenChange={setConfirm}>
         <AlertDialogContent>
