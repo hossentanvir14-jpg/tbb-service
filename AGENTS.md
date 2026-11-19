@@ -54,5 +54,5 @@ use the editor.
 
 - The admin sign-in page remembers only the last signed-in admin email in localStorage (`pkg-admin-email`) and asks just for the password; passwords are never stored. Why: user wants password-only repeat sign-in without weakening authentication.
 - Users & Access: roles in `user_roles`, per-user status/permissions in `cms_user_access`; SQL (`cms_has_perm`, `cms_doc_area`, `cms_manage_user`) is the authority and `src/lib/access.ts` mirrors it for UI/tests. Why: backend-enforced permissions per content area.
-- Images: `ImageControls` (Super/Content Admin) patch the assets entry; empty url = deleted.
-- Link-button columns (e.g. All Portal Link) get Edit/Add/Delete in Edit Mode via `LinkControls.tsx` (Super/Content Admin), saved immediately with `cms_patch`; addresses validated by `src/lib/links.ts`. Why: portal URLs change without code edits.
+- `ImageControls` patch the assets entry; empty url = deleted.
+- Link-button columns get Edit/Add/Delete in Edit Mode (`LinkControls.tsx`, Super/Content Admin), saved via `cms_patch`. Why: URLs change without code.
