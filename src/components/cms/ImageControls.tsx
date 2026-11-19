@@ -62,10 +62,10 @@ export function ImageControls({ imageKey, settingKey, label, superOnly }: { imag
     finally { setBusy(false); setConfirm(false); }
   }
   return (
-    <div className="absolute end-2 top-2 z-20 flex gap-1.5" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+    <div className="absolute end-2 top-2 z-20 flex max-w-[calc(100%-1rem)] flex-wrap justify-end gap-1.5" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
       <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
-      <Button size="sm" variant="secondary" disabled={busy} className="h-8 shadow-card" onClick={() => input.current?.click()}><ImageUp />Replace Image</Button>
-      <Button size="sm" variant="destructive" disabled={busy} className="h-8 shadow-card" onClick={() => setConfirm(true)}><Trash2 />Delete Image</Button>
+      <Button size="sm" variant="secondary" disabled={busy} title="Replace Image" className="h-8 shadow-card" onClick={() => input.current?.click()}><ImageUp /><span className="max-sm:sr-only">Replace Image</span></Button>
+      <Button size="sm" variant="destructive" disabled={busy} title="Delete Image" className="h-8 shadow-card" onClick={() => setConfirm(true)}><Trash2 /><span className="max-sm:sr-only">Delete Image</span></Button>
       <AlertDialog open={confirm} onOpenChange={setConfirm}>
         <AlertDialogContent>
           <AlertDialogHeader>

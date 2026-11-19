@@ -69,11 +69,11 @@ function PageView() {
             </h1>
           </div>
           {page.photo && (
-            <div className="relative hidden shrink-0 sm:block">
+            <div className="relative shrink-0 self-start sm:self-auto">
             {photo && <img
               src={photo}
               alt={page.title}
-              className="size-36 rotate-2 rounded-2xl border-4 border-sidebar-primary/40 object-cover shadow-lift sm:block md:size-48"
+              className="hidden size-36 rotate-2 rounded-2xl border-4 border-sidebar-primary/40 object-cover shadow-lift sm:block md:size-48"
             />}
             <ImageControls imageKey={page.photo} label={`${page.title} photo`} />
             </div>

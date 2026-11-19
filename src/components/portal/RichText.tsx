@@ -131,7 +131,15 @@ export function ResourceButton({ label, href }: { label: string; href: string })
 export function Blocks({ blocks, copyable = false, edit }: { blocks: Block[]; copyable?: boolean; edit?: BlockListEdit | undefined }) {
   const { active } = useEditMode();
   const { imageUrl } = useSiteContent();
-  if (active && edit) return <InlineBlocks blocks={blocks} path={edit.path} scope={edit.scope} label={edit.label} imageUrl={imageUrl} />;
+  if (active && edit) {
+    const pics = blocks.flatMap((b) => (b.type === "image" ? [b.src] : []));
+    return (
+      <>
+        <InlineBlocks blocks={blocks} path={edit.path} scope={edit.scope} label={edit.label} imageUrl={imageUrl} />
+        {pics.length > 0 && <SectionPictures keys={pics} />}
+      </>
+    );
+  }
   const out: ReactNode[] = [];
   let i = 0;
   while (i < blocks.length) {
@@ -188,4 +196,19 @@ export function Blocks({ blocks, copyable = false, edit }: { blocks: Block[]; co
     i++;
   }
   return <div className="space-y-3">{out}</div>;
+}
+
+/** Edit Mode only: the pictures of a text section, each with Replace / Delete controls. */
+function SectionPictures({ keys }: { keys: string[] }) {
+  const { imageUrl } = useSiteContent();
+  return (
+    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      {keys.map((k) => (
+        <div key={k} className="relative min-h-24 overflow-hidden rounded-xl border border-dashed border-border bg-muted">
+          {imageUrl(k) ? <img src={imageUrl(k)} alt="" className="h-auto w-full" loading="lazy" /> : <p className="p-4 pt-14 text-sm text-muted-foreground">Image deleted</p>}
+          <ImageControls imageKey={k} label={k} />
+        </div>
+      ))}
+    </div>
+  );
 }
