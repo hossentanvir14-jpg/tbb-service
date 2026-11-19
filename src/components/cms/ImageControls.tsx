@@ -69,7 +69,7 @@ export function ImageControls({ imageKey, settingKey, label, superOnly, placemen
       "absolute end-2 z-20 flex max-w-[calc(100%-1rem)] flex-wrap justify-end gap-1.5 transition-opacity",
       placement === "bottom" ? "bottom-2" : "top-2",
       // Shown only while this picture is hovered or a control is focused; always shown on touch screens (no hover).
-      !busy && !confirm && "pointer-events-none opacity-0 group-hover/img:pointer-events-auto group-hover/img:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100",
+      !busy && !confirm && "opacity-0 group-hover/img:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100",
     )} onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
       {/* stopPropagation: the wrapper's preventDefault would otherwise cancel the native file picker */}
       <input ref={input} type="file" accept={ACCEPT + ",.jpg,.jpeg,.png,.webp,.gif"} className="hidden" onClick={(e) => e.stopPropagation()} onChange={(e) => void onFile(e.target.files?.[0])} />
