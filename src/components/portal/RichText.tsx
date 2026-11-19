@@ -8,6 +8,7 @@ import { isInternal, segmentsText, type Block, type Segment, type Tone } from "@
 import { useSiteContent } from "@/components/cms/CmsProvider";
 import { useEditMode, type BlockListEdit } from "@/components/cms/EditMode";
 import { InlineBlocks } from "@/components/cms/InlineEdit";
+import { LinkColumn } from "@/components/cms/LinkControls";
 
 const TONE_CLASS: Record<Tone, string> = {
   red: "text-tone-red",
@@ -131,6 +132,9 @@ export function ResourceButton({ label, href }: { label: string; href: string })
 export function Blocks({ blocks, copyable = false, edit }: { blocks: Block[]; copyable?: boolean; edit?: BlockListEdit | undefined }) {
   const { active } = useEditMode();
   const { imageUrl } = useSiteContent();
+  if (active && edit && blocks.length > 0 && blocks.every((b) => b.type === "button")) {
+    return <LinkColumn blocks={blocks as Extract<Block, { type: "button" }>[]} edit={edit} />;
+  }
   if (active && edit) {
     const pics = blocks.flatMap((b) => (b.type === "image" ? [b.src] : []));
     return (
