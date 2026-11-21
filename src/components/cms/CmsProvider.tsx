@@ -6,6 +6,7 @@ import { publishedDocuments } from "@/lib/cms.functions";
 import type { DocumentKey, Value } from "@/lib/cms-model";
 import type { HomeData, SitePage } from "@/lib/site";
 import type { Offer } from "@/lib/push-sell";
+import { normalizeDelivery, type DeliveryConfig } from "@/lib/delivery";
 
 export const contentQuery = queryOptions({queryKey:["cms","published"],queryFn:()=>publishedDocuments(),staleTime:15_000,refetchInterval:30_000});
 type Bundle=Record<DocumentKey,Value>;
@@ -51,3 +52,5 @@ export function useSiteContent(){
   return {home,pages,getPage:(slug:string)=>pages.find(p=>p.slug===slug),imageUrl,imageMeta:(key:string)=>assets[key],logoUrl:imageUrl(String(settings.logo??"site-logo")),SITE_NAME:String(settings.name),settings};
 }
 export function usePushSell(){ const b=useCmsBundle();const d=b["push-sell"] as unknown as {title:string;offers:(Offer & {hidden?:boolean})[]};return {...d,offers:d.offers.filter(o=>!o.hidden)}; }
+/** Central delivery config (charges, area lists, HIAN Select police stations, notice). */
+export function useDelivery(): DeliveryConfig { const b=useCmsBundle(); return useMemo(()=>normalizeDelivery(b.delivery),[b.delivery]); }

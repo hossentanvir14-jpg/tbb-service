@@ -50,6 +50,13 @@
       "when": 1794857372977,
       "tag": "0006_users_access_management",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795263757242,
+      "tag": "0007_delivery_config_permission",
+      "breakpoints": true
     }
   ]
 }

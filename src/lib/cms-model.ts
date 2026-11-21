@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export type CmsRole = "super_admin" | "content_admin" | "editor" | "viewer";
 export type Value = null | string | number | boolean | Value[] | { [key: string]: Value };
-export const documentKeys = ["site", "push-sell", "consultancy", "assets", "settings"] as const;
+export const documentKeys = ["site", "push-sell", "consultancy", "delivery", "assets", "settings"] as const;
 export type DocumentKey = typeof documentKeys[number];
 const segment = z.object({ t: z.string(), b: z.number().optional(), c: z.enum(["red", "green", "blue", "violet", "maroon"]).optional(), h: z.string().optional() }).passthrough();
 const block = z.discriminatedUnion("type", [
@@ -39,6 +39,10 @@ export function validateDocument(key: DocumentKey, value: unknown): Value {
     if(new Set(parsed.offers.map(o=>o.id)).size!==parsed.offers.length) throw new Error("Offer IDs must be unique");
   } else if(key === "consultancy") {
     z.object({label:z.string(),title:z.string(),kicker:z.string(),subtitle:z.string(),steps:z.array(z.object({id:z.string(),title:z.string(),navTitle:z.string(),items:z.array(z.object({type:z.enum(["script","sub","note","empty","p","rich","list","table","routine","products","price"])}).passthrough())}).passthrough())}).passthrough().parse(value);
+  } else if(key === "delivery") {
+    const entries=z.array(z.string().max(300)).max(500);
+    const cat=z.object({label:z.string(),short:z.string(),charge:z.string().regex(/^\s*৳?\s*\d+(\.\d+)?\s*$/,"Delivery charge must be a number"),time:z.string(),bn:z.string()}).passthrough();
+    z.object({title:z.string(),categories:z.object({inside:cat,suburb:cat,outside:cat}).passthrough(),northAreas:entries,southAreas:entries,suburbAreas:entries,otherNote:z.string(),hianThanas:entries,notice:z.object({title:z.string(),body:z.string(),listTitle:z.string(),thanas:entries,link:z.string()}).passthrough()}).passthrough().parse(value);
   } else if(key === "assets") {
     z.record(z.object({url:z.string(),alt:z.string().optional(),fit:z.enum(["cover","contain"]).optional(),position:z.enum(["center","top","bottom","left","right"]).optional()}).passthrough()).parse(value);
   } else z.object({name:z.string().min(1),description:z.string(),language:z.enum(["bn","en"]),logo:z.string(),favicon:z.string(),brandColors:z.record(z.string().regex(/^#[0-9a-fA-F]{6}$/))}).passthrough().parse(value);

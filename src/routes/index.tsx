@@ -14,6 +14,7 @@ import {
   LogIn,
   LogOut,
   Globe,
+  PackageCheck,
   Phone,
   Search,
   Sparkles,
@@ -32,7 +33,8 @@ import { categoryId } from "@/lib/portal-search";
 import { offers } from "@/lib/push-sell";
 import { getPage, home, imageUrl, isInternal, pages, SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { useSiteContent, usePushSell, contentQuery, useCmsBundle } from "@/components/cms/CmsProvider";
+import { useSiteContent, usePushSell, contentQuery, useCmsBundle, useDelivery } from "@/components/cms/CmsProvider";
+import type { LucideIcon } from "lucide-react";
 import { AddToList, EditableItem, LinkScope } from "@/components/cms/Editable";
 import { InlineText } from "@/components/cms/InlineEdit";
 import type { ReactNode } from "react";
@@ -138,9 +140,12 @@ function PortalCard({
   wide = false,
   tinted = false,
   glass,
+  icon,
 }: {
   label: ReactNode;
   href: string;
+  /** Overrides the icon picked from the destination page. */
+  icon?: LucideIcon;
   wide?: boolean;
   tinted?: boolean;
   /** Premium solid slab style for the two Break Portal links. */
@@ -149,7 +154,7 @@ function PortalCard({
   const { getPage } = useSiteContent();
   const external = !isInternal(href);
   const page = external ? undefined : getPage(href.slice(1));
-  const Icon = wide ? Coffee : page ? KIND_ICON[page.kind] : Globe;
+  const Icon = icon ?? (wide ? Coffee : page ? KIND_ICON[page.kind] : Globe);
   if (glass) {
     return (
       <SmartLink
@@ -278,9 +283,13 @@ function Index() {
   const cardLabel = (k: "courierCheck" | "special" | "pushSellCampaign" | "acneConsultancy" | "breakPortal" | "upSellBreakPortal") =>
     raw[k] ? <InlineText path={["home", k, "label"]} value={raw[k]!.label} scope="home" label={`${raw[k]!.label} card`} /> : home[k].label;
   // The original homepage shows the "Non-Voice Order Cancel Guideline" button twice; show it once.
-  const resources = home.resources.filter(
+  const allResources = home.resources.filter(
     (r, i, arr) => arr.findIndex((x) => x.label === r.label && x.href === r.href) === i,
   );
+  // "Our Official Website Link" sits in its own row beside the Delivery Charges card.
+  const official = allResources.find((r) => /^https?:\/\/(www\.)?paikarighor\./i.test(r.href)) ?? allResources.find((r) => /official website/i.test(r.label));
+  const resources = allResources.filter((r) => r !== official);
+  const delivery = useDelivery();
   const [searchOpen, setSearchOpen] = useState(false);
   const [highlight, setHighlight] = useState<string | null>(null);
   // Search results for a category land here as /#category-hair.
@@ -357,6 +366,14 @@ function Index() {
                 <PortalCard label={<InlineText path={["home", "resources", raw.resources.indexOf(r), "label"]} value={r.label} scope="home" label="Portal link" />} href={r.href} tinted />
               </EditableItem>
             ))}
+          </div>
+          <div className="mt-3 grid auto-rows-fr gap-3 md:mt-4 md:grid-cols-2 md:gap-4">
+            {official && (
+              <EditableItem listPath={["home", "resources"]} list={raw.resources} index={raw.resources.indexOf(official)} scope="home" label="Portal link" links templates={LINK_TEMPLATE} className="h-full">
+                <PortalCard label={<InlineText path={["home", "resources", raw.resources.indexOf(official), "label"]} value={official.label} scope="home" label="Portal link" />} href={official.href} tinted />
+              </EditableItem>
+            )}
+            <PortalCard label={<InlineText docKey="delivery" path={["title"]} value={delivery.title} scope="delivery-charges" label="Delivery Charges card" />} href="/delivery-charges" tinted icon={PackageCheck} />
           </div>
           <Link
             to="/delivery-courier-check"

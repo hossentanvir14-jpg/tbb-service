@@ -1,12 +1,13 @@
 import { useServerFn } from "@tanstack/react-start";
-import { CircleCheck, Check, Copy, ExternalLink, Loader2, MapPin, Search, Square, Truck } from "lucide-react";
+import { Check, Copy, ExternalLink, Loader2, MapPin, Search, Square, Truck } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { thanasInResult, type CourierResult } from "@/lib/courier";
+import { thanasInResult } from "@/lib/courier";
+import type { DeliveryResult } from "@/lib/delivery";
+import { DeliveryResultCard } from "@/components/delivery/DeliveryBits";
 import { checkCourierAddress } from "@/lib/courier.functions";
-import { cn } from "@/lib/utils";
 
 /** Result card text per outcome — the courier itself always comes from the 19-thana rules. */
 const STATUS = {
@@ -25,6 +26,13 @@ const STATUS = {
     text: "text-tone-red",
   },
 } as const;
+/** Location Status label by how the place was identified. */
+const VERIFIED_BY = {
+  rules: "Verified — official area list",
+  ai: "Verified — AI web search",
+  map: "Verified — OpenStreetMap",
+  none: "Verified",
+} as const;
 const PATHAO_REASON =
   "ম্যাপের তথ্যে নির্ধারিত ১৯ থানার কোনোটিই স্পষ্টভাবে মেলেনি। পূর্ণ ঠিকানা ও থানার নাম দিন। নির্ধারিত ১৯টি থানার কোনোটিতে মেলেনি, তাই Pathao।";
 
@@ -32,7 +40,7 @@ export function CourierZoneChecker() {
   const check = useServerFn(checkCourierAddress);
   const [address, setAddress] = useState("");
   const [checked, setChecked] = useState("");
-  const [result, setResult] = useState<CourierResult | null>(null);
+  const [result, setResult] = useState<DeliveryResult | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -144,43 +152,17 @@ export function CourierZoneChecker() {
               <Truck className="size-14 opacity-30" />
             </div>
           )}
-          {result && result.courier === "Pathao" && (
+          {result && (
             <div className="space-y-4 break-words">
+              <DeliveryResultCard
+                courier={result.courier}
+                delivery={result.delivery}
+                thana={result.thana}
+                area={result.area}
+                verifiedLabel={VERIFIED_BY[result.via ?? "rules"]}
+              />
               <p>
-                <strong>Area/Thana:</strong> {result.thana ?? result.area}
-                {result.thana && result.area !== result.thana ? ` (${result.area})` : ""}
-              </p>
-              <div className={cn("rounded-xl border px-4 py-3", STATUS.Pathao.box)}>
-                <p className="font-display text-2xl font-bold">
-                  Courier: <span className="font-bold text-pathao">Pathao</span>
-                </p>
-              </div>
-              <p>
-                <strong>Reason:</strong> {PATHAO_REASON}
-              </p>
-            </div>
-          )}
-          {result && result.courier !== "Pathao" && (
-            <div className="space-y-4 break-words">
-              {(() => {
-                const st = STATUS[result.courier];
-                return (
-                  <div className={cn("space-y-1.5 rounded-xl border px-4 py-3", st.box)}>
-                    <p className={cn("flex items-center gap-2 text-sm font-semibold uppercase tracking-wide", st.text)}>
-                      <CircleCheck className="size-4" />
-                      {st.status}
-                    </p>
-                    <p className={cn("font-display text-2xl font-bold", st.text)}>{st.name}</p>
-                    <p className="font-medium">{st.message}</p>
-                  </div>
-                );
-              })()}
-              <p>
-                <strong>Detected Thana:</strong> {result.thana ?? result.area}
-                {result.thana && result.area !== result.thana ? ` (${result.area})` : ""}
-              </p>
-              <p>
-                <strong>Reason:</strong> {result.reason}
+                <strong>Reason:</strong> {result.courier === "Pathao" ? PATHAO_REASON : result.reason}
               </p>
 
               {thanas.length > 0 && (
@@ -197,7 +179,6 @@ export function CourierZoneChecker() {
                   ))}
                 </div>
               )}
-
             </div>
           )}
           {result && (
@@ -270,9 +251,14 @@ export function CourierZoneChecker() {
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(
-                      result.courier === "Pathao"
-                        ? `Area/Thana: ${result.thana ?? result.area}\nCourier: Pathao\nReason: ${PATHAO_REASON}`
-                        : `Thana: ${result.thana ?? result.area}\nCourier: ${STATUS[result.courier].name}\nReason: ${result.reason}`,
+                      [
+                        `Delivery Partner: ${STATUS[result.courier].name}`,
+                        `Delivery Charge: ${result.delivery.charge ?? "Needs More Information"}`,
+                        `Estimated Delivery: ${result.delivery.time ?? "—"}`,
+                        `Location Category: ${result.delivery.categoryLabel ?? "—"}`,
+                        `Detected Area / Thana: ${result.thana ?? result.area}`,
+                        `District: ${result.delivery.district ?? "—"}`,
+                      ].join("\n"),
                     );
                     setCopied(true);
                   } catch {

@@ -3,7 +3,7 @@ import { GatewayError, generateResponse } from "@lovable.dev/ai-gateway";
 import { findHianThana, HIAN_THANAS, matchAddress, pathaoDefault, type CourierResult, type CourierSource } from "./courier";
 
 /** No place found anywhere: the address names no HIAN Select thana, so it is Pathao. */
-const unplaced = (address: string): CourierResult => ({ ...pathaoDefault(address), sources: [] });
+const unplaced = (address: string): CourierResult => ({ ...pathaoDefault(address), sources: [], via: "none" });
 
 const PATHAO_FOUND = (area: string) => `${area} নির্ধারিত ১৯টি থানার বাইরে, তাই Pathao Courier।`;
 
@@ -46,8 +46,9 @@ async function geocode(address: string, query: string): Promise<CourierResult | 
     { title: `OpenStreetMap: ${p.display_name}`, url: `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=16/${p.lat}/${p.lon}` },
   ];
   const m = matchAddress(`${address}, ${p.display_name}`);
-  if (m) return { ...m, area: m.courier === "Hian Courier" ? m.area : area, sources };
-  return { area, thana: null, courier: "Pathao", reason: PATHAO_FOUND(area), sources };
+  const geo = p.display_name;
+  if (m) return { ...m, area: m.courier === "Hian Courier" ? m.area : area, sources, via: "map", geo };
+  return { area, thana: null, courier: "Pathao", reason: PATHAO_FOUND(area), sources, via: "map", geo };
 }
 
 /** Asks the AI (with web search) which police station an unknown address belongs to. */
@@ -63,7 +64,8 @@ export async function lookupWithAi(address: string): Promise<CourierResult> {
         "You identify the police station (থানা) of a Bangladesh delivery address. Search the web when unsure. " +
         `Hian Courier covers only these 19 police stations: ${thanaList}. ` +
         "Set hian_thana to the exact English name from that list when the address is inside one of them, otherwise an empty string. " +
-        "area_bn: the locality name in Bangla. thana_bn: the police station in Bangla, or empty if unknown. found: false if you cannot locate the place. " +
+        "area_bn: the locality name in Bangla. area_en: the locality name in English. thana_bn: the police station in Bangla, or empty if unknown. " +
+        "district_en: the district in English (e.g. Dhaka, Gazipur, Narayanganj, Chattogram), or empty if unknown. found: false if you cannot locate the place. " +
         "outside_certain: true only when you are sure the address is NOT inside any of those 19 police stations " +
         "(for example it is in another district); false when the address is too vague to tell (e.g. only 'Dhaka' or only 'Gazipur').",
       input: `Address: ${address}`,
@@ -78,11 +80,13 @@ export async function lookupWithAi(address: string): Promise<CourierResult> {
             properties: {
               found: { type: "boolean" },
               area_bn: { type: "string" },
+              area_en: { type: "string" },
               thana_bn: { type: "string" },
+              district_en: { type: "string" },
               hian_thana: { type: "string" },
               outside_certain: { type: "boolean" },
             },
-            required: ["found", "area_bn", "thana_bn", "hian_thana", "outside_certain"],
+            required: ["found", "area_bn", "area_en", "thana_bn", "district_en", "hian_thana", "outside_certain"],
           },
         },
       },
@@ -107,7 +111,7 @@ export async function lookupWithAi(address: string): Promise<CourierResult> {
     }
   }
 
-  let parsed: { found: boolean; area_bn: string; thana_bn: string; hian_thana: string; outside_certain: boolean };
+  let parsed: { found: boolean; area_bn: string; area_en?: string; thana_bn: string; district_en?: string; hian_thana: string; outside_certain: boolean };
   try {
     parsed = JSON.parse(text);
   } catch {
@@ -118,6 +122,7 @@ export async function lookupWithAi(address: string): Promise<CourierResult> {
   const hian = parsed.found ? findHianThana(parsed.hian_thana) : undefined;
   const area = parsed.area_bn.trim() || address;
   const top = sources.slice(0, 5);
+  const geo = [parsed.area_en ?? "", parsed.district_en ?? ""].filter(Boolean).join(", ");
   if (hian)
     return {
       area,
@@ -125,6 +130,8 @@ export async function lookupWithAi(address: string): Promise<CourierResult> {
       courier: "Hian Courier",
       reason: `${area} এলাকাটি ${hian.bn} থানার আওতাভুক্ত, যা HIAN Select সেবা দেয়।`,
       sources: top,
+      via: "ai",
+      geo,
     };
   const thana = parsed.thana_bn.trim() || null;
   if (!parsed.found) return (await lookupWithMap(address)) ?? unplaced(address);
@@ -134,5 +141,7 @@ export async function lookupWithAi(address: string): Promise<CourierResult> {
     courier: "Pathao",
     reason: PATHAO_FOUND(thana ?? area),
     sources: top,
+    via: "ai",
+    geo,
   };
 }

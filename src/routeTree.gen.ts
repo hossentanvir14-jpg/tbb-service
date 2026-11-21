@@ -15,6 +15,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AcceptInviteRouteImport } from './routes/accept-invite'
 import { Route as AcneFreeConsultancyRouteImport } from './routes/acne-free-consultancy'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as DeliveryChargesRouteImport } from './routes/delivery-charges'
 import { Route as DeliveryCourierCheckRouteImport } from './routes/delivery-courier-check'
 import { Route as PushSellOfferCampaignRouteImport } from './routes/push-sell-offer-campaign'
 import { Route as PushSellOffersRouteImport } from './routes/push-sell-offers'
@@ -50,6 +51,11 @@ const AcneFreeConsultancyRoute = AcneFreeConsultancyRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeliveryChargesRoute = DeliveryChargesRouteImport.update({
+  id: '/delivery-charges',
+  path: '/delivery-charges',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DeliveryCourierCheckRoute = DeliveryCourierCheckRouteImport.update({
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/accept-invite': typeof AcceptInviteRoute
   '/acne-free-consultancy': typeof AcneFreeConsultancyRoute
   '/auth': typeof AuthRoute
+  '/delivery-charges': typeof DeliveryChargesRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
   '/push-sell-offers': typeof PushSellOffersRoute
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/accept-invite': typeof AcceptInviteRoute
   '/acne-free-consultancy': typeof AcneFreeConsultancyRoute
   '/auth': typeof AuthRoute
+  '/delivery-charges': typeof DeliveryChargesRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
   '/push-sell-offers': typeof PushSellOffersRoute
@@ -124,6 +132,7 @@ export interface FileRoutesById {
   '/accept-invite': typeof AcceptInviteRoute
   '/acne-free-consultancy': typeof AcneFreeConsultancyRoute
   '/auth': typeof AuthRoute
+  '/delivery-charges': typeof DeliveryChargesRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
   '/push-sell-offers': typeof PushSellOffersRoute
@@ -140,6 +149,7 @@ export interface FileRouteTypes {
     | '/accept-invite'
     | '/acne-free-consultancy'
     | '/auth'
+    | '/delivery-charges'
     | '/delivery-courier-check'
     | '/push-sell-offer-campaign'
     | '/push-sell-offers'
@@ -154,6 +164,7 @@ export interface FileRouteTypes {
     | '/accept-invite'
     | '/acne-free-consultancy'
     | '/auth'
+    | '/delivery-charges'
     | '/delivery-courier-check'
     | '/push-sell-offer-campaign'
     | '/push-sell-offers'
@@ -169,6 +180,7 @@ export interface FileRouteTypes {
     | '/accept-invite'
     | '/acne-free-consultancy'
     | '/auth'
+    | '/delivery-charges'
     | '/delivery-courier-check'
     | '/push-sell-offer-campaign'
     | '/push-sell-offers'
@@ -185,6 +197,7 @@ export interface RootRouteChildren {
   AcceptInviteRoute: typeof AcceptInviteRoute
   AcneFreeConsultancyRoute: typeof AcneFreeConsultancyRoute
   AuthRoute: typeof AuthRoute
+  DeliveryChargesRoute: typeof DeliveryChargesRoute
   DeliveryCourierCheckRoute: typeof DeliveryCourierCheckRoute
   PushSellOfferCampaignRoute: typeof PushSellOfferCampaignRoute
   PushSellOffersRoute: typeof PushSellOffersRoute
@@ -235,6 +248,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delivery-charges': {
+      id: '/delivery-charges'
+      path: '/delivery-charges'
+      fullPath: '/delivery-charges'
+      preLoaderRoute: typeof DeliveryChargesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/delivery-courier-check': {
@@ -307,6 +327,7 @@ const rootRouteChildren: RootRouteChildren = {
   AcceptInviteRoute: AcceptInviteRoute,
   AcneFreeConsultancyRoute: AcneFreeConsultancyRoute,
   AuthRoute: AuthRoute,
+  DeliveryChargesRoute: DeliveryChargesRoute,
   DeliveryCourierCheckRoute: DeliveryCourierCheckRoute,
   PushSellOfferCampaignRoute: PushSellOfferCampaignRoute,
   PushSellOffersRoute: PushSellOffersRoute,

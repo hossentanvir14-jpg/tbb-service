@@ -19,6 +19,7 @@ export const permissions = [
   ["edit_upsell", "Edit Up-Sell Campaign", "Up-Sell Offer Campaign page."],
   ["edit_pushsell", "Edit Push-Sell Campaign", "Push-Sell Offer Campaign."],
   ["edit_consultancy", "Edit Acne Free Consultancy", "Acne Free Consultancy page."],
+  ["edit_delivery", "Edit Delivery Charges & Courier Rules", "Delivery charges, delivery times, area lists, HIAN Select police stations and the delivery notice."],
   ["add_content", "Add New Content", "Add new items, offers, questions and cards."],
   ["delete_content", "Delete Content", "Remove items, offers, questions and cards."],
   ["publish", "Publish Changes", "Make changes live (Save Changes on the page, Publish in the dashboard)."],
@@ -33,7 +34,7 @@ export const allPermissions = permissions.map(p => p[0]) as Permission[];
 const editAreas: Permission[] = ["edit_faq", "edit_product", "edit_messages", "edit_scripts", "edit_home", "edit_upsell", "edit_pushsell", "edit_consultancy"];
 export const roleDefaults: Record<AccessRole, Permission[]> = {
   super_admin: [...allPermissions],
-  content_admin: ["dashboard", "content_mgmt", ...editAreas, "add_content", "delete_content", "publish", "view_history", "restore"],
+  content_admin: ["dashboard", "content_mgmt", ...editAreas, "edit_delivery", "add_content", "delete_content", "publish", "view_history", "restore"],
   editor: ["dashboard", "content_mgmt", ...editAreas, "add_content", "view_history"],
   viewer: ["dashboard", "view_history"],
 };
@@ -62,6 +63,7 @@ export function canEditDocument(role: AccessRole | null, perms: readonly string[
   if (key === "site") return ["edit_faq", "edit_product", "edit_messages", "edit_scripts", "edit_home", "edit_upsell"].some(p => perms.includes(p));
   if (key === "push-sell") return perms.includes("edit_pushsell");
   if (key === "consultancy") return perms.includes("edit_consultancy");
+  if (key === "delivery") return perms.includes("edit_delivery");
   return key === "assets";
 }
 

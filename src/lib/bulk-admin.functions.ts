@@ -11,7 +11,8 @@ import {
   recordFailure,
   verifyToken,
 } from "./bulk-admin.server";
-import { checkOrderRows, type BulkRow } from "./courier";
+import { checkDeliveryRows, type DeliveryRow } from "./delivery";
+import { loadDeliveryConfig } from "./delivery-config.server";
 
 export type LoginResult =
   | { ok: true; token: string; expiresAt: number }
@@ -49,7 +50,7 @@ export const bulkCheckRows = createServerFn({ method: "POST" })
       .object({ token: z.string().max(1000), rows: z.array(z.record(z.string().max(200), cell)).max(2000) })
       .parse(d),
   )
-  .handler(async ({ data }): Promise<{ ok: true; rows: BulkRow[] | null } | { ok: false; reason: "unauthorized" }> => {
+  .handler(async ({ data }): Promise<{ ok: true; rows: DeliveryRow[] | null } | { ok: false; reason: "unauthorized" }> => {
     if (!(await verifyToken(data.token))) return { ok: false, reason: "unauthorized" };
-    return { ok: true, rows: checkOrderRows(data.rows) };
+    return { ok: true, rows: checkDeliveryRows(data.rows, await loadDeliveryConfig()) };
   });

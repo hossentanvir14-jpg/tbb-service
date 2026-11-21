@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { bulkCheckRows } from "@/lib/bulk-admin.functions";
-import type { BulkRow } from "@/lib/courier";
+import type { DeliveryRow as BulkRow } from "@/lib/delivery";
 import { cn } from "@/lib/utils";
 
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -96,6 +96,8 @@ export function BulkCourierCheck({ token, onLogout, onExpired }: { token: string
         "Delivery Partner": r.partner,
         Thana: r.thana ?? "",
         "Recommended Courier": recommended(r),
+        "Delivery Charge": r.charge ?? "Needs more information",
+        "Estimated Delivery": r.time ?? "",
         Result: r.match === null ? "" : r.match ? "Right" : "Wrong",
       })),
     );
@@ -195,7 +197,7 @@ export function BulkCourierCheck({ token, onLogout, onExpired }: { token: string
             <table className="w-full text-sm">
               <thead className="sticky top-0 bg-secondary text-left">
                 <tr>
-                  {["Invoice", "ঠিকানা", ...(hasPartner ? ["Delivery Partner"] : []), "Recommended Courier", ...(hasPartner ? ["ফলাফল"] : [])].map((h) => (
+                  {["Invoice", "ঠিকানা", ...(hasPartner ? ["Delivery Partner"] : []), "Recommended Courier", "Delivery Charge", ...(hasPartner ? ["ফলাফল"] : [])].map((h) => (
                     <th key={h} className="px-3 py-2 font-semibold">
                       {h}
                     </th>
@@ -218,6 +220,16 @@ export function BulkCourierCheck({ token, onLogout, onExpired }: { token: string
                       )}
                     >
                       {recommended(r)}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2">
+                      {r.charge ? (
+                        <>
+                          <span className="font-bold text-primary">{r.charge}</span>
+                          <div className="text-xs text-muted-foreground">{r.time}</div>
+                        </>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">Needs more info</span>
+                      )}
                     </td>
                     {hasPartner && (
                       <td className="px-3 py-2">

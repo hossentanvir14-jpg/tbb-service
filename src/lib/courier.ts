@@ -18,6 +18,10 @@ export type CourierResult = {
   courier: Courier;
   reason: string;
   sources: CourierSource[];
+  /** How the place was found: portal area rules, AI web search, the map geocoder, or not at all. */
+  via?: "rules" | "ai" | "map" | "none";
+  /** Extra place text from the lookup (district, map address) — used for the charge category only. */
+  geo?: string;
 };
 
 export const HIAN_THANAS = zones.hianThanas as HianThana[];
@@ -66,7 +70,8 @@ function termPattern(term: string) {
   const body = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s*");
   return new RegExp(`(^|[^\\p{L}\\p{M}\\p{N}])${body}($|[^\\p{L}\\p{M}\\p{N}])`, "u");
 }
-function has(normalized: string, term: string) {
+/** True when the normalized address contains `term` as a whole word/phrase. */
+export function mentions(normalized: string, term: string) {
   let p = patternCache.get(term);
   if (p === undefined) {
     p = termPattern(term);
@@ -88,12 +93,12 @@ export function isTooVague(address: string) {
 }
 
 /** Removes "<district> road/highway" phrases — e.g. Dhaka–Mymensingh Highway runs through Uttara. */
-const stripRoadNames = (t: string) =>
+export const stripRoadNames = (t: string) =>
   t.replace(/[\p{L}\p{M}]+\s*(road|highway|rd|রোড|মহাসড়ক|হাইওয়ে|সড়ক)/gu, " ");
 
 /** Hian sub-area names that contain a district word (e.g. "Rana Bhola" in Turag) — removed before the district check. */
 let districtLookalikes: string[] | null = null;
-function hianLookalikes() {
+export function hianLookalikes() {
   if (districtLookalikes) return districtLookalikes;
   const words = new Set(OUTSIDE_DISTRICTS.flatMap((d) => [d.en, d.bn, ...d.aliases].map(normalizeAddress)));
   districtLookalikes = HIAN_THANAS.flatMap((z) => z.subAreas.flatMap((s) => [s.en, s.bn, ...s.aliases]))
@@ -108,7 +113,7 @@ export function matchAddress(address: string): Omit<CourierResult, "sources"> | 
   if (!t || isTooVague(address)) return null;
 
   for (const z of PATHAO_LOCALITIES)
-    if ([z.en, z.bn, ...z.aliases].some((a) => has(t, a)))
+    if ([z.en, z.bn, ...z.aliases].some((a) => mentions(t, a)))
       return {
         area: z.bn,
         thana: z.thana,
@@ -117,13 +122,13 @@ export function matchAddress(address: string): Omit<CourierResult, "sources"> | 
       };
 
   for (const z of PATHAO_FIRST)
-    if (has(t, z.en) || has(t, z.bn))
+    if (mentions(t, z.en) || mentions(t, z.bn))
       return { area: z.bn, thana: z.bn, courier: "Pathao", reason: `${z.bn} এলাকায় Pathao Courier সেবা দেয়।` };
 
   let noRoads = stripRoadNames(t);
-  for (const term of hianLookalikes()) if (has(noRoads, term)) noRoads = noRoads.split(term).join(" ");
+  for (const term of hianLookalikes()) if (mentions(noRoads, term)) noRoads = noRoads.split(term).join(" ");
   for (const z of OUTSIDE_DISTRICTS)
-    if ([z.en, z.bn, ...z.aliases].some((a) => has(noRoads, a)))
+    if ([z.en, z.bn, ...z.aliases].some((a) => mentions(noRoads, a)))
       return {
         area: z.bn,
         thana: null,
@@ -132,7 +137,7 @@ export function matchAddress(address: string): Omit<CourierResult, "sources"> | 
       };
 
   for (const z of HIAN_THANAS)
-    if (has(t, z.bn) || has(t, `${z.bn} থানা`) || z.aliases.some((a) => has(t, a)))
+    if (mentions(t, z.bn) || mentions(t, `${z.bn} থানা`) || z.aliases.some((a) => mentions(t, a)))
       return {
         area: z.bn,
         thana: z.bn,
@@ -145,7 +150,7 @@ export function matchAddress(address: string): Omit<CourierResult, "sources"> | 
     for (const s of z.subAreas)
       for (const term of [s.bn, s.bn.split(" (")[0] ?? s.bn, ...s.aliases]) {
         const len = normalizeAddress(term).length;
-        if (has(t, term) && (!best || len > best.len)) best = { z, s, len };
+        if (mentions(t, term) && (!best || len > best.len)) best = { z, s, len };
       }
   if (best) {
     const area = best.s.bn.split(" (")[0] ?? best.s.bn;
@@ -158,7 +163,7 @@ export function matchAddress(address: string): Omit<CourierResult, "sources"> | 
   }
 
   for (const z of PATHAO_AREAS)
-    if (has(t, z.en) || has(t, z.bn))
+    if (mentions(t, z.en) || mentions(t, z.bn))
       return { area: z.bn, thana: null, courier: "Pathao", reason: `${z.bn} নির্ধারিত ১৯টি থানার বাইরে, তাই Pathao Courier।` };
 
   if (/(^|\s)tongi($|\s)/.test(t) || address.includes("টঙ্গী"))
@@ -326,4 +331,41 @@ export function checkOrderRows(rows: Record<string, unknown>[]): BulkRow[] | nul
       match: partnerCol ? partnerCourier(partner) === expected : null,
     };
   });
+}
+
+/** Name parts of a config entry written as "English | বাংলা | other spelling". */
+export function entryNames(entry: string) {
+  return entry.split("|").map((x) => x.trim()).filter(Boolean);
+}
+
+function isSameThana(name: string, z: HianThana) {
+  const n = normalizeAddress(name).replace(/ police station$/, "");
+  if (!n) return false;
+  return [z.bn, z.en, z.en.replace(/ Police Station$/i, ""), ...z.aliases].some((x) => normalizeAddress(x).replace(/ police station$/, "") === n);
+}
+
+/**
+ * Applies the admin-managed HIAN Select police station list to a rule result:
+ * a thana removed from the list becomes Pathao, and a thana added to the list
+ * (one the zone data does not know) becomes HIAN when the address names it.
+ */
+export function applyHianList<T extends Omit<CourierResult, "sources">>(r: T, text: string, list?: string[]): T {
+  if (!list) return r;
+  const active = HIAN_THANAS.filter((z) => list.some((e) => entryNames(e).some((n) => isSameThana(n, z))));
+  if (r.courier === "Hian Courier") {
+    const named = thanasInResult(r);
+    if (named.length && !named.some((z) => active.includes(z)))
+      return { ...r, courier: "Pathao", reason: `${r.thana ?? r.area} থানা এখন HIAN Select তালিকায় নেই, তাই Pathao।` };
+    return r;
+  }
+  const t = normalizeAddress(text);
+  for (const e of list) {
+    const names = entryNames(e);
+    if (HIAN_THANAS.some((z) => names.some((n) => isSameThana(n, z)))) continue;
+    if (names.some((n) => mentions(t, n))) {
+      const bn = names[1] ?? names[0] ?? e;
+      return { ...r, thana: bn, courier: "Hian Courier", reason: `${bn} থানা HIAN Select-এর তালিকাভুক্ত।` };
+    }
+  }
+  return r;
 }

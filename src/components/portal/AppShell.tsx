@@ -1,10 +1,10 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Stethoscope, Tags, Truck } from "lucide-react";
+import { ArrowLeft, Home, Menu, PackageCheck, PanelLeftClose, PanelLeftOpen, Search, Stethoscope, Tags, Truck } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { useSiteContent } from "@/components/cms/CmsProvider";
+import { useDelivery, useSiteContent } from "@/components/cms/CmsProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { readLocalPref, resolveSidebarCollapsed, sidebarStorageKey } from "@/lib/sidebar-pref";
 import { KIND_ICON } from "./kind-icons";
@@ -27,6 +27,7 @@ function Brand() {
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const { home, pages } = useSiteContent();
+  const delivery = useDelivery();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const item = "flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.92rem] leading-snug transition-colors";
   const idle = "text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
@@ -76,6 +77,14 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
         >
           <Truck className={cn("size-3.5 shrink-0", pathname === "/delivery-courier-check" ? "" : "text-sidebar-muted")} />
           <span>{home.courierCheck.label}</span>
+        </Link>
+        <Link
+          to="/delivery-charges"
+          onClick={onNavigate}
+          className={cn(item, pathname === "/delivery-charges" ? on : idle)}
+        >
+          <PackageCheck className={cn("size-3.5 shrink-0", pathname === "/delivery-charges" ? "" : "text-sidebar-muted")} />
+          <span>{delivery.title}</span>
         </Link>
         <Link
           to="/push-sell-offer-campaign"
