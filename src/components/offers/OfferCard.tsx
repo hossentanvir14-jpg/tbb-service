@@ -128,7 +128,7 @@ export function OfferCard({
             <>
               <div>
                 <p className="text-xs text-sidebar-muted">{offer.finalLabel ?? "Final Price"}</p>
-                <p className="font-display text-2xl font-bold text-gold">{T(["final"], offer.final, "final price")}</p>
+                <p className="font-display text-2xl font-bold text-sidebar-highlight">{T(["final"], offer.final, "final price")}</p>
               </div>
               {offer.regular && (
                 <div className="text-end">

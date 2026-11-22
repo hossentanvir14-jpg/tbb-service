@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 /** Visual tone per charge category — all within the green theme. */
 export const CATEGORY_TONE: Record<ChargeCategory, { card: string; chip: string; amount: string }> = {
   inside: { card: "border-primary/35 bg-primary-soft/80", chip: "bg-primary text-primary-foreground", amount: "text-primary" },
-  suburb: { card: "border-gold/40 bg-gold-soft/70", chip: "bg-gold text-sidebar-primary-foreground", amount: "text-gold" },
+  suburb: { card: "border-gold/45 bg-gold-soft/70", chip: "bg-secondary-foreground text-primary-foreground", amount: "text-secondary-foreground" },
   outside: { card: "border-sidebar-border bg-surface-green", chip: "bg-sidebar text-sidebar-foreground", amount: "text-secondary-foreground" },
 };
 

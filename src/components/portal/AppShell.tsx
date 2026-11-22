@@ -31,8 +31,8 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const delivery = useDelivery();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const item = "flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.92rem] leading-snug transition-colors";
-  const idle = "text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
-  const on = "bg-sidebar-primary font-medium text-sidebar-primary-foreground";
+  const idle = "text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
+  const on = "bg-sidebar-primary font-medium text-sidebar-primary-foreground shadow-[inset_3px_0_0_var(--sidebar-highlight)]";
   return (
     <nav aria-label="Site" className="space-y-0.5">
       <Link to="/" onClick={onNavigate} className={cn(item, pathname === "/" ? on : idle)}>
@@ -118,7 +118,7 @@ function SearchTrigger({ onClick, className }: { onClick: () => void; className?
 }
 
 /** Back button colours for the dark sidebar, rail and phone header. */
-const ON_SIDEBAR = "[&_button]:border-sidebar-primary/40 [&_button]:bg-sidebar-primary/15 [&_button]:text-sidebar-primary [&_button:hover]:bg-sidebar-primary/25";
+const ON_SIDEBAR = "[&_button]:border-sidebar-highlight/35 [&_button]:bg-sidebar-primary/25 [&_button]:text-sidebar-highlight [&_button:hover]:bg-sidebar-primary/45";
 
 function BackButton({ className, compact }: { className?: string; compact?: boolean }) {
   const navigate = useNavigate();

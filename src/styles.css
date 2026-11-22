@@ -9,8 +9,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * PKG Service Portal design system — "herbal ledger".
- * Deep forest green + PKG packaging gold on warm cream paper.
+ * PKG Service Portal design system — "PKG Premium Emerald".
+ * Deep forest hero/navigation, white + soft sage content, emerald interactive accents.
  * Tone tokens (--tone-*) carry the meaning of the original site's coloured text
  * (red = customer line, green = stage note, blue = agent prompt, etc).
  */
@@ -35,6 +35,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
+  --color-primary-hover: var(--primary-hover);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -63,6 +64,7 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-highlight: var(--sidebar-highlight);
   --color-tone-red: var(--tone-red);
   --color-pathao: var(--pathao);
   --color-tone-green: var(--tone-green);
@@ -72,56 +74,61 @@
   --color-surface-green: var(--surface-green);
   --shadow-card: var(--shadow-card);
   --shadow-lift: var(--shadow-lift);
+  --shadow-button: var(--shadow-button);
 }
 
 :root {
+  /* PKG Premium Emerald palette — dark forest only for hero + navigation, white/sage content, emerald accents. */
   --radius: 0.875rem;
-  --background: oklch(0.972 0.014 98);
-  --foreground: oklch(0.24 0.035 158);
-  --card: oklch(0.992 0.006 98);
-  --card-foreground: oklch(0.24 0.035 158);
-  --popover: oklch(0.992 0.006 98);
-  --popover-foreground: oklch(0.24 0.035 158);
-  --primary: oklch(0.43 0.095 154);
-  --primary-foreground: oklch(0.975 0.015 98);
-  --primary-soft: oklch(0.92 0.045 150);
-  --secondary: oklch(0.935 0.03 140);
-  --secondary-foreground: oklch(0.3 0.06 156);
-  --muted: oklch(0.945 0.016 110);
-  --muted-foreground: oklch(0.47 0.03 155);
-  --accent: oklch(0.93 0.05 150);
-  --accent-foreground: oklch(0.3 0.07 156);
-  --gold: oklch(0.76 0.13 80);
-  --gold-soft: oklch(0.95 0.045 88);
-  --destructive: oklch(0.56 0.2 27);
-  --destructive-foreground: oklch(0.98 0.01 98);
-  --border: oklch(0.885 0.022 125);
-  --input: oklch(0.885 0.022 125);
-  --ring: oklch(0.55 0.1 154);
-  --chart-1: oklch(0.55 0.12 154);
-  --chart-2: oklch(0.76 0.13 80);
-  --chart-3: oklch(0.45 0.08 200);
-  --chart-4: oklch(0.65 0.1 130);
-  --chart-5: oklch(0.5 0.1 40);
-  --sidebar: oklch(0.27 0.055 157);
-  --sidebar-foreground: oklch(0.94 0.02 110);
-  --sidebar-muted: oklch(0.72 0.04 140);
-  --sidebar-primary: oklch(0.78 0.13 82);
-  --sidebar-primary-foreground: oklch(0.24 0.05 157);
-  --sidebar-accent: oklch(0.33 0.06 157);
-  --sidebar-accent-foreground: oklch(0.98 0.015 98);
-  --sidebar-border: oklch(0.36 0.05 157);
-  --sidebar-ring: oklch(0.78 0.13 82);
+  --background: #f5f8f5;
+  --foreground: #172b22;
+  --card: #ffffff;
+  --card-foreground: #172b22;
+  --popover: #ffffff;
+  --popover-foreground: #172b22;
+  --primary: #087a55;
+  --primary-hover: #0b6b4b;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e1f2e7;
+  --secondary: #eaf3ec;
+  --secondary-foreground: #0b6b4b;
+  --muted: #eaf3ec;
+  --muted-foreground: #64746a;
+  --accent: #e1f2e7;
+  --accent-foreground: #073b2b;
+  /* "gold" tokens are the brand accent slot; now Accent Jade on Pale Mint. */
+  --gold: #16a36b;
+  --gold-soft: #e1f2e7;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --border: #dfe8e1;
+  --input: #dfe8e1;
+  --ring: #16a36b;
+  --chart-1: #087a55;
+  --chart-2: #16a36b;
+  --chart-3: #073b2b;
+  --chart-4: #64746a;
+  --chart-5: #9bcfb3;
+  --sidebar: #062f24;
+  --sidebar-foreground: #eaf3ec;
+  --sidebar-muted: #9dbfae;
+  --sidebar-primary: #087a55;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #0a3f30;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #134a39;
+  --sidebar-ring: #16a36b;
+  --sidebar-highlight: #7fd8ad;
 
   --tone-red: oklch(0.53 0.2 27);
   --pathao: #e63950;
-  --tone-green: oklch(0.5 0.15 148);
+  --tone-green: #087a55;
   --tone-blue: oklch(0.48 0.16 258);
   --tone-violet: oklch(0.5 0.18 300);
   --tone-maroon: oklch(0.4 0.11 5);
 
-  /* Subtle green surface for the homepage category and portal link cards. */
-  --surface-green: oklch(0.955 0.03 150);
+  /* Soft sage surface for the homepage category and portal link cards. */
+  --surface-green: #eaf3ec;
 
   /* Premium portal slabs: Push-Sell (lavender / deep purple) and Up-Sell (emerald / forest). */
   --slab-text: oklch(0.985 0.008 300);
@@ -129,15 +136,21 @@
   --slab-lavender-b: oklch(0.3 0.13 292);
   --slab-lavender-c: oklch(0.66 0.13 305);
   --slab-lavender-accent: oklch(0.86 0.08 305);
-  --slab-emerald-a: oklch(0.48 0.12 160);
-  --slab-emerald-b: oklch(0.29 0.075 162);
-  --slab-emerald-c: oklch(0.62 0.13 158);
-  --slab-emerald-accent: oklch(0.85 0.11 88);
+  --slab-emerald-a: #0b6b4b;
+  --slab-emerald-b: #062f24;
+  --slab-emerald-c: #087a55;
+  --slab-emerald-accent: #7fd8ad;
 
-  --gradient-forest: linear-gradient(135deg, oklch(0.3 0.06 157) 0%, oklch(0.4 0.09 152) 60%, oklch(0.47 0.1 140) 100%);
-  --gradient-gold: linear-gradient(120deg, oklch(0.8 0.13 85), oklch(0.72 0.14 70));
-  --shadow-card: 0 1px 2px oklch(0.3 0.05 157 / 0.06), 0 6px 20px -10px oklch(0.3 0.05 157 / 0.18);
-  --shadow-lift: 0 2px 4px oklch(0.3 0.05 157 / 0.08), 0 18px 40px -18px oklch(0.3 0.05 157 / 0.35);
+  /* Hero/navigation: deep forest blended into rich emerald with faint emerald ambient light. */
+  --gradient-forest:
+    radial-gradient(60% 90% at 88% 0%, color-mix(in oklab, #16a36b 22%, transparent), transparent 62%),
+    radial-gradient(45% 70% at 0% 100%, color-mix(in oklab, #087a55 18%, transparent), transparent 65%),
+    linear-gradient(135deg, #062f24 0%, #073b2b 48%, #0b6b4b 100%);
+  --gradient-gold: linear-gradient(120deg, #0b6b4b, #087a55);
+  --gradient-emerald: linear-gradient(135deg, #087a55 0%, #0b6b4b 100%);
+  --shadow-card: 0 1px 2px color-mix(in oklab, #062f24 6%, transparent), 0 8px 24px -14px color-mix(in oklab, #062f24 20%, transparent);
+  --shadow-lift: 0 2px 4px color-mix(in oklab, #062f24 8%, transparent), 0 20px 40px -20px color-mix(in oklab, #062f24 34%, transparent);
+  --shadow-button: 0 1px 2px color-mix(in oklab, #062f24 14%, transparent), 0 6px 14px -8px color-mix(in oklab, #087a55 55%, transparent);
 }
 
 .dark {
@@ -184,12 +197,15 @@
 @utility bg-forest {
   background-image: var(--gradient-forest);
 }
+@utility bg-emerald-gradient {
+  background-image: var(--gradient-emerald);
+}
 @utility bg-gold-gradient {
   background-image: var(--gradient-gold);
 }
 @utility paper-grain {
   background-image:
-    radial-gradient(oklch(0.43 0.095 154 / 0.05) 1px, transparent 1px);
+    radial-gradient(color-mix(in oklab, #087a55 5%, transparent) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 @utility scrollbar-thin {
