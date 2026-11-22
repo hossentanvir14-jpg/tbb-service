@@ -1,0 +1,79 @@
+{
+  "enabled": true,
+  "showPopup": true,
+  "showShortcut": true,
+  "startDate": "",
+  "endDate": "",
+  "kicker": "PKG Employee Referral Campaign",
+  "title": "REFER & EARN WITH PKG",
+  "subtitle": "Refer Qualified Candidates, Build Our Team, and Earn Exciting Rewards!",
+  "shortcutLabel": "Refer & Earn",
+  "popupTitle": "REFER & EARN WITH PKG",
+  "popupText": "Earn ৳350 for every successfully certified candidate you refer — and an extra ৳2,000 when you reach 10 in one calendar month.",
+  "ctaLabel": "CLICK HERE NOW",
+  "banner": "",
+  "rewardAmount": "350",
+  "bonusAmount": "2000",
+  "target": "10",
+  "rewardTitle": "Individual Successful Referral",
+  "rewardPoints": [
+    "An employee will receive BDT 350 for every successfully referred candidate.",
+    "The referral reward will be paid on the candidate's successful certification date.",
+    "A candidate will count as successful only after completing the required certification process."
+  ],
+  "bonusTitle": "Monthly Performance Bonus",
+  "bonusPoints": [
+    "An employee must provide at least 10 successful referrals within one calendar month.",
+    "Upon achieving the minimum target of 10 successful referrals, the employee will receive an additional BDT 2,000 bonus."
+  ],
+  "highlight": "EARN UP TO ৳5,500 IN A SINGLE CALENDAR MONTH!",
+  "highlightText": "Refer at least 10 successfully certified candidates in one calendar month to unlock an additional ৳2,000 bonus.",
+  "highlightNote": "The ৳2,000 bonus is awarded only after achieving the minimum 10 successful referrals in the same calendar month. Unsuccessful, pending, rejected or uncertified candidates do not count.",
+  "stepsTitle": "HOW TO REFER A CANDIDATE",
+  "steps": [
+    {
+      "title": "Find a Qualified Candidate",
+      "body": "Identify a suitable candidate who is interested in joining Paikarighor."
+    },
+    {
+      "title": "Prepare the Candidate's CV",
+      "body": "Before attending the interview, the candidate's CV must clearly include the following information. These details must be written clearly on the candidate's CV."
+    },
+    {
+      "title": "Attend the Interview Directly",
+      "body": "The referred candidate can directly attend the interview at the designated interview location."
+    },
+    {
+      "title": "Complete the Certification Process",
+      "body": "Once the candidate successfully completes the required selection, training, and certification process, the referral will be considered successful."
+    },
+    {
+      "title": "Receive Your Reward",
+      "body": "BDT 350 per successful referral, paid on the candidate's successful certification date. Additional BDT 2,000 bonus after achieving at least 10 successful referrals within a calendar month."
+    }
+  ],
+  "cvFields": [
+    "Referring Employee ID",
+    "Referring Employee's LOB",
+    "Referring Employee's Full Name"
+  ],
+  "interviewDays": "Any day except Friday",
+  "interviewTime": "12:00 PM to 4:00 PM",
+  "closedDays": [
+    "Friday"
+  ],
+  "closedNote": "Friday: Interview unavailable.",
+  "interviewLocation": "",
+  "guidelinesTitle": "IMPORTANT REFERRAL GUIDELINES",
+  "guidelines": [
+    "The referring employee must provide their correct Employee ID, LOB, and full name on the candidate's CV.",
+    "Referral attribution must be verified before counting a candidate as a successful referral.",
+    "Only successfully certified candidates will qualify for the individual referral reward.",
+    "The BDT 350 reward is payable on the successful certification date.",
+    "The additional BDT 2,000 bonus requires at least 10 successful referrals within the same calendar month.",
+    "Pending, rejected, duplicate, or uncertified candidates will not count toward the reward target.",
+    "Referral records must be verified by the authorized HR or Admin team."
+  ],
+  "termsTitle": "Terms & Conditions",
+  "terms": []
+}

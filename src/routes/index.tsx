@@ -11,6 +11,7 @@ import {
   Coffee,
   Copy,
   ExternalLink,
+  Gift,
   LayoutDashboard,
   LogIn,
   LogOut,
@@ -34,13 +35,14 @@ import { categoryId } from "@/lib/portal-search";
 import { offers } from "@/lib/push-sell";
 import { getPage, home, imageUrl, isInternal, pages, SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { useSiteContent, usePushSell, contentQuery, useCmsBundle, useDelivery } from "@/components/cms/CmsProvider";
+import { useSiteContent, usePushSell, contentQuery, useCmsBundle, useDelivery, useReferral } from "@/components/cms/CmsProvider";
 import type { LucideIcon } from "lucide-react";
 import { AddToList, EditableItem, LinkScope } from "@/components/cms/Editable";
 import { InlineText } from "@/components/cms/InlineEdit";
 import type { ReactNode } from "react";
 import type { HomeData } from "@/lib/site";
 import { cmsHead } from "@/lib/cms-head";
+import { isCampaignLive, monthlyEarnings, rules, taka } from "@/lib/referral";
 
 export const Route = createFileRoute("/")({
   loader: async ({context}) => ({documents:await context.queryClient.ensureQueryData(contentQuery).catch(()=>[])}),
@@ -276,6 +278,26 @@ function AdminEntry() {
   );
 }
 
+/** Campaign entry right below the portal search: always visible while the campaign runs. */
+function ReferralHeroEntry() {
+  const cfg = useReferral();
+  if (!isCampaignLive(cfg)) return null;
+  const r = rules(cfg);
+  return (
+    <Link
+      to="/referral-campaign"
+      className="group mt-4 flex w-full max-w-xl flex-wrap items-center gap-3 rounded-2xl border border-sidebar-highlight/50 bg-sidebar/70 px-4 py-3 text-primary-foreground shadow-lift backdrop-blur-md outline-none transition-colors hover:bg-sidebar focus-visible:ring-2 focus-visible:ring-sidebar-highlight"
+    >
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sidebar-highlight/20 text-sidebar-highlight"><Gift className="size-5" /></span>
+      <span className="min-w-0 flex-1 leading-tight">
+        <span className="block font-display font-bold">{cfg.title}</span>
+        <span className="text-sm text-sidebar-foreground">{taka(r.reward)} per referral · up to {taka(monthlyEarnings(r.target, r).total)}/month</span>
+      </span>
+      <span className="animate-referral-pulse shrink-0 rounded-xl bg-primary px-3.5 py-2 text-sm font-extrabold tracking-wide">{cfg.ctaLabel}</span>
+    </Link>
+  );
+}
+
 function Index() {
   const { home, SITE_NAME, settings } = useSiteContent();
   const { offers } = usePushSell();
@@ -329,6 +351,7 @@ function Index() {
             <span className="min-w-0 flex-1 truncate">{SEARCH_PLACEHOLDER}</span>
             <span className="hidden shrink-0 rounded-lg bg-primary px-3 py-1 text-sm font-medium text-primary-foreground sm:inline">Search</span>
           </button>
+          <ReferralHeroEntry />
         </div>
         <ImageControls settingKey="hero" label="Home banner" superOnly variant="bar" />
       </section>

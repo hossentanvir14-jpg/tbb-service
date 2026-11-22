@@ -33,7 +33,7 @@ export function ImagePlaceholder({ className, label = "No image" }: { className?
  * Target: `imageKey` (assets entry), `sitePath` (a picture address stored in the site document) or `settingKey` (settings URL, e.g. hero).
  * Place inside a positioned (`relative`) parent with the `group/img` class.
  */
-export function ImageControls({ imageKey, sitePath, settingKey, label, superOnly, variant = "overlay" }: { imageKey?: string; sitePath?: CmsPath; settingKey?: string; label: string; superOnly?: boolean; variant?: "overlay" | "bar"; placement?: "top" | "bottom" }) {
+export function ImageControls({ imageKey, sitePath, settingKey, docTarget, label, superOnly, variant = "overlay" }: { imageKey?: string; sitePath?: CmsPath; settingKey?: string; docTarget?: { key: DocumentKey; path: CmsPath }; label: string; superOnly?: boolean; variant?: "overlay" | "bar"; placement?: "top" | "bottom" }) {
   const { patch, hasPending } = useEditMode();
   const allowed = useCanManageImages(superOnly);
   const bundle = useCmsBundle();
@@ -48,6 +48,7 @@ export function ImageControls({ imageKey, sitePath, settingKey, label, superOnly
   if (imageKey && assets[imageKey] !== undefined) target = { key: "assets", path: [imageKey], current: assets[imageKey], entry: true };
   else if (sitePath && typeof getAt(bundle.site, sitePath) === "string") target = { key: "site", path: sitePath, current: getAt(bundle.site, sitePath), entry: false };
   else if (settingKey && settings[settingKey] !== undefined) target = { key: "settings", path: [settingKey], current: settings[settingKey], entry: false };
+  else if (docTarget && typeof getAt(bundle[docTarget.key], docTarget.path) === "string") target = { key: docTarget.key, path: docTarget.path, current: getAt(bundle[docTarget.key], docTarget.path), entry: false };
   if (!target) return null;
   const t = target;
 

@@ -102,3 +102,6 @@
 - [x] + Add New Product (name, category, description, price, images, status, order) on Home and Product Picture page
 - [x] HIAN deliveries show Maximum 24 Hours everywhere; Pathao unchanged
 - [ ] Premium colour grading from the earlier attached prompt — not started
+
+## Employee Referral Campaign
+- [x] Daily announcement, menu/Home shortcut, campaign page, admin settings, referral records with monthly rewards

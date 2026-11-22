@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { readLocalPref, resolveSidebarCollapsed, sidebarStorageKey } from "@/lib/sidebar-pref";
 import { KIND_ICON } from "./kind-icons";
 import { SearchDialog } from "./SearchDialog";
+import { ReferralAnnouncement, ReferralShortcut } from "@/components/referral/ReferralAnnouncement";
 
 function Brand() {
   const { logoUrl, SITE_NAME } = useSiteContent();
@@ -39,6 +40,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
         <Home className="size-4 shrink-0" />
         Home
       </Link>
+      <div className="py-1.5"><ReferralShortcut variant="menu" onNavigate={onNavigate} /></div>
       <div className="ms-4 space-y-0.5 border-s border-sidebar-border ps-2 pt-1">
         {menuOrder(pages).map((p) => {
           const Icon = KIND_ICON[p.kind];
@@ -268,6 +270,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           Menu
         </button>
         <BackButton className={cn(ON_SIDEBAR, "[&_button]:w-full")} />
+        <ReferralShortcut variant="rail" />
       </div>
 
       <header className="sticky top-0 z-20 bg-sidebar px-4 py-3 text-sidebar-foreground shadow-card lg:hidden">
@@ -283,6 +286,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex-1">
           <Brand />
         </div>
+        <ReferralShortcut variant="icon" />
         <button
           type="button"
           aria-label="Search"
@@ -306,6 +310,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </Sheet>
 
       <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
+      <ReferralAnnouncement />
 
       <main className="paper-grain min-h-screen">{children}{settings.footer && <footer className="border-t border-border px-5 py-6 text-center text-sm text-muted-foreground">{String(settings.footer)}</footer>}</main>
     </div>

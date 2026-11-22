@@ -19,6 +19,7 @@ import { Route as DeliveryChargesRouteImport } from './routes/delivery-charges'
 import { Route as DeliveryCourierCheckRouteImport } from './routes/delivery-courier-check'
 import { Route as PushSellOfferCampaignRouteImport } from './routes/push-sell-offer-campaign'
 import { Route as PushSellOffersRouteImport } from './routes/push-sell-offers'
+import { Route as ReferralCampaignRouteImport } from './routes/referral-campaign'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SpecialOfferCampaignRouteImport } from './routes/special-offer-campaign'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -73,6 +74,11 @@ const PushSellOffersRoute = PushSellOffersRouteImport.update({
   path: '/push-sell-offers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReferralCampaignRoute = ReferralCampaignRouteImport.update({
+  id: '/referral-campaign',
+  path: '/referral-campaign',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
   '/push-sell-offers': typeof PushSellOffersRoute
+  '/referral-campaign': typeof ReferralCampaignRoute
   '/reset-password': typeof ResetPasswordRoute
   '/special-offer-campaign': typeof SpecialOfferCampaignRoute
   '/admin': typeof AuthenticatedAdminRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByTo {
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
   '/push-sell-offers': typeof PushSellOffersRoute
+  '/referral-campaign': typeof ReferralCampaignRoute
   '/reset-password': typeof ResetPasswordRoute
   '/special-offer-campaign': typeof SpecialOfferCampaignRoute
   '/admin': typeof AuthenticatedAdminRoute
@@ -136,6 +144,7 @@ export interface FileRoutesById {
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
   '/push-sell-offers': typeof PushSellOffersRoute
+  '/referral-campaign': typeof ReferralCampaignRoute
   '/reset-password': typeof ResetPasswordRoute
   '/special-offer-campaign': typeof SpecialOfferCampaignRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
@@ -153,6 +162,7 @@ export interface FileRouteTypes {
     | '/delivery-courier-check'
     | '/push-sell-offer-campaign'
     | '/push-sell-offers'
+    | '/referral-campaign'
     | '/reset-password'
     | '/special-offer-campaign'
     | '/admin'
@@ -168,6 +178,7 @@ export interface FileRouteTypes {
     | '/delivery-courier-check'
     | '/push-sell-offer-campaign'
     | '/push-sell-offers'
+    | '/referral-campaign'
     | '/reset-password'
     | '/special-offer-campaign'
     | '/admin'
@@ -184,6 +195,7 @@ export interface FileRouteTypes {
     | '/delivery-courier-check'
     | '/push-sell-offer-campaign'
     | '/push-sell-offers'
+    | '/referral-campaign'
     | '/reset-password'
     | '/special-offer-campaign'
     | '/_authenticated/admin'
@@ -201,6 +213,7 @@ export interface RootRouteChildren {
   DeliveryCourierCheckRoute: typeof DeliveryCourierCheckRoute
   PushSellOfferCampaignRoute: typeof PushSellOfferCampaignRoute
   PushSellOffersRoute: typeof PushSellOffersRoute
+  ReferralCampaignRoute: typeof ReferralCampaignRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SpecialOfferCampaignRoute: typeof SpecialOfferCampaignRoute
   ApiPublicCmsMediaPathRoute: typeof ApiPublicCmsMediaPathRoute
@@ -278,6 +291,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PushSellOffersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/referral-campaign': {
+      id: '/referral-campaign'
+      path: '/referral-campaign'
+      fullPath: '/referral-campaign'
+      preLoaderRoute: typeof ReferralCampaignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -331,6 +351,7 @@ const rootRouteChildren: RootRouteChildren = {
   DeliveryCourierCheckRoute: DeliveryCourierCheckRoute,
   PushSellOfferCampaignRoute: PushSellOfferCampaignRoute,
   PushSellOffersRoute: PushSellOffersRoute,
+  ReferralCampaignRoute: ReferralCampaignRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SpecialOfferCampaignRoute: SpecialOfferCampaignRoute,
   ApiPublicCmsMediaPathRoute: ApiPublicCmsMediaPathRoute,

@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 
-- Courier, bulk-check and delivery-charge rules: see `src/lib/AGENTS.md`.
+- Courier, bulk-check, delivery-charge and referral-campaign rules: see `src/lib/AGENTS.md`.
 - Public portal content reads published `cms_documents` through `CmsProvider`; original JSON files remain a lossless fallback/import archive and integrity-test baseline. Why: ordinary admin edits publish without deployment while preserving original content.
 - Content is a page → nodes (`row` / `fields` / `table`) → blocks → inline segments model typed in `src/lib/site.ts`; segment tone `c` keeps the original text colour meaning and maps to `--tone-*` tokens. Why: all original and added FAQ pages share the same renderer and copy/search behavior.
 - Every subpage is served by the single dynamic route `src/routes/$slug.tsx`; menu order = `pages` array order. Why: page list stays data-driven and matches the original menu.

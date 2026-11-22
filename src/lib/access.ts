@@ -20,6 +20,8 @@ export const permissions = [
   ["edit_pushsell", "Edit Push-Sell Campaign", "Push-Sell Offer Campaign."],
   ["edit_consultancy", "Edit Acne Free Consultancy", "Acne Free Consultancy page."],
   ["edit_delivery", "Edit Delivery Charges & Courier Rules", "Delivery charges, delivery times, area lists, HIAN Select police stations and the delivery notice."],
+  ["edit_referral", "Edit Referral Campaign", "Employee Referral Campaign page, rewards, interview schedule and announcement."],
+  ["manage_referrals", "Manage Referral Records", "View and verify referral records, certification and payment status."],
   ["add_content", "Add New Content", "Add new items, offers, questions and cards."],
   ["delete_content", "Delete Content", "Remove items, offers, questions and cards."],
   ["publish", "Publish Changes", "Make changes live (Save Changes on the page, Publish in the dashboard)."],
@@ -34,8 +36,8 @@ export const allPermissions = permissions.map(p => p[0]) as Permission[];
 const editAreas: Permission[] = ["edit_faq", "edit_product", "edit_messages", "edit_scripts", "edit_home", "edit_upsell", "edit_pushsell", "edit_consultancy"];
 export const roleDefaults: Record<AccessRole, Permission[]> = {
   super_admin: [...allPermissions],
-  content_admin: ["dashboard", "content_mgmt", ...editAreas, "edit_delivery", "add_content", "delete_content", "publish", "view_history", "restore"],
-  editor: ["dashboard", "content_mgmt", ...editAreas, "add_content", "view_history"],
+  content_admin: ["dashboard", "content_mgmt", ...editAreas, "edit_delivery", "edit_referral", "manage_referrals", "add_content", "delete_content", "publish", "view_history", "restore"],
+  editor: ["dashboard", "content_mgmt", ...editAreas, "edit_referral", "add_content", "view_history"],
   viewer: ["dashboard", "view_history"],
 };
 /** Permission a portal page needs for editing (same mapping as SQL cms_doc_area). */
@@ -64,6 +66,7 @@ export function canEditDocument(role: AccessRole | null, perms: readonly string[
   if (key === "push-sell") return perms.includes("edit_pushsell");
   if (key === "consultancy") return perms.includes("edit_consultancy");
   if (key === "delivery") return perms.includes("edit_delivery");
+  if (key === "referral") return perms.includes("edit_referral");
   return key === "assets";
 }
 
@@ -77,4 +80,9 @@ export function canAddProduct(role: AccessRole | null | undefined, perms: string
   if (role === "super_admin") return true;
   if (!role || role === "viewer") return false;
   return ["edit_product", "add_content", "publish"].every((p) => perms.includes(p));
+}
+
+/** Referral records (HR/Admin verification and payments). Mirrors SQL cms_can_manage_referrals. */
+export function canManageReferrals(role: AccessRole | null | undefined, perms: readonly string[]) {
+  return role === "super_admin" || (!!role && perms.includes("manage_referrals"));
 }

@@ -64,6 +64,13 @@
       "when": 1795353031451,
       "tag": "0008_cms_add_product",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795359544345,
+      "tag": "0009_employee_referral_campaign",
+      "breakpoints": true
     }
   ]
 }

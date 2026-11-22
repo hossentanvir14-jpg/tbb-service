@@ -7,6 +7,7 @@ import type { DocumentKey, Value } from "@/lib/cms-model";
 import type { HomeData, SitePage } from "@/lib/site";
 import type { Offer } from "@/lib/push-sell";
 import { normalizeDelivery, type DeliveryConfig } from "@/lib/delivery";
+import { normalizeReferral, type ReferralConfig } from "@/lib/referral";
 
 export const contentQuery = queryOptions({queryKey:["cms","published"],queryFn:()=>publishedDocuments(),staleTime:15_000,refetchInterval:30_000});
 type Bundle=Record<DocumentKey,Value>;
@@ -55,3 +56,5 @@ export function useSiteContent(){
 export function usePushSell(){ const b=useCmsBundle();const d=b["push-sell"] as unknown as {title:string;offers:(Offer & {hidden?:boolean})[]};return {...d,offers:d.offers.filter(o=>!o.hidden)}; }
 /** Central delivery config (charges, area lists, HIAN Select police stations, notice). */
 export function useDelivery(): DeliveryConfig { const b=useCmsBundle(); return useMemo(()=>normalizeDelivery(b.delivery),[b.delivery]); }
+/** Employee Referral Campaign settings. */
+export function useReferral(): ReferralConfig { const b=useCmsBundle(); return useMemo(()=>normalizeReferral(b.referral),[b.referral]); }

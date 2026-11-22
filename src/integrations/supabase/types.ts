@@ -348,6 +348,69 @@ export type Database = {
         }
         Relationships: []
       }
+      referrals: {
+        Row: {
+          candidate_name: string
+          candidate_phone: string
+          certification_date: string | null
+          created_at: string
+          created_by: string | null
+          employee_id: string
+          employee_lob: string
+          employee_name: string
+          id: string
+          interview_date: string | null
+          notes: string
+          paid_at: string | null
+          payment_status: Database["public"]["Enums"]["referral_payment"]
+          reward_amount: number | null
+          status: Database["public"]["Enums"]["referral_status"]
+          updated_at: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          candidate_name: string
+          candidate_phone: string
+          certification_date?: string | null
+          created_at?: string
+          created_by?: string | null
+          employee_id: string
+          employee_lob: string
+          employee_name: string
+          id?: string
+          interview_date?: string | null
+          notes?: string
+          paid_at?: string | null
+          payment_status?: Database["public"]["Enums"]["referral_payment"]
+          reward_amount?: number | null
+          status?: Database["public"]["Enums"]["referral_status"]
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          candidate_name?: string
+          candidate_phone?: string
+          certification_date?: string | null
+          created_at?: string
+          created_by?: string | null
+          employee_id?: string
+          employee_lob?: string
+          employee_name?: string
+          id?: string
+          interview_date?: string | null
+          notes?: string
+          paid_at?: string | null
+          payment_status?: Database["public"]["Enums"]["referral_payment"]
+          reward_amount?: number | null
+          status?: Database["public"]["Enums"]["referral_status"]
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           role: Database["public"]["Enums"]["cms_role"]
@@ -382,6 +445,7 @@ export type Database = {
       }
       cms_all_permissions: { Args: never; Returns: string[] }
       cms_can_edit: { Args: { k: string }; Returns: boolean }
+      cms_can_manage_referrals: { Args: never; Returns: boolean }
       cms_current_role: {
         Args: never
         Returns: Database["public"]["Enums"]["cms_role"]
@@ -436,6 +500,14 @@ export type Database = {
     }
     Enums: {
       cms_role: "super_admin" | "content_admin" | "editor" | "viewer"
+      referral_payment: "unpaid" | "paid"
+      referral_status:
+        | "pending"
+        | "interview_scheduled"
+        | "selected"
+        | "training"
+        | "certified"
+        | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -564,6 +636,15 @@ export const Constants = {
   public: {
     Enums: {
       cms_role: ["super_admin", "content_admin", "editor", "viewer"],
+      referral_payment: ["unpaid", "paid"],
+      referral_status: [
+        "pending",
+        "interview_scheduled",
+        "selected",
+        "training",
+        "certified",
+        "rejected",
+      ],
     },
   },
 } as const
