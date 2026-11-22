@@ -1,3 +1,4 @@
+import { menuOrder } from "@/lib/images";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, Home, Menu, PackageCheck, PanelLeftClose, PanelLeftOpen, Search, Stethoscope, Tags, Truck } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -39,7 +40,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
         Home
       </Link>
       <div className="ms-4 space-y-0.5 border-s border-sidebar-border ps-2 pt-1">
-        {pages.map((p) => {
+        {menuOrder(pages).map((p) => {
           const Icon = KIND_ICON[p.kind];
           const active = pathname === `/${p.slug}`;
           const faceGroup = home.faqGroups.find((g) => g.links.some((l) => l.href === "/acne-pack-faq"));

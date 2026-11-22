@@ -4,6 +4,10 @@ import { Blocks } from "./RichText";
 import { useCmsBundle } from "@/components/cms/CmsProvider";
 import { InlineText } from "@/components/cms/InlineEdit";
 import type { CmsPath } from "@/lib/cms-patch";
+import { useEditMode } from "@/components/cms/EditMode";
+import { AddImagesCard } from "@/components/cms/ImageControls";
+import { AddProductCard } from "@/components/cms/AddProduct";
+import { appendGalleryImages, fileStem, galleryCells } from "@/lib/images";
 
 /** Where a node lives in the site document, for on-page editing. */
 type Loc = { path: CmsPath; scope: string; title: string };
@@ -19,7 +23,7 @@ function isGalleryColumn(col: PageNode & { kind: "row" }) {
   return col.columns.every((c) => c[0]?.type === "image");
 }
 
-function Row({ node, copyable, loc }: { node: Extract<PageNode, { kind: "row" }>; copyable: boolean; loc?: Loc | undefined }) {
+function Row({ node, copyable, loc, onAddImages }: { node: Extract<PageNode, { kind: "row" }>; copyable: boolean; loc?: Loc | undefined; /** Last gallery row: show "+ Add New Image". */ onAddImages?: ((imgs: { url: string; name: string }[]) => Promise<void>) | undefined }) {
   const n = Math.min(node.columns.length, 4);
   const gallery = isGalleryColumn(node);
   const single = node.columns.length === 1;
@@ -38,9 +42,10 @@ function Row({ node, copyable, loc }: { node: Extract<PageNode, { kind: "row" }>
                 : "rounded-2xl border border-border bg-card p-5 shadow-card",
           )}
         >
-          <Blocks blocks={c} copyable={copyable} edit={loc && { path: [...loc.path, "columns", i], scope: loc.scope, label: loc.title }} />
+          <Blocks blocks={c} copyable={copyable} addImages={!gallery} edit={loc && { path: [...loc.path, "columns", i], scope: loc.scope, label: loc.title }} />
         </div>
       ))}
+      {gallery && onAddImages && <AddImagesCard folder="Gallery images" className="h-full" onAdd={onAddImages} />}
     </div>
   );
 }
@@ -140,14 +145,25 @@ export function PageContent({ page }: { page: SitePage }) {
   const copyable = ["faq", "sop", "guideline", "offer"].includes(page.kind);
   const ingredients = ingredientRows(page);
   const nodes = page.nodes.filter((n) => !ingredients.includes(n as Extract<PageNode, { kind: "row" }>));
+  const galleries = nodes.filter((n): n is Extract<PageNode, { kind: "row" }> => n.kind === "row" && isGalleryColumn(n));
+  const lastGallery = galleries[galleries.length - 1];
+  const { patch } = useEditMode();
+  // A row holds at most 4 pictures: fill the last gallery row, then continue in new rows right after it.
+  const addToGallery = async (imgs: { url: string; name: string }[]) => {
+    const at = lastGallery ? original.indexOf(lastGallery) : -1;
+    if (pageIndex < 0 || at < 0 || !lastGallery) throw new Error("Reload the page and try again");
+    const value = appendGalleryImages(original, at, galleryCells(imgs.map((x) => ({ url: x.url, caption: fileStem(x.name) }))));
+    await patch({ path: ["pages", pageIndex, "nodes"], expected: original, value, scope: page.slug, label: `Added ${imgs.length} image${imgs.length > 1 ? "s" : ""}: ${page.title}` });
+  };
   return (
     <div className="space-y-6">
       {nodes.map((n, i) => {
         if (n.kind === "fields") return <Fields key={i} node={n} loc={locOf(n)} />;
         if (n.kind === "table") return <Table key={i} node={n} loc={locOf(n)} />;
-        return <Row key={i} node={n} copyable={copyable} loc={locOf(n)} />;
+        return <Row key={i} node={n} copyable={copyable} loc={locOf(n)} onAddImages={n === lastGallery ? addToGallery : undefined} />;
       })}
       {ingredients.length > 0 && <IngredientSlab rows={ingredients} locOf={locOf} />}
+      {page.kind === "gallery" && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><AddProductCard /></div>}
     </div>
   );
 }

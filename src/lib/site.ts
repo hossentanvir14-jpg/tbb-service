@@ -29,6 +29,8 @@ export type SitePage = {
   photo?: string;
   nodes: PageNode[];
   hidden?: boolean;
+  /** Product created through the portal (menu places it after the original products). */
+  added?: boolean;
 };
 export type LinkItem = { label: string; href: string };
 export type HomeData = {

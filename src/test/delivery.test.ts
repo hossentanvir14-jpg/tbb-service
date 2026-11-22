@@ -11,11 +11,11 @@ const courier = (a: string) => quickDeliveryCheck(a, cfg).courier;
 
 describe("Official delivery charges", () => {
   it.each([
-    ["Uttara", "৳70 1–2 Days"],
+    ["Uttara", "৳70 Maximum 24 Hours"],
     ["Mirpur", "৳70 1–2 Days"],
     ["Dhanmondi", "৳70 1–2 Days"],
     ["Savar", "৳100 1–3 Days"],
-    ["Tongi", "৳100 1–3 Days"],
+    ["Tongi", "৳100 Maximum 24 Hours"],
     ["Narayanganj", "৳100 1–3 Days"],
     ["Chattogram", "৳120 1–3 Days"],
   ])("%s = %s", (place, want) => {
@@ -24,12 +24,12 @@ describe("Official delivery charges", () => {
 
   it("charge does not follow the courier (Tongi is HIAN but ৳100; Savar is Pathao and ৳100)", () => {
     expect(courier("Tongi, Gazipur")).toBe("Hian Courier");
-    expect(charge("Tongi, Gazipur")).toBe("৳100 1–3 Days");
+    expect(charge("Tongi, Gazipur")).toBe("৳100 Maximum 24 Hours");
     expect(courier("Savar bazar")).toBe("Pathao");
     expect(charge("Savar bazar")).toBe("৳100 1–3 Days");
     expect(courier("Agrabad, Chattogram")).toBe("Pathao");
     expect(charge("Agrabad, Chattogram")).toBe("৳120 1–3 Days");
-    for (const a of ["Turag", "Badda", "Gulshan"]) expect(charge(a)).toBe("৳70 1–2 Days");
+    for (const a of ["Turag", "Badda", "Gulshan"]) expect(charge(a)).toBe("৳70 Maximum 24 Hours");
   });
 
   it("not every Dhaka address is metro — Mirpur in Kushtia is outside Dhaka", () => {

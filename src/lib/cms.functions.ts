@@ -81,7 +81,8 @@ export const inlinePatch = createServerFn({method:"POST"}).middleware([requireSu
     const doc=await context.supabase.from("cms_documents").select("published").eq("key",data.key).single();
     if(doc.error) throw new Error("Content unavailable");
     if(!sameJson(getAt(doc.data.published,data.path),data.expected)) throw new Error("This content was changed by someone else. Reload the page and try again.");
-    validateDocument(data.key,setAt(doc.data.published,data.path,data.value));
+    try { validateDocument(data.key,setAt(doc.data.published,data.path,data.value)); }
+    catch(e) { throw new Error(e instanceof z.ZodError ? "This change doesn't fit the page layout, so it was not saved." : e instanceof Error ? e.message : "Invalid change"); }
     const r=await context.supabase.rpc("cms_patch",{k:data.key,path:data.path.map(String),expected:data.expected as Json,new_value:data.value as Json,scope:data.scope,label:data.label});
     if(r.error) throw new Error(r.error.message==="Forbidden"?"You don't have permission to change this content. Ask a Super Admin for access.":r.error.message);
     return {id:r.data};

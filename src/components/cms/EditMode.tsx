@@ -22,7 +22,7 @@ type Pending = PatchInput & { id: string };
 /** Add / remove / change-link actions of the structured item that currently has the text cursor. */
 export type ItemActions = { label: string; onAdd?: () => void; onDelete?: () => void; onLink?: () => void };
 type Ctx = {
-  signedIn: boolean; role: Role; canEdit: boolean; active: boolean; setActive: (v: boolean) => void;
+  signedIn: boolean; role: Role; perms: string[]; canEdit: boolean; active: boolean; setActive: (v: boolean) => void;
   /** Publishes one change immediately (structural add/delete, restore). */
   patch: (p: PatchInput) => Promise<void>;
   /** Unsaved text changes, published together by Save Changes. */
@@ -33,7 +33,7 @@ type Ctx = {
   current: ItemActions | null; setCurrent: (a: ItemActions | null) => void;
 };
 const noop = () => {};
-const EditCtx = createContext<Ctx>({ signedIn: false, role: null, canEdit: false, active: false, setActive: noop, patch: async () => {}, pending: [], queue: noop, saveAll: async () => true, discard: noop, saving: false, hasPending: () => false, version: 0, current: null, setCurrent: noop });
+const EditCtx = createContext<Ctx>({ signedIn: false, role: null, perms: [], canEdit: false, active: false, setActive: noop, patch: async () => {}, pending: [], queue: noop, saveAll: async () => true, discard: noop, saving: false, hasPending: () => false, version: 0, current: null, setCurrent: noop });
 const STORE = "pkg-edit-mode";
 const pid = (p: PatchInput) => `${p.key ?? "site"}|${p.path.join("/")}`;
 /** The first part that differs, so history says what actually changed. */
@@ -67,7 +67,7 @@ export function EditModeProvider({ children }: { children: ReactNode }) {
   const roleQuery = useQuery({ queryKey: ["cms", "my-role", uid], queryFn: () => roleFn(), enabled: hydrated && !!uid, staleTime: 60_000, retry: false });
   const role: Role = uid ? (roleQuery.data?.role ?? null) : null;
   // On-page edits go live on Save, so they need Publish Changes plus at least one editing area; SQL checks each change's area.
-  const perms = roleQuery.data?.perms ?? [];
+  const perms = useMemo(() => roleQuery.data?.perms ?? [], [roleQuery.data]);
   const canEdit = role === "super_admin" || (perms.includes("publish") && perms.some((p) => p.startsWith("edit_")));
   const on = canEdit && active;
   const discard = useCallback(() => { setPending([]); setVersion((v) => v + 1); }, []);
@@ -138,8 +138,8 @@ export function EditModeProvider({ children }: { children: ReactNode }) {
     document.addEventListener("keydown", key);
     return () => { document.removeEventListener("click", click, true); document.removeEventListener("keydown", key); };
   }, [on, saveAll]);
-  const value = useMemo(() => ({ signedIn: !!uid, role, canEdit, active: on, setActive, patch, pending, queue, saveAll, discard, saving, hasPending, version, current, setCurrent }),
-    [uid, role, canEdit, on, setActive, patch, pending, queue, saveAll, discard, saving, hasPending, version, current]);
+  const value = useMemo(() => ({ signedIn: !!uid, role, perms, canEdit, active: on, setActive, patch, pending, queue, saveAll, discard, saving, hasPending, version, current, setCurrent }),
+    [uid, role, perms, canEdit, on, setActive, patch, pending, queue, saveAll, discard, saving, hasPending, version, current]);
   return <EditCtx.Provider value={value}>{children}</EditCtx.Provider>;
 }
 export function useEditMode() { return useContext(EditCtx); }

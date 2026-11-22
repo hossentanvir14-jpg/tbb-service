@@ -71,3 +71,10 @@ export function canEditDocument(role: AccessRole | null, perms: readonly string[
 export function canManageImages(role: AccessRole | null | undefined) {
   return role === "super_admin" || role === "content_admin";
 }
+
+/** Who may create products from the portal pages. Mirrors cms_add_product in SQL. */
+export function canAddProduct(role: AccessRole | null | undefined, perms: string[]) {
+  if (role === "super_admin") return true;
+  if (!role || role === "viewer") return false;
+  return ["edit_product", "add_content", "publish"].every((p) => perms.includes(p));
+}

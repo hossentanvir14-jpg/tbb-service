@@ -35,6 +35,8 @@ export type DeliveryConfig = {
   suburbAreas: string[];
   otherNote: string;
   hianThanas: string[];
+  /** Delivery time for anything HIAN Select delivers (Pathao keeps the category times). */
+  hianTime: string;
   notice: DeliveryNotice;
 };
 
@@ -63,6 +65,7 @@ export function normalizeDelivery(raw: unknown): DeliveryConfig {
     suburbAreas: strList(o["suburbAreas"], d.suburbAreas),
     otherNote: str(o["otherNote"], d.otherNote),
     hianThanas: strList(o["hianThanas"], d.hianThanas),
+    hianTime: str(o["hianTime"], d.hianTime).trim() || d.hianTime,
     notice: {
       title: str(n["title"], d.notice.title),
       body: str(n["body"], d.notice.body),
@@ -159,8 +162,12 @@ export const placeText = (address: string, r: Pick<CourierResult, "area" | "than
   [address, r.area, r.thana ?? "", r.geo ?? ""].join(", ");
 
 /** Charge for a courier result: HIAN Select thanas and named Dhaka thanas are known Dhaka-region places. */
-export const deliveryForResult = (address: string, r: Pick<CourierResult, "area" | "thana" | "geo" | "courier">, cfg: DeliveryConfig) =>
-  deliveryFor(placeText(address, r), cfg, r.courier === "Hian Courier" || (r.thana !== null && !r.geo));
+export const deliveryForResult = (address: string, r: Pick<CourierResult, "area" | "thana" | "geo" | "courier">, cfg: DeliveryConfig): DeliveryInfo => {
+  const hian = r.courier === "Hian Courier";
+  const d = deliveryFor(placeText(address, r), cfg, hian || (r.thana !== null && !r.geo));
+  // HIAN Select always delivers within its own maximum time; Pathao keeps the category time.
+  return hian ? { ...d, time: cfg.hianTime } : d;
+};
 
 export type DeliveryResult = CourierResult & { delivery: DeliveryInfo };
 

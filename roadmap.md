@@ -95,3 +95,10 @@
 ## Document-style editing & remembered sign-in
 - [x] Click-and-type editing on every editable section with one Save Changes button, unsaved indicator, formatting toolbar and toolbar item actions
 - [x] Sign-in page remembers the admin Gmail; password-only repeat sign-in; Use another account
+
+## Image management & products (Nov 2026)
+- [x] Hover overlay Replace / Delete on every editable picture (phone: edit button), placeholder after delete
+- [x] + Add New Image on galleries and picture sections (multiple files), saved to storage and content
+- [x] + Add New Product (name, category, description, price, images, status, order) on Home and Product Picture page
+- [x] HIAN deliveries show Maximum 24 Hours everywhere; Pathao unchanged
+- [ ] Premium colour grading from the earlier attached prompt — not started

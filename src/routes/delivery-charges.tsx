@@ -170,6 +170,9 @@ function DeliveryChargesPage() {
           <p className="mb-4 text-sm text-muted-foreground">
             এই থানাগুলোর আওতাধীন এলাকায় HIAN Select ডেলিভারি করে; বাকি সব এলাকায় Pathao। কুরিয়ার বদলালেও ডেলিভারি চার্জ বদলায় না।
           </p>
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-tone-green/40 bg-tone-green/10 px-3.5 py-1.5 text-sm font-semibold text-tone-green">
+            <Clock className="size-4" /> HIAN Delivery Time: {text(["hianTime"], cfg.hianTime, "HIAN delivery time")}
+          </p>
           <AreaList field="hianThanas" items={cfg.hianThanas} label="HIAN Select police stations" />
         </Section>
 

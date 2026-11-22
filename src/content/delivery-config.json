@@ -1,9 +1,27 @@
 {
   "title": "Paikarighor Delivery Charges",
   "categories": {
-    "inside": { "label": "Inside Dhaka (Dhaka Metro City Only)", "short": "Inside Dhaka", "charge": "70", "time": "1–2 Days", "bn": "ঢাকা সিটি কর্পোরেশনের ভিতরে।" },
-    "suburb": { "label": "Suburbs of Dhaka", "short": "Dhaka Suburbs", "charge": "100", "time": "1–3 Days", "bn": "ঢাকার সাব এরিয়া।" },
-    "outside": { "label": "Outside Dhaka", "short": "Outside Dhaka", "charge": "120", "time": "1–3 Days", "bn": "ঢাকার বাহিরে।" }
+    "inside": {
+      "label": "Inside Dhaka (Dhaka Metro City Only)",
+      "short": "Inside Dhaka",
+      "charge": "70",
+      "time": "1–2 Days",
+      "bn": "ঢাকা সিটি কর্পোরেশনের ভিতরে।"
+    },
+    "suburb": {
+      "label": "Suburbs of Dhaka",
+      "short": "Dhaka Suburbs",
+      "charge": "100",
+      "time": "1–3 Days",
+      "bn": "ঢাকার সাব এরিয়া।"
+    },
+    "outside": {
+      "label": "Outside Dhaka",
+      "short": "Outside Dhaka",
+      "charge": "120",
+      "time": "1–3 Days",
+      "bn": "ঢাকার বাহিরে।"
+    }
   },
   "northAreas": [
     "Uttara | উত্তরা | Uttora",
@@ -86,6 +104,7 @@
     "Shah Ali | শাহ আলী",
     "Cantonment | ক্যান্টনমেন্ট"
   ],
+  "hianTime": "Maximum 24 Hours",
   "notice": {
     "title": "পাইকারিঘর ডেলিভারি সংক্রান্ত নোটিশ",
     "body": "সকলের অবগতির জন্য জানানো যাচ্ছে যে, পাইকারিঘরের ডেলিভারি কার্যক্রম আরও সুষ্ঠুভাবে পরিচালনার লক্ষ্যে নিম্নোক্ত থানাসমূহের আওতাধীন এলাকায় Pathao-এর পরিবর্তে HIAN Select-এর মাধ্যমে ডেলিভারি কার্যক্রম পরিচালনা করার সিদ্ধান্ত নেওয়া হয়েছে।",

@@ -22,6 +22,7 @@ export default defineConfig({
       include: [
         "@radix-ui/react-dialog",
         "@radix-ui/react-alert-dialog",
+        "@radix-ui/react-label",
         "class-variance-authority",
         "clsx",
         "tailwind-merge",

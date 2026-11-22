@@ -376,6 +376,10 @@ export type Database = {
           id: string
         }[]
       }
+      cms_add_product: {
+        Args: { group_index: number; link_position: number; new_page: Json }
+        Returns: number
+      }
       cms_all_permissions: { Args: never; Returns: string[] }
       cms_can_edit: { Args: { k: string }; Returns: boolean }
       cms_current_role: {

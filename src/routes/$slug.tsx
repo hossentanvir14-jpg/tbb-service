@@ -1,4 +1,6 @@
-import { ImageControls } from "@/components/cms/ImageControls";
+import { ImageControls, ImagePlaceholder } from "@/components/cms/ImageControls";
+import { useEditMode } from "@/components/cms/EditMode";
+import { isImageAddress, menuOrder } from "@/lib/images";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 
@@ -42,9 +44,10 @@ function PageView() {
   const { slug } = Route.useLoaderData();
   const page = getPage(slug);
   if(!page) return <div className="p-8">Page not found</div>;
-  const idx = pages.findIndex((p) => p.slug === slug);
-  const prev = pages[idx - 1];
-  const next = pages[idx + 1];
+  const ordered = menuOrder(pages);
+  const idx = ordered.findIndex((p) => p.slug === slug);
+  const prev = ordered[idx - 1];
+  const next = ordered[idx + 1];
   const Icon = KIND_ICON[page.kind];
   const photo = page.photo ? imageUrl(page.photo) : undefined;
 
@@ -68,16 +71,7 @@ function PageView() {
               <TitleEdit page={page} />
             </h1>
           </div>
-          {page.photo && (
-            <div className="group/img relative shrink-0 self-start sm:self-auto">
-            {photo && <img
-              src={photo}
-              alt={page.title}
-              className="hidden size-36 rotate-2 rounded-2xl border-4 border-sidebar-primary/40 object-cover shadow-lift sm:block md:size-48"
-            />}
-            <ImageControls imageKey={page.photo} label={`${page.title} photo`} />
-            </div>
-          )}
+          {page.photo !== undefined && <HeaderPhoto page={page} photo={photo} />}
         </div>
       </header>
 
@@ -119,4 +113,19 @@ function TitleEdit({ page }: { page: SitePage }) {
   const index = site.pages.findIndex((p) => p.slug === page.slug);
   if (index < 0) return <>{page.title}</>;
   return <InlineText path={["pages", index, "title"]} value={page.title} scope={page.slug} label="Page title" />;
+}
+
+/** Product photo in the page header: hover Replace / Delete for admins, placeholder once deleted. */
+function HeaderPhoto({ page, photo }: { page: SitePage; photo: string | undefined }) {
+  const { active } = useEditMode();
+  const stored = (useCmsBundle().site as unknown as { pages: SitePage[] }).pages;
+  const index = stored.findIndex((p) => p.slug === page.slug);
+  const key = page.photo ?? "";
+  const box = "size-36 rounded-2xl border-4 border-sidebar-primary/40 shadow-lift md:size-48";
+  return (
+    <div className={`group/img relative shrink-0 rotate-2 self-start rounded-2xl sm:self-auto ${active ? "block" : "hidden sm:block"}`}>
+      {photo ? <img src={photo} alt={page.title} className={`${box} object-cover`} /> : <ImagePlaceholder className={`${box} bg-sidebar/40 text-sidebar-foreground`} label="No product image" />}
+      {isImageAddress(key) || !key ? <ImageControls sitePath={["pages", index, "photo"]} label={`${page.title} photo`} /> : <ImageControls imageKey={key} label={`${page.title} photo`} />}
+    </div>
+  );
 }

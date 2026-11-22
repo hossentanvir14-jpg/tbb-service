@@ -1,3 +1,4 @@
+import { AddProductCard } from "@/components/cms/AddProduct";
 import { ImageControls } from "@/components/cms/ImageControls";
 import { createFileRoute, Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -329,7 +330,7 @@ function Index() {
             <span className="hidden shrink-0 rounded-lg bg-primary px-3 py-1 text-sm font-medium text-primary-foreground sm:inline">Search</span>
           </button>
         </div>
-        <ImageControls settingKey="hero" label="Home banner" superOnly placement="bottom" />
+        <ImageControls settingKey="hero" label="Home banner" superOnly variant="bar" />
       </section>
 
       <div className="mx-auto max-w-6xl space-y-14 px-5 pt-10 md:px-10">
@@ -348,6 +349,7 @@ function Index() {
                 path={["home", "productGroups", i]}
               />
             ))}
+            <AddProductCard className="md:col-span-2 min-h-32" />
           </div>
         </section>
 

@@ -57,6 +57,13 @@
       "when": 1795263757242,
       "tag": "0007_delivery_config_permission",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795353031451,
+      "tag": "0008_cms_add_product",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,5 @@
-import { ImageControls } from "@/components/cms/ImageControls";
+import { AddImagesCard, ImageControls, ImagePlaceholder } from "@/components/cms/ImageControls";
+import { isImageAddress } from "@/lib/images";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -107,7 +108,7 @@ function ImageBlock({ src }: { src: string }) {
   const { imageUrl, imageMeta } = useSiteContent();
   const url = imageUrl(src);
   const meta = imageMeta(src);
-  if (!url) return null;
+  if (!url) return <ImagePlaceholder className="aspect-[4/3]" label="Image not available" />;
   return (
     <a href={url} target="_blank" rel="noopener noreferrer" className="group/img relative block overflow-hidden rounded-xl border border-border bg-muted shadow-card">
       <img src={url} alt={meta?.alt ?? ""} loading="lazy" className={cn("h-auto w-full transition-transform duration-500 hover:scale-[1.02]", meta?.fit === "contain" ? "object-contain" : "object-cover", meta?.position === "top" ? "object-top" : meta?.position === "bottom" ? "object-bottom" : meta?.position === "left" ? "object-left" : meta?.position === "right" ? "object-right" : "object-center")} />
@@ -129,18 +130,18 @@ export function ResourceButton({ label, href }: { label: string; href: string })
 }
 
 /** Renders a column of original blocks; consecutive list items become one list. */
-export function Blocks({ blocks, copyable = false, edit }: { blocks: Block[]; copyable?: boolean; edit?: BlockListEdit | undefined }) {
+export function Blocks({ blocks, copyable = false, edit, addImages = true }: { blocks: Block[]; copyable?: boolean; edit?: BlockListEdit | undefined; /** Show "+ Add New Image" under sections that already have pictures. */ addImages?: boolean }) {
   const { active } = useEditMode();
   const { imageUrl } = useSiteContent();
   if (active && edit && blocks.length > 0 && blocks.every((b) => b.type === "button")) {
     return <LinkColumn blocks={blocks as Extract<Block, { type: "button" }>[]} edit={edit} />;
   }
   if (active && edit) {
-    const pics = blocks.flatMap((b) => (b.type === "image" ? [b.src] : []));
+    const pics = blocks.flatMap((b, i) => (b.type === "image" ? [{ src: b.src, path: [...edit.path, i, "src"] }] : []));
     return (
       <>
         <InlineBlocks blocks={blocks} path={edit.path} scope={edit.scope} label={edit.label} imageUrl={imageUrl} />
-        {pics.length > 0 && <SectionPictures keys={pics} />}
+        {pics.length > 0 && <SectionPictures pics={pics} blocks={blocks} edit={edit} addImages={addImages} />}
       </>
     );
   }
@@ -202,17 +203,22 @@ export function Blocks({ blocks, copyable = false, edit }: { blocks: Block[]; co
   return <div className="space-y-3">{out}</div>;
 }
 
-/** Edit Mode only: the pictures of a text section, each with Replace / Delete controls. */
-function SectionPictures({ keys }: { keys: string[] }) {
+/** Edit Mode only: the pictures of a text section, each with hover Replace / Delete, plus "+ Add New Image". */
+function SectionPictures({ pics, blocks, edit, addImages }: { pics: { src: string; path: (string | number)[] }[]; blocks: Block[]; edit: BlockListEdit; addImages: boolean }) {
   const { imageUrl } = useSiteContent();
+  const { patch } = useEditMode();
   return (
     <div className="mt-3 grid gap-3 sm:grid-cols-2">
-      {keys.map((k) => (
-        <div key={k} className="group/img relative min-h-24 overflow-hidden rounded-xl border border-dashed border-border bg-muted">
-          {imageUrl(k) ? <img src={imageUrl(k)} alt="" className="h-auto w-full" loading="lazy" /> : <p className="p-4 pt-14 text-sm text-muted-foreground">Image deleted</p>}
-          <ImageControls imageKey={k} label={k} />
+      {pics.map(({ src, path }, i) => (
+        <div key={`${i}-${src}`} className="group/img relative overflow-hidden rounded-xl border border-border bg-muted">
+          {imageUrl(src) ? <img src={imageUrl(src)} alt="" className="h-auto w-full" loading="lazy" /> : <ImagePlaceholder className="rounded-none border-0" label="Image deleted" />}
+          {isImageAddress(src) || !src ? <ImageControls sitePath={path} label={edit.label} /> : <ImageControls imageKey={src} label={src} />}
         </div>
       ))}
+      {addImages && (
+        <AddImagesCard folder="Section images" className="min-h-32"
+          onAdd={(imgs) => patch({ path: edit.path, expected: blocks, value: [...blocks, ...imgs.map((x) => ({ type: "image" as const, src: x.url }))], scope: edit.scope, label: `Added image: ${edit.label}` })} />
+      )}
     </div>
   );
 }
