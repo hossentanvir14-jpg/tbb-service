@@ -12,10 +12,13 @@ import { IMAGE_ACCEPT } from "@/lib/images";
 import { uploadImage, uploadImages } from "@/lib/media-upload";
 import { cn } from "@/lib/utils";
 
-/** True when the signed-in admin may manage pictures right now (Edit Mode on). */
-export function useCanManageImages(superOnly = false) {
+/**
+ * True when the signed-in admin may manage pictures. Replace / Delete on existing pictures work without Edit Mode;
+ * adding new pictures (requireEdit) stays inside Edit Mode.
+ */
+export function useCanManageImages(superOnly = false, requireEdit = true) {
   const { active, role } = useEditMode();
-  return active && canManageImages(role) && (!superOnly || role === "super_admin");
+  return (active || !requireEdit) && canManageImages(role) && (!superOnly || role === "super_admin");
 }
 
 /** Shown where a picture was deleted, keeping the layout's shape. */
@@ -35,7 +38,7 @@ export function ImagePlaceholder({ className, label = "No image" }: { className?
  */
 export function ImageControls({ imageKey, sitePath, settingKey, docTarget, label, superOnly, variant = "overlay" }: { imageKey?: string; sitePath?: CmsPath; settingKey?: string; docTarget?: { key: DocumentKey; path: CmsPath }; label: string; superOnly?: boolean; variant?: "overlay" | "bar"; placement?: "top" | "bottom" }) {
   const { patch, hasPending } = useEditMode();
-  const allowed = useCanManageImages(superOnly);
+  const allowed = useCanManageImages(superOnly, false);
   const bundle = useCmsBundle();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);

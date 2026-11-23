@@ -446,9 +446,24 @@ export type Database = {
       cms_all_permissions: { Args: never; Returns: string[] }
       cms_can_edit: { Args: { k: string }; Returns: boolean }
       cms_can_manage_referrals: { Args: never; Returns: boolean }
+      cms_create_page: {
+        Args: {
+          action: string
+          group_index: number
+          link_position: number
+          new_group: string
+          new_page: Json
+          section: string
+        }
+        Returns: number
+      }
       cms_current_role: {
         Args: never
         Returns: Database["public"]["Enums"]["cms_role"]
+      }
+      cms_delete_page: {
+        Args: { do_restore: boolean; page_slug: string }
+        Returns: undefined
       }
       cms_discard: {
         Args: { expected_revision: number; k: string }
@@ -457,6 +472,18 @@ export type Database = {
       cms_doc_area: { Args: { k: string; path: string[] }; Returns: string }
       cms_has_perm: { Args: { p: string }; Returns: boolean }
       cms_import_original: { Args: { payload: Json }; Returns: undefined }
+      cms_link_page: {
+        Args: {
+          doc: Json
+          gi: number
+          new_group: string
+          pos: number
+          s: string
+          section: string
+          t: string
+        }
+        Returns: Json
+      }
       cms_manage_user: {
         Args: {
           event: string
@@ -469,6 +496,7 @@ export type Database = {
         Returns: undefined
       }
       cms_my_permissions: { Args: never; Returns: string[] }
+      cms_page_area: { Args: { kind: string; s: string }; Returns: string }
       cms_patch: {
         Args: {
           expected: Json
@@ -479,6 +507,16 @@ export type Database = {
           scope: string
         }
         Returns: string
+      }
+      cms_place_page: {
+        Args: {
+          group_index: number
+          link_position: number
+          new_group: string
+          page_slug: string
+          section: string
+        }
+        Returns: undefined
       }
       cms_publish: {
         Args: { expected_revision: number; k: string }

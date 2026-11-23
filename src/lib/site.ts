@@ -6,17 +6,27 @@ import data from "@/content/site.json";
  */
 
 export type Tone = "red" | "green" | "blue" | "violet" | "maroon";
-/** An inline run of text: t = text, b = bold, c = original colour tone, h = link target. */
-export type Segment = { t: string; b?: number; c?: Tone; h?: string };
+export type FontKey = "inter" | "arial" | "roboto" | "poppins" | "manrope" | "noto-bengali" | "hind-siliguri";
+/**
+ * An inline run of text: t = text, b = bold, c = original colour tone, h = link target;
+ * added Word-style formatting: i italic, u underline, s strikethrough, f font, z size (px), fg text colour, bg highlight.
+ */
+export type Segment = { t: string; b?: number; c?: Tone; h?: string; i?: number; u?: number; s?: number; f?: FontKey; z?: number; fg?: string; bg?: string };
+export type Align = "left" | "center" | "right" | "justify";
+/** Paragraph formatting: alignment, line spacing, space after (rem) and indent level. */
+export type ParaFormat = { align?: Align; lh?: number; sa?: number; ind?: number };
 export type Block =
-  | { type: "p" | "h1" | "h2" | "h3"; content: Segment[] }
-  | { type: "li"; content: Segment[]; list: "ul" | "ol"; level: number }
+  | ({ type: "p" | "h1" | "h2" | "h3"; content: Segment[] } & ParaFormat)
+  | ({ type: "li"; content: Segment[]; list: "ul" | "ol"; level: number } & Omit<ParaFormat, "ind">)
   | { type: "image"; src: string }
   | { type: "button"; label: string; href: string };
+/** Pinned section: shown first with the campaign-style highlight, on its own page or on Home. */
+export type Pin = { where: "page" | "home"; priority: number; title?: string; cta?: string; href?: string };
+type NodeMeta = { pin?: Pin; hidden?: boolean };
 export type PageNode =
-  | { kind: "row"; columns: Block[][] }
-  | { kind: "fields"; items: { label: string; blocks: Block[] }[] }
-  | { kind: "table"; header: string[]; rows: Block[][][] };
+  | ({ kind: "row"; columns: Block[][] } & NodeMeta)
+  | ({ kind: "fields"; items: { label: string; blocks: Block[] }[] } & NodeMeta)
+  | ({ kind: "table"; header: string[]; rows: Block[][][] } & NodeMeta);
 export type PageKind = "product" | "faq" | "sop" | "guideline" | "offer" | "resource" | "gallery";
 export type SitePage = {
   slug: string;
@@ -29,8 +39,16 @@ export type SitePage = {
   photo?: string;
   nodes: PageNode[];
   hidden?: boolean;
-  /** Product created through the portal (menu places it after the original products). */
+  /** Page created through the portal (menu places it after the original pages of its kind). */
   added?: boolean;
+  /** Short page description (search engines, header subtitle). */
+  description?: string;
+  /** Icon name from PAGE_ICONS; default comes from the page kind. */
+  icon?: string;
+  /** Soft-deleted through Manage Pages (kept so it can be restored). */
+  deleted?: boolean;
+  /** Slug of the page this one was duplicated from. */
+  copiedFrom?: string;
 };
 export type LinkItem = { label: string; href: string };
 export type HomeData = {

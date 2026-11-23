@@ -42,8 +42,8 @@ export function useCmsBundle(){return useContext(ContentContext);}
 export function useSiteContent(){
   const b=useCmsBundle();
   const site=b.site as unknown as {home:HomeData;pages:SitePage[]};
-  const pages=site.pages.filter(p=>!p.hidden);
-  const hidden=new Set(site.pages.filter(p=>p.hidden).map(p=>`/${p.slug}`));
+  const pages=site.pages.filter(p=>!p.hidden&&!p.deleted);
+  const hidden=new Set(site.pages.filter(p=>p.hidden||p.deleted).map(p=>`/${p.slug}`));
   const visible=(l:{hidden?:boolean;href:string})=>!l.hidden&&!hidden.has(l.href);
   const fallbackHome=(defaults.site as unknown as {home:HomeData}).home;
   const home={...site.home,upSellBreakPortal:site.home.upSellBreakPortal??fallbackHome.upSellBreakPortal,resources:site.home.resources.filter(visible),productGroups:site.home.productGroups.map(g=>({...g,links:g.links.filter(visible)})),faqGroups:site.home.faqGroups.map(g=>({...g,links:g.links.filter(visible)}))};

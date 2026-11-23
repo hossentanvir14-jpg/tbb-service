@@ -16,7 +16,6 @@ import {
   LogIn,
   LogOut,
   Globe,
-  PackageCheck,
   Phone,
   Search,
   Sparkles,
@@ -28,7 +27,7 @@ import {
 import { useEffect, useState } from "react";
 
 import heroImage from "@/assets/herbal-hero.jpg";
-import { KIND_ICON } from "@/components/portal/kind-icons";
+import { pageIcon } from "@/components/portal/kind-icons";
 import { SmartLink } from "@/components/portal/RichText";
 import { SEARCH_PLACEHOLDER, SearchDialog } from "@/components/portal/SearchDialog";
 import { categoryId } from "@/lib/portal-search";
@@ -42,6 +41,11 @@ import { InlineText } from "@/components/cms/InlineEdit";
 import type { ReactNode } from "react";
 import type { HomeData } from "@/lib/site";
 import { cmsHead } from "@/lib/cms-head";
+import { ManagePagesEntry } from "@/components/cms/ManagePages";
+import { PinnedSlab } from "@/components/cms/PinControls";
+import { NodeView, SectionShell } from "@/components/portal/PageContent";
+import { pinnedItems } from "@/lib/pages";
+import type { SitePage } from "@/lib/site";
 import { isCampaignLive, monthlyEarnings, rules, taka } from "@/lib/referral";
 
 export const Route = createFileRoute("/")({
@@ -157,7 +161,7 @@ function PortalCard({
   const { getPage } = useSiteContent();
   const external = !isInternal(href);
   const page = external ? undefined : getPage(href.slice(1));
-  const Icon = icon ?? (wide ? Coffee : page ? KIND_ICON[page.kind] : Globe);
+  const Icon = icon ?? (wide ? Coffee : page ? pageIcon(page) : Globe);
   if (glass) {
     return (
       <SmartLink
@@ -252,6 +256,71 @@ function ContactCard({ label, number, labelNode, numberNode }: { label: string; 
   );
 }
 
+/** Dedicated official-website element: globe, name and the web address shown together, the whole card is the link. */
+function OfficialWebsiteCard({ label, href }: { label: ReactNode; href: string }) {
+  const host = href.replace(/^https?:\/\//i, "").replace(/\/$/, "");
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer"
+      className="group flex h-full items-center gap-4 rounded-2xl border border-primary/25 bg-card p-5 shadow-card outline-none transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring">
+      <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-forest text-sidebar-highlight shadow-card"><Globe className="size-6" /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-primary">Official website</span>
+        <span className="block font-display text-lg font-semibold leading-snug text-foreground">{label}</span>
+        <span className="mt-0.5 block truncate font-mono text-sm text-muted-foreground group-hover:text-primary">{host}</span>
+      </span>
+      <span className="grid size-10 shrink-0 place-items-center rounded-full border border-primary/25 bg-primary-soft text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground"><ExternalLink className="size-4" /></span>
+      <span className="sr-only">(নতুন ট্যাবে খুলবে)</span>
+    </a>
+  );
+}
+
+/** Dedicated delivery-information element: truck, heading and the three official charges aligned in one card. */
+function DeliveryChargesCard({ title, delivery }: { title: ReactNode; delivery: ReturnType<typeof useDelivery> }) {
+  const cats = [delivery.categories.inside, delivery.categories.suburb, delivery.categories.outside];
+  return (
+    <Link to="/delivery-charges"
+      className="group flex h-full flex-col gap-3 rounded-2xl border border-primary/25 bg-surface-green p-5 shadow-card outline-none transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring">
+      <span className="flex items-center gap-4">
+        <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-card"><Truck className="size-6" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-primary">Delivery information</span>
+          <span className="block font-display text-lg font-semibold leading-snug text-foreground">{title}</span>
+        </span>
+        <ArrowUpRight className="size-5 shrink-0 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+      </span>
+      <span className="grid grid-cols-3 gap-2">
+        {cats.map((c) => (
+          <span key={c.label} className="rounded-xl border border-primary/15 bg-card px-2 py-2 text-center">
+            <span className="block font-display text-lg font-bold text-primary">৳{String(c.charge).replace(/[^\d.]/g, "")}</span>
+            <span className="block text-[0.7rem] leading-tight text-muted-foreground">{c.short || c.label}</span>
+          </span>
+        ))}
+      </span>
+    </Link>
+  );
+}
+
+/** Sections pinned to the Home page, campaign-style, in priority order. */
+function HomePinned() {
+  const site = useCmsBundle().site as unknown as { pages: SitePage[] };
+  const items = pinnedItems(site.pages, "home");
+  if (!items.length) return null;
+  return (
+    <section className="space-y-5" aria-label="Pinned">
+      {items.map((it) => {
+        const copyable = ["faq", "sop", "guideline", "offer"].includes(it.page.kind);
+        return (
+          <SectionShell key={`${it.page.slug}-${it.nodeIndex}`} page={it.page} pageIndex={it.pageIndex} nodeIndex={it.nodeIndex} node={it.node} count={it.page.nodes.length}>
+            <PinnedSlab title={it.pin.title || it.page.title} from={it.pin.title ? it.page.title : undefined} cta={{ label: it.pin.cta || "Open page", href: it.pin.href || `/${it.page.slug}` }}>
+              <NodeView node={it.node} copyable={copyable} loc={{ path: ["pages", it.pageIndex, "nodes", it.nodeIndex], scope: it.page.slug, title: it.page.title }} />
+            </PinnedSlab>
+          </SectionShell>
+        );
+      })}
+    </section>
+  );
+}
+
 /** Top-right admin entry on the Home page: Admin Login for visitors, Dashboard + Sign out for signed-in accounts. */
 function AdminEntry() {
   const { signedIn, role } = useEditMode();
@@ -270,6 +339,7 @@ function AdminEntry() {
         <Link to="/auth" className={pill}><LogIn className="size-4" />Admin Login</Link>
       ) : (
         <>
+          {role && <ManagePagesEntry className={pill} />}
           {role && <Link to="/admin" className={pill}><LayoutDashboard className="size-4" /><span className="hidden sm:inline">Admin Dashboard</span><span className="sm:hidden">Dashboard</span></Link>}
           <button type="button" onClick={() => void signOut()} className={pill}><LogOut className="size-4" />Sign out</button>
         </>
@@ -357,6 +427,7 @@ function Index() {
       </section>
 
       <div className="mx-auto max-w-6xl space-y-14 px-5 pt-10 md:px-10">
+        <HomePinned />
         <section>
           <div className="grid gap-4 md:grid-cols-2">
             {home.productGroups.map((g, i) => (
@@ -392,13 +463,13 @@ function Index() {
               </EditableItem>
             ))}
           </div>
-          <div className="mt-3 grid auto-rows-fr gap-3 md:mt-4 md:grid-cols-2 md:gap-4">
+          <div className="mt-5 grid gap-3 md:mt-6 md:grid-cols-2 md:gap-4" aria-label="Official website and delivery charges">
             {official && (
               <EditableItem listPath={["home", "resources"]} list={raw.resources} index={raw.resources.indexOf(official)} scope="home" label="Portal link" links templates={LINK_TEMPLATE} className="h-full">
-                <PortalCard label={<InlineText path={["home", "resources", raw.resources.indexOf(official), "label"]} value={official.label} scope="home" label="Portal link" />} href={official.href} tinted />
+                <OfficialWebsiteCard label={<InlineText path={["home", "resources", raw.resources.indexOf(official), "label"]} value={official.label} scope="home" label="Portal link" />} href={official.href} />
               </EditableItem>
             )}
-            <PortalCard label={<InlineText docKey="delivery" path={["title"]} value={delivery.title} scope="delivery-charges" label="Delivery Charges card" />} href="/delivery-charges" tinted icon={PackageCheck} />
+            <DeliveryChargesCard title={<InlineText docKey="delivery" path={["title"]} value={delivery.title} scope="delivery-charges" label="Delivery Charges card" />} delivery={delivery} />
           </div>
           <Link
             to="/delivery-courier-check"

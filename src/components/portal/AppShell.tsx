@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { useDelivery, useSiteContent } from "@/components/cms/CmsProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { readLocalPref, resolveSidebarCollapsed, sidebarStorageKey } from "@/lib/sidebar-pref";
-import { KIND_ICON } from "./kind-icons";
+import { pageIcon } from "./kind-icons";
 import { SearchDialog } from "./SearchDialog";
 import { ReferralAnnouncement, ReferralShortcut } from "@/components/referral/ReferralAnnouncement";
 
@@ -43,7 +43,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
       <div className="py-1.5"><ReferralShortcut variant="menu" onNavigate={onNavigate} /></div>
       <div className="ms-4 space-y-0.5 border-s border-sidebar-border ps-2 pt-1">
         {menuOrder(pages).map((p) => {
-          const Icon = KIND_ICON[p.kind];
+          const Icon = pageIcon(p);
           const active = pathname === `/${p.slug}`;
           const faceGroup = home.faqGroups.find((g) => g.links.some((l) => l.href === "/acne-pack-faq"));
           const startsFaceGroup = faceGroup?.links[0]?.href === `/${p.slug}`;
@@ -206,6 +206,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Inside editable text, Ctrl+B / Ctrl+K belong to the editor (Bold), not the portal shortcuts.
+      const t = e.target as HTMLElement | null;
+      if (t?.isContentEditable || t?.closest?.("input, textarea, select")) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setSearchOpen(true);

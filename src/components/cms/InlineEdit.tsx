@@ -2,10 +2,12 @@ import { useMemo, type ClipboardEvent, type ElementType, type FormEvent, type Ke
 
 import type { DocumentKey } from "@/lib/cms-model";
 import type { CmsPath } from "@/lib/cms-patch";
-import type { Block, Segment } from "@/lib/site";
+import type { Block, ParaFormat, Segment } from "@/lib/site";
+import { MAX_INDENT } from "@/lib/rich-format";
 import { cn } from "@/lib/utils";
 import { htmlToSegments, segmentsToHtml } from "./BlockEditor";
 import { useEditMode } from "./EditMode";
+import { handleShortcut, pasteRich } from "./editor-commands";
 
 /**
  * Document-style editing while Edit Mode is on: stored text becomes directly
@@ -75,6 +77,31 @@ export function InlineList({ docKey = "site", path, items, scope, label, ordered
 
 /* ---------- rich block lists (FAQ, SOP, product pages) ---------- */
 
+/** style / data attributes carrying a paragraph's alignment, spacing and indent in the editor. */
+function paraAttrs(b: Block, extra = ""): string {
+  if (b.type === "image" || b.type === "button") return "";
+  const st: string[] = extra ? [extra] : [];
+  if (b.align && b.align !== "left") st.push(`text-align:${b.align}`);
+  if (b.lh) st.push(`line-height:${b.lh}`);
+  if (b.sa) st.push(`padding-bottom:${b.sa}rem`);
+  const ind = b.type !== "li" && b.ind ? b.ind : 0;
+  if (ind) st.push(`margin-inline-start:${ind * 2}rem`);
+  return `${ind ? ` data-ind="${ind}"` : ""}${st.length ? ` style="${st.join(";")}"` : ""}`;
+}
+/** Paragraph formatting read back from an edited element. */
+export function readPara(el: HTMLElement, withIndent = true): ParaFormat {
+  const out: ParaFormat = {};
+  const a = el.style.textAlign;
+  if (a === "center" || a === "right" || a === "justify") out.align = a;
+  const lh = Number.parseFloat(el.style.lineHeight);
+  if (lh > 0 && lh <= 5 && !el.style.lineHeight.endsWith("px")) out.lh = Math.round(lh * 100) / 100;
+  const pb = el.style.paddingBottom.match(/^([\d.]+)rem$/);
+  if (pb && Number(pb[1]) > 0) out.sa = Math.min(4, Number(pb[1]));
+  const ind = Number(el.dataset["ind"]);
+  if (withIndent && ind > 0) out.ind = Math.min(MAX_INDENT, Math.round(ind));
+  return out;
+}
+
 const BTN = "inline-flex items-center rounded-xl border border-border bg-card px-4 py-3 font-medium shadow-card";
 export function blocksToHtml(blocks: Block[], imageUrl: (k: string) => string | undefined): string {
   let h = "";
@@ -87,7 +114,7 @@ export function blocksToHtml(blocks: Block[], imageUrl: (k: string) => string | 
       while (i < blocks.length) {
         const n = blocks[i]!;
         if (n.type !== "li" || n.list !== list) break;
-        items += `<li data-level="${n.level}" style="margin-inline-start:${(n.level - 1) * 1.25}rem">${segmentsToHtml(n.content) || "<br>"}</li>`;
+        items += `<li data-level="${n.level}"${paraAttrs(n, `margin-inline-start:${(n.level - 1) * 1.25}rem`)}>${segmentsToHtml(n.content) || "<br>"}</li>`;
         i++;
       }
       h += `<${list}>${items}</${list}>`;
@@ -96,15 +123,15 @@ export function blocksToHtml(blocks: Block[], imageUrl: (k: string) => string | 
     if (b.type === "image" || b.type === "button") {
       const inner = b.type === "image" ? `<img src="${attr(imageUrl(b.src) ?? "")}" alt="" class="h-auto w-full rounded-xl border border-border">` : `<span class="${BTN}">${attr(b.label)}</span>`;
       h += `<div contenteditable="false" data-block="${attr(JSON.stringify(b))}" class="my-1 select-none">${inner}</div>`;
-    } else if (b.type === "h1" || b.type === "h2") h += `<h2 data-type="${b.type}">${segmentsToHtml(b.content) || "<br>"}</h2>`;
-    else if (b.type === "h3") h += `<h3>${segmentsToHtml(b.content) || "<br>"}</h3>`;
-    else h += `<p>${segmentsToHtml(b.content) || "<br>"}</p>`;
+    } else if (b.type === "h1" || b.type === "h2") h += `<h2 data-type="${b.type}"${paraAttrs(b)}>${segmentsToHtml(b.content) || "<br>"}</h2>`;
+    else if (b.type === "h3") h += `<h3${paraAttrs(b)}>${segmentsToHtml(b.content) || "<br>"}</h3>`;
+    else h += `<p${paraAttrs(b)}>${segmentsToHtml(b.content) || "<br>"}</p>`;
     i++;
   }
   return h || "<p><br></p>";
 }
 
-const INLINE_TAGS = new Set(["B", "STRONG", "SPAN", "A", "FONT", "BR", "I", "EM", "U"]);
+const INLINE_TAGS = new Set(["B", "STRONG", "SPAN", "A", "FONT", "BR", "I", "EM", "U", "S", "STRIKE", "DEL", "INS"]);
 /** Reads the edited document back into stored blocks; empty paragraphs are dropped. */
 export function htmlToBlocks(root: HTMLElement): Block[] {
   const out: Block[] = [];
@@ -127,15 +154,16 @@ export function htmlToBlocks(root: HTMLElement): Block[] {
     if (t === "UL" || t === "OL") {
       n.querySelectorAll(":scope > li").forEach((li) => {
         const c = segs(li as HTMLElement);
-        if (c) out.push({ type: "li", list: t === "OL" ? "ol" : "ul", level: Number((li as HTMLElement).dataset["level"]) || 1, content: c });
+        if (c) out.push({ type: "li", list: t === "OL" ? "ol" : "ul", level: Math.min(MAX_INDENT, Number((li as HTMLElement).dataset["level"]) || 1), content: c, ...readPara(li as HTMLElement, false) });
       });
       return;
     }
     const c = segs(n);
     if (!c) return;
-    if (t === "H1" || t === "H2") out.push({ type: n.dataset["type"] === "h1" ? "h1" : "h2", content: c });
-    else if (t === "H3" || t === "H4") out.push({ type: "h3", content: c });
-    else out.push({ type: "p", content: c });
+    const para = readPara(n);
+    if (t === "H1" || t === "H2") out.push({ type: n.dataset["type"] === "h1" ? "h1" : "h2", content: c, ...para });
+    else if (t === "H3" || t === "H4") out.push({ type: "h3", content: c, ...para });
+    else out.push({ type: "p", content: c, ...para });
   });
   flush();
   return out;
@@ -151,6 +179,7 @@ export function InlineBlocks({ docKey = "site", path, blocks, scope, label, imag
     <div
       key={`${version}:${html}`}
       data-inline-edit=""
+      data-rich=""
       contentEditable
       suppressContentEditableWarning
       aria-label={label}
@@ -161,8 +190,11 @@ export function InlineBlocks({ docKey = "site", path, blocks, scope, label, imag
       )}
       dangerouslySetInnerHTML={inner}
       onFocus={() => { setCurrent(null); document.execCommand("defaultParagraphSeparator", false, "p"); }}
-      onKeyDown={(e) => { if (e.key === "Enter" && e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); document.execCommand("insertLineBreak"); } }}
-      onPaste={onPastePlain}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); document.execCommand("insertLineBreak"); return; }
+        handleShortcut(e.nativeEvent);
+      }}
+      onPaste={(e) => pasteRich(e.nativeEvent)}
       onInput={(e) => queue({ key: docKey, path, expected: blocks, value: htmlToBlocks(e.currentTarget), scope, label })}
     />
   );

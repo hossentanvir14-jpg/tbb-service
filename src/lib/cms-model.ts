@@ -1,27 +1,33 @@
 import { z } from "zod";
+import { FONT_KEYS } from "./rich-format";
 
 export type CmsRole = "super_admin" | "content_admin" | "editor" | "viewer";
 export type Value = null | string | number | boolean | Value[] | { [key: string]: Value };
 export const documentKeys = ["site", "push-sell", "consultancy", "delivery", "referral", "assets", "settings"] as const;
 export type DocumentKey = typeof documentKeys[number];
-const segment = z.object({ t: z.string(), b: z.number().optional(), c: z.enum(["red", "green", "blue", "violet", "maroon"]).optional(), h: z.string().optional() }).passthrough();
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+const segment = z.object({ t: z.string(), b: z.number().optional(), c: z.enum(["red", "green", "blue", "violet", "maroon"]).optional(), h: z.string().optional(),
+  i: z.number().optional(), u: z.number().optional(), s: z.number().optional(), f: z.enum(FONT_KEYS).optional(), z: z.number().min(8).max(96).optional(), fg: hex.optional(), bg: hex.optional() }).passthrough();
+const para = { align: z.enum(["left", "center", "right", "justify"]).optional(), lh: z.number().min(0.5).max(5).optional(), sa: z.number().min(0).max(4).optional(), ind: z.number().int().min(0).max(6).optional() };
 const block = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("p"), content: z.array(segment) }).passthrough(),
-  z.object({ type: z.literal("h1"), content: z.array(segment) }).passthrough(),
-  z.object({ type: z.literal("h2"), content: z.array(segment) }).passthrough(),
-  z.object({ type: z.literal("h3"), content: z.array(segment) }).passthrough(),
-  z.object({ type: z.literal("li"), content: z.array(segment), list: z.enum(["ul", "ol"]), level: z.number() }).passthrough(),
+  z.object({ type: z.literal("p"), content: z.array(segment), ...para }).passthrough(),
+  z.object({ type: z.literal("h1"), content: z.array(segment), ...para }).passthrough(),
+  z.object({ type: z.literal("h2"), content: z.array(segment), ...para }).passthrough(),
+  z.object({ type: z.literal("h3"), content: z.array(segment), ...para }).passthrough(),
+  z.object({ type: z.literal("li"), content: z.array(segment), list: z.enum(["ul", "ol"]), level: z.number(), ...para }).passthrough(),
   z.object({ type: z.literal("image"), src: z.string() }).passthrough(),
   z.object({ type: z.literal("button"), label: z.string(), href: z.string() }).passthrough(),
 ]);
+export const pinSchema = z.object({ where: z.enum(["page", "home"]), priority: z.number().int().min(1).max(999), title: z.string().max(200).optional(), cta: z.string().max(80).optional(), href: z.string().max(500).optional() }).strict();
+const meta = { pin: pinSchema.optional(), hidden: z.boolean().optional() };
 const node = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("row"), columns: z.array(z.array(block)).min(1).max(4) }).passthrough(),
-  z.object({ kind: z.literal("fields"), items: z.array(z.object({ label: z.string(), blocks: z.array(block) }).passthrough()) }).passthrough(),
-  z.object({ kind: z.literal("table"), header: z.array(z.string()), rows: z.array(z.array(z.array(block))) }).passthrough(),
+  z.object({ kind: z.literal("row"), columns: z.array(z.array(block)).min(1).max(4), ...meta }).passthrough(),
+  z.object({ kind: z.literal("fields"), items: z.array(z.object({ label: z.string(), blocks: z.array(block) }).passthrough()), ...meta }).passthrough(),
+  z.object({ kind: z.literal("table"), header: z.array(z.string()), rows: z.array(z.array(z.array(block))), ...meta }).passthrough(),
 ]);
 const link = z.object({ label: z.string(), href: z.string() }).passthrough();
 const group = z.object({ label: z.string(), links: z.array(link) }).passthrough();
-export const pageSchema = z.object({ slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), title: z.string().min(1), pageTitle: z.string(), kind: z.enum(["product", "faq", "sop", "guideline", "offer", "resource", "gallery"]), source: z.string(), nodes: z.array(node), photo: z.string().optional(), hidden: z.boolean().optional() }).passthrough();
+export const pageSchema = z.object({ slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), title: z.string().min(1), pageTitle: z.string(), kind: z.enum(["product", "faq", "sop", "guideline", "offer", "resource", "gallery"]), source: z.string(), nodes: z.array(node), photo: z.string().optional(), hidden: z.boolean().optional(), description: z.string().max(1000).optional(), icon: z.string().max(40).optional(), deleted: z.boolean().optional() }).passthrough();
 const homeSchema = z.object({ productGroups: z.array(group), faqGroups: z.array(group), resources: z.array(link), courierCheck: link, special: link, breakPortal: link, upSellBreakPortal: link.optional(), acneConsultancy: link, pushSellCampaign: link, contacts: z.array(z.object({label:z.string(),number:z.string()})), source:z.string() }).passthrough();
 const offer = z.object({ id:z.string().min(1), name:z.string().min(1), details:z.array(z.object({label:z.string(),value:z.string()})), hidden:z.boolean().optional() }).passthrough();
 export function canEdit(role: CmsRole | null, key: string, assignments: string[] = []) {
@@ -33,7 +39,7 @@ export function validateDocument(key: DocumentKey, value: unknown): Value {
     const parsed = z.object({home:homeSchema,pages:z.array(pageSchema)}).passthrough().parse(value);
     const slugs=parsed.pages.map(p=>p.slug);
     if(new Set(slugs).size!==slugs.length) throw new Error("Page addresses must be unique");
-    if(slugs.some(s=>["admin","auth","reset-password"].includes(s))) throw new Error("This page address is reserved");
+    if(slugs.some(s=>["admin","auth","reset-password","accept-invite","api","referral-campaign"].includes(s))) throw new Error("This page address is reserved");
   } else if(key === "push-sell") {
     const parsed=z.object({title:z.string(),source:z.string(),offers:z.array(offer)}).passthrough().parse(value);
     if(new Set(parsed.offers.map(o=>o.id)).size!==parsed.offers.length) throw new Error("Offer IDs must be unique");

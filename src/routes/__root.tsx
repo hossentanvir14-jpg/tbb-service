@@ -16,7 +16,8 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppShell } from "../components/portal/AppShell";
 import { Toaster } from "../components/ui/sonner";
 import { CmsProvider, contentQuery } from "../components/cms/CmsProvider";
-import { AdminBar, EditModeProvider } from "../components/cms/EditMode";
+import { EditModeProvider } from "../components/cms/EditMode";
+import { AdminBar } from "../components/cms/AdminBar";
 import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {

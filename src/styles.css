@@ -319,3 +319,27 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-referral-float, .animate-referral-pulse, .animate-referral-pop, .animate-referral-confetti, .referral-shine { animation: none !important; }
 }
+
+/* Format Painter: brush cursor over editable text */
+.format-painter-on [data-rich] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23087a55' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='16' height='6' x='2' y='2' rx='2'/%3E%3Cpath d='M10 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2'/%3E%3Crect width='4' height='6' x='8' y='16' rx='1'/%3E%3C/svg%3E") 4 20, copy;
+}
+
+/* Pinned content: campaign-style emerald highlight with a gentle glow */
+@keyframes pin-glow {
+  0%, 100% { box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 45%, transparent), 0 10px 30px -14px color-mix(in oklab, var(--primary) 60%, transparent); }
+  50% { box-shadow: 0 0 0 3px color-mix(in oklab, var(--sidebar-highlight, var(--primary)) 55%, transparent), 0 16px 44px -12px color-mix(in oklab, var(--primary) 75%, transparent); }
+}
+@keyframes pin-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+.pinned-slab {
+  animation: pin-glow 3.2s ease-in-out infinite;
+}
+.pinned-dot {
+  animation: pin-dot 1.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pinned-slab, .pinned-dot { animation: none !important; }
+}

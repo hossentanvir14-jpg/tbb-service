@@ -105,7 +105,7 @@ export const inlineHistory = createServerFn({method:"POST"}).middleware([require
 export const restoreChange = createServerFn({method:"POST"}).middleware([requireSupabaseAuth])
   .inputValidator(d=>z.object({id:z.string().uuid()}).parse(d))
   .handler(async({data,context})=>{
-    const {getAt,setAt}=await import("./cms-patch");
+    const {getAt,setAt,sameJson}=await import("./cms-patch");
     const allowed=await context.supabase.rpc("cms_has_perm",{p:"restore"});
     if(!allowed.data) throw new Error("You don't have permission to restore previous versions.");
     const c=await context.supabase.from("cms_changes").select("*").eq("id",data.id).single();
@@ -116,6 +116,8 @@ export const restoreChange = createServerFn({method:"POST"}).middleware([require
     const path=c.data.path.map(p=>/^\d+$/.test(p)?Number(p):p);
     const current=getAt(doc.data.published,path);
     if(current===undefined || c.data.old_value==null) throw new Error("This content no longer exists, so it can't be restored here.");
+    // Only restore when the content still is what this change produced, so a later edit or moved section is never overwritten.
+    if(!sameJson(current,c.data.new_value)) throw new Error("This content was changed again after this edit. Restore the newer change first.");
     validateDocument(key,setAt(doc.data.published,path,c.data.old_value));
     const r=await context.supabase.rpc("cms_patch",{k:key,path:c.data.path,expected:current as Json,new_value:c.data.old_value,scope:c.data.scope,label:`Restored: ${c.data.label}`.slice(0,300)});
     if(r.error) throw new Error(r.error.message==="Forbidden"?"You don't have permission to restore this content.":r.error.message);

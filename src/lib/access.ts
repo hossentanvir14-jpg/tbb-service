@@ -86,3 +86,23 @@ export function canAddProduct(role: AccessRole | null | undefined, perms: string
 export function canManageReferrals(role: AccessRole | null | undefined, perms: readonly string[]) {
   return role === "super_admin" || (!!role && perms.includes("manage_referrals"));
 }
+
+/** Permission needed to edit a page of this kind (mirrors SQL cms_page_area). */
+export function pageAreaPerm(kind: string, slug = ""): string {
+  if (slug === "special-offer-campaign") return "edit_upsell";
+  return kind === "product" ? "edit_product" : kind === "faq" ? "edit_faq" : kind === "sop" || kind === "guideline" ? "edit_scripts" : "edit_messages";
+}
+/** May open Manage Pages (create / duplicate pages): Super Admin, or Add Content + Publish. */
+export function canManagePages(role: AccessRole | null | undefined, perms: string[]) {
+  if (role === "super_admin") return true;
+  if (!role || role === "viewer") return false;
+  return perms.includes("add_content") && perms.includes("publish");
+}
+/** May create a page of this kind (SQL cms_create_page checks the same). */
+export function canCreatePage(role: AccessRole | null | undefined, perms: string[], kind: string) {
+  return role === "super_admin" || (canManagePages(role, perms) && perms.includes(pageAreaPerm(kind)));
+}
+/** May create Home categories or move page links between them. */
+export function canArrangeHome(role: AccessRole | null | undefined, perms: string[]) {
+  return role === "super_admin" || (!!role && role !== "viewer" && perms.includes("edit_home") && perms.includes("publish"));
+}

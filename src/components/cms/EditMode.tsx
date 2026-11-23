@@ -1,28 +1,34 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link, useHydrated, useRouterState } from "@tanstack/react-router";
+import { useHydrated } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Bold, History, LayoutDashboard, Link2, List, ListOrdered, MessageSquarePlus, Pencil, PencilOff, Plus, RotateCcw, Save, Trash2, Undo2, Unlink } from "lucide-react";
+import { Pencil, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { inlineHistory, inlinePatch, myCmsRole, restoreChange } from "@/lib/cms.functions";
-import { questionAnswerBlocks, sameJson, setAt, type CmsPath } from "@/lib/cms-patch";
+import { getAt, sameJson, setAt, type CmsPath } from "@/lib/cms-patch";
+import { applyFormat, trackSelection, type CopiedFormat } from "./editor-commands";
 import type { DocumentKey } from "@/lib/cms-model";
 import type { Block, Segment } from "@/lib/site";
-import { contentQuery } from "./CmsProvider";
+import { contentQuery, useCmsBundle } from "./CmsProvider";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 type Role = "super_admin" | "content_admin" | "editor" | "viewer" | null;
 export type PatchInput = { key?: DocumentKey; path: CmsPath; expected: unknown; value: unknown; scope: string; label: string };
 type Pending = PatchInput & { id: string };
 /** Add / remove / change-link actions of the structured item that currently has the text cursor. */
-export type ItemActions = { label: string; onAdd?: () => void; onDelete?: () => void; onLink?: () => void };
+export type ItemActions = {
+  label: string; onAdd?: () => void; onDelete?: () => void; onLink?: () => void;
+  /** Page sections: Pin to Top and section order. */
+  onPin?: () => void; pinned?: boolean; onMoveUp?: () => void; onMoveDown?: () => void;
+};
+export type SaveState = "idle" | "saving" | "saved" | "failed";
+export type Painter = { fmt: CopiedFormat; locked: boolean } | null;
 type Ctx = {
-  signedIn: boolean; role: Role; perms: string[]; canEdit: boolean; active: boolean; setActive: (v: boolean) => void;
+  signedIn: boolean; role: Role; perms: string[]; canEdit: boolean; active: boolean; setActive: (v: boolean, force?: boolean) => void;
   /** Publishes one change immediately (structural add/delete, restore). */
   patch: (p: PatchInput) => Promise<void>;
   /** Unsaved text changes, published together by Save Changes. */
@@ -31,9 +37,18 @@ type Ctx = {
   /** Changes when edits are discarded so editors reload the stored text. */
   version: number;
   current: ItemActions | null; setCurrent: (a: ItemActions | null) => void;
+  saveState: SaveState;
+  /** Format Painter: copied formatting waiting to be applied. */
+  painter: Painter; setPainter: (p: Painter) => void;
+  /** Asked to leave Edit Mode while there are unsaved changes. */
+  exitAsk: boolean; setExitAsk: (v: boolean) => void;
+  /** Latest stored value (after saves), for structural actions. */
+  latest: (key: DocumentKey, path: CmsPath) => unknown;
+  /** Saves pending text first; false when saving failed. */
+  flush: () => Promise<boolean>;
 };
 const noop = () => {};
-const EditCtx = createContext<Ctx>({ signedIn: false, role: null, perms: [], canEdit: false, active: false, setActive: noop, patch: async () => {}, pending: [], queue: noop, saveAll: async () => true, discard: noop, saving: false, hasPending: () => false, version: 0, current: null, setCurrent: noop });
+const EditCtx = createContext<Ctx>({ signedIn: false, role: null, perms: [], canEdit: false, active: false, setActive: noop, patch: async () => {}, pending: [], queue: noop, saveAll: async () => true, discard: noop, saving: false, hasPending: () => false, version: 0, current: null, setCurrent: noop, saveState: "idle", painter: null, setPainter: noop, exitAsk: false, setExitAsk: noop, latest: () => undefined, flush: async () => true });
 const STORE = "pkg-edit-mode";
 const pid = (p: PatchInput) => `${p.key ?? "site"}|${p.path.join("/")}`;
 /** The first part that differs, so history says what actually changed. */
@@ -58,6 +73,9 @@ export function EditModeProvider({ children }: { children: ReactNode }) {
   const [saving, setSaving] = useState(false);
   const [version, setVersion] = useState(0);
   const [current, setCurrent] = useState<ItemActions | null>(null);
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+  const [painter, setPainter] = useState<Painter>(null);
+  const [exitAsk, setExitAsk] = useState(false);
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => setUid(data.session?.user.id ?? null));
     const { data } = supabase.auth.onAuthStateChange((_e, session) => setUid(session?.user.id ?? null));
@@ -71,11 +89,16 @@ export function EditModeProvider({ children }: { children: ReactNode }) {
   const canEdit = role === "super_admin" || (perms.includes("publish") && perms.some((p) => p.startsWith("edit_")));
   const on = canEdit && active;
   const discard = useCallback(() => { setPending([]); setVersion((v) => v + 1); }, []);
-  const setActive = useCallback((v: boolean) => {
-    if (!v && pending.length && !window.confirm("You have unsaved changes. Leave Edit Mode and discard them?")) return;
-    if (!v) { setPending([]); setVersion((x) => x + 1); setCurrent(null); }
+  const setActive = useCallback((v: boolean, force = false) => {
+    if (!v && pending.length && !force) { setExitAsk(true); return; }
+    if (!v) { setPending([]); setVersion((x) => x + 1); setCurrent(null); setPainter(null); setExitAsk(false); }
     setActiveState(v); window.sessionStorage.setItem(STORE, v ? "1" : "0");
   }, [pending.length]);
+  const latest = useCallback((key: DocumentKey, path: CmsPath) => {
+    const rows = qc.getQueryData(contentQuery.queryKey);
+    const doc = rows?.find((r) => r.key === key)?.published;
+    return doc === undefined ? undefined : getAt(doc, path);
+  }, [qc]);
   const applyLocal = useCallback((p: PatchInput) => {
     const key = p.key ?? "site";
     qc.setQueryData(contentQuery.queryKey, (rows) => rows?.map((r) => (r.key === key ? { ...r, published: setAt(r.published, p.path, p.value) } : r)));
@@ -98,6 +121,7 @@ export function EditModeProvider({ children }: { children: ReactNode }) {
   const saveAll = useCallback(async () => {
     if (!pending.length) return true;
     setSaving(true);
+    setSaveState("saving");
     let left = [...pending];
     try {
       for (const p of pending) {
@@ -105,10 +129,12 @@ export function EditModeProvider({ children }: { children: ReactNode }) {
         applyLocal(p);
         left = left.filter((x) => x.id !== p.id);
       }
-      toast.success(pending.length === 1 ? "1 change saved and published" : `${pending.length} changes saved and published`);
+      toast.success(pending.length === 1 ? "Saved successfully — 1 change published" : `Saved successfully — ${pending.length} changes published`);
+      setSaveState("saved");
       return true;
     } catch (e) {
-      toast.error(`${e instanceof Error ? e.message : "Saving failed"} Your unsaved changes are kept.`);
+      setSaveState("failed");
+      toast.error(`Save failed: ${e instanceof Error ? e.message : "please try again"} Your unsaved changes are kept.`);
       return false;
     } finally {
       setPending(left);
@@ -120,6 +146,25 @@ export function EditModeProvider({ children }: { children: ReactNode }) {
   const pendingRef = useRef(pending);
   pendingRef.current = pending;
   const hasPending = useCallback((key?: DocumentKey) => pendingRef.current.some((p) => !key || (p.key ?? "site") === key), []);
+  const flush = useCallback(async () => (pendingRef.current.length ? saveAll() : true), [saveAll]);
+  useEffect(() => { if (pending.length && saveState !== "saving") setSaveState("idle"); }, [pending.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (saveState !== "saved") return; const t = window.setTimeout(() => setSaveState("idle"), 4000); return () => window.clearTimeout(t); }, [saveState]);
+  // Toolbar menus act on the last selection inside a rich editor.
+  useEffect(() => (on ? trackSelection() : undefined), [on]);
+  // Format Painter: apply on the next text selection; Esc leaves it.
+  useEffect(() => {
+    if (!on || !painter) return;
+    document.body.classList.add("format-painter-on");
+    const apply = () => window.setTimeout(() => {
+      if (applyFormat(painter.fmt) && !painter.locked) setPainter(null);
+    }, 0);
+    const up = () => apply();
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); setPainter(null); } else if (e.shiftKey) apply(); };
+    document.addEventListener("mouseup", up);
+    document.addEventListener("touchend", up);
+    document.addEventListener("keyup", key);
+    return () => { document.body.classList.remove("format-painter-on"); document.removeEventListener("mouseup", up); document.removeEventListener("touchend", up); document.removeEventListener("keyup", key); };
+  }, [on, painter]);
   useEffect(() => {
     if (!pending.length) return;
     const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };
@@ -138,8 +183,8 @@ export function EditModeProvider({ children }: { children: ReactNode }) {
     document.addEventListener("keydown", key);
     return () => { document.removeEventListener("click", click, true); document.removeEventListener("keydown", key); };
   }, [on, saveAll]);
-  const value = useMemo(() => ({ signedIn: !!uid, role, perms, canEdit, active: on, setActive, patch, pending, queue, saveAll, discard, saving, hasPending, version, current, setCurrent }),
-    [uid, role, perms, canEdit, on, setActive, patch, pending, queue, saveAll, discard, saving, hasPending, version, current]);
+  const value = useMemo(() => ({ signedIn: !!uid, role, perms, canEdit, active: on, setActive, patch, pending, queue, saveAll, discard, saving, hasPending, version, current, setCurrent, saveState, painter, setPainter, exitAsk, setExitAsk, latest, flush }),
+    [uid, role, perms, canEdit, on, setActive, patch, pending, queue, saveAll, discard, saving, hasPending, version, current, saveState, painter, exitAsk, latest, flush]);
   return <EditCtx.Provider value={value}>{children}</EditCtx.Provider>;
 }
 export function useEditMode() { return useContext(EditCtx); }
@@ -168,6 +213,14 @@ export function HistoryList({ scope, compact }: { scope?: string | undefined; co
   const q = useQuery({ queryKey: ["cms", "history", scope ?? "all"], queryFn: () => historyFn({ data: scope ? { scope } : {} }), retry: false });
   const [confirm, setConfirm] = useState<{ id: string; label: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const bundle = useCmsBundle();
+  /** Restorable only when a previous version was stored and nothing changed this place since. */
+  const restorable = (c: { key: string; path: string[]; oldValue: unknown; newValue: unknown }) => {
+    if (c.oldValue == null) return "none" as const;
+    const doc = (bundle as Record<string, unknown>)[c.key];
+    const cur = doc === undefined ? undefined : getAt(doc, c.path.map((x) => (/^\d+$/.test(x) ? Number(x) : x)));
+    return sameJson(cur, c.newValue) ? ("yes" as const) : ("later" as const);
+  };
   async function restore() {
     if (!confirm) return;
     setBusy(true);
@@ -195,7 +248,11 @@ export function HistoryList({ scope, compact }: { scope?: string | undefined; co
               <p className="mt-1 whitespace-pre-line rounded bg-primary-soft p-2 text-xs">{previewText(c.newValue) || "—"}</p>
             </details>
           )}
-          <Button size="sm" variant="outline" className="mt-2" onClick={() => setConfirm({ id: c.id, label: c.label })}><RotateCcw />Restore previous version</Button>
+          {(() => {
+            const r = restorable(c);
+            if (r === "yes") return <Button size="sm" variant="outline" className="mt-2" onClick={() => setConfirm({ id: c.id, label: c.label })}><RotateCcw />Restore previous version</Button>;
+            return <p className="mt-2 text-xs text-muted-foreground">{r === "later" ? "Changed again later — restore the newer change first." : /page/i.test(c.label) ? "No earlier version stored. Use Manage Pages to delete or restore pages." : "No earlier version stored for this action."}</p>;
+          })()}
         </article>
       ))}
       <Dialog open={!!confirm} onOpenChange={(o) => !o && !busy && setConfirm(null)}>
@@ -205,87 +262,6 @@ export function HistoryList({ scope, compact }: { scope?: string | undefined; co
         </DialogContent>
       </Dialog>
     </div>
-  );
-}
-
-/** Editor colours standing in for the portal's text tones (read back by htmlToSegments). */
-const TONES: { tone: string; hex: string; cls: string }[] = [
-  { tone: "red", hex: "#d0312d", cls: "text-tone-red" }, { tone: "green", hex: "#1f8a4c", cls: "text-tone-green" }, { tone: "blue", hex: "#1f5fbf", cls: "text-tone-blue" },
-  { tone: "violet", hex: "#7a3fc4", cls: "text-tone-violet" }, { tone: "maroon", hex: "#8a1c3a", cls: "text-tone-maroon" },
-];
-function exec(name: string, value?: string) { document.execCommand("styleWithCSS", false, "false"); document.execCommand(name, false, value); }
-function insertQA() {
-  const [q, a] = questionAnswerBlocks([{ t: "কাষ্টমারঃ " }], [{ t: "" }]);
-  const seg = q && "content" in q ? q.content[0] : undefined;
-  if (!seg || !a) return;
-  exec("insertHTML", `<p><b><span data-tone="red" class="text-tone-red">${seg.t}</span></b></p><p><br></p>`);
-}
-
-/** Admin controls on portal pages: Edit Mode switch, formatting tools, one Save Changes button, history and Content Management. */
-export function AdminBar() {
-  const { role, canEdit, active, setActive, pending, saveAll, discard, saving, current, setCurrent } = useEditMode();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  useEffect(() => setCurrent(null), [pathname, setCurrent]);
-  const [historyOpen, setHistoryOpen] = useState(false);
-  if (!role) return null;
-  const scope = pathname === "/" ? "home" : pathname.slice(1);
-  const tool = "inline-flex h-8 items-center gap-1 rounded-md border border-border bg-card px-2 text-xs font-medium hover:bg-muted disabled:opacity-40";
-  const keep = (e: { preventDefault: () => void }) => e.preventDefault(); // keep the text selection while using a tool
-  return (
-    <>
-      {active && <div aria-hidden className="h-40 sm:h-28" />}
-      <div className={cn("fixed z-40 border border-border bg-card/95 p-2 shadow-lift backdrop-blur", active ? "inset-x-2 bottom-2 rounded-2xl lg:start-auto lg:max-w-3xl" : "bottom-4 end-4 rounded-2xl")}>
-        {active && (
-          <div className="mb-2 flex flex-wrap items-center gap-1 border-b border-border pb-2" role="toolbar" aria-label="Text formatting">
-            <button type="button" className={tool} onMouseDown={keep} onClick={() => exec("bold")} aria-label="Bold"><Bold className="size-3.5" /></button>
-            {TONES.map((t) => (
-              <button key={t.tone} type="button" className={tool} onMouseDown={keep} onClick={() => exec("foreColor", t.hex)} aria-label={`Colour ${t.tone}`} title={`Colour ${t.tone}`}><span className={cn("size-3.5 rounded-full bg-current", t.cls)} /></button>
-            ))}
-            <button type="button" className={tool} onMouseDown={keep} onClick={() => exec("foreColor", "#202020")} title="No colour">A</button>
-            <button type="button" className={tool} onMouseDown={keep} aria-label="Link" title="Link" onClick={() => {
-              const url = window.prompt("Link address (https://… or /page-name)");
-              if (!url) return;
-              if (!/^(https?:\/\/|\/|tel:|mailto:)/i.test(url.trim())) { toast.error("Links must start with https://, / , tel: or mailto:"); return; }
-              exec("createLink", url.trim());
-            }}><Link2 className="size-3.5" /></button>
-            <button type="button" className={tool} onMouseDown={keep} onClick={() => exec("unlink")} aria-label="Remove link" title="Remove link"><Unlink className="size-3.5" /></button>
-            <button type="button" className={tool} onMouseDown={keep} onClick={() => exec("insertUnorderedList")} aria-label="Bullet list" title="Bullet list"><List className="size-3.5" /></button>
-            <button type="button" className={tool} onMouseDown={keep} onClick={() => exec("insertOrderedList")} aria-label="Numbered list" title="Numbered list"><ListOrdered className="size-3.5" /></button>
-            <button type="button" className={tool} onMouseDown={keep} onClick={insertQA} title="Insert a new customer question and answer at the cursor"><MessageSquarePlus className="size-3.5" />Q&amp;A</button>
-            {current && (
-              <span className="ms-auto flex flex-wrap items-center gap-1">
-                <span className="max-w-40 truncate text-xs text-muted-foreground">{current.label}</span>
-                {current.onAdd && <button type="button" className={tool} onMouseDown={keep} onClick={current.onAdd}><Plus className="size-3.5" />New item</button>}
-                {current.onLink && <button type="button" className={tool} onMouseDown={keep} onClick={current.onLink}><Link2 className="size-3.5" />Change link</button>}
-                {current.onDelete && <button type="button" className={cn(tool, "text-destructive")} onMouseDown={keep} onClick={current.onDelete}><Trash2 className="size-3.5" />Remove item</button>}
-              </span>
-            )}
-          </div>
-        )}
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          {active && (
-            <span className={cn("me-auto text-xs font-medium", pending.length ? "text-tone-red" : "text-muted-foreground")} role="status">
-              {pending.length ? `● ${pending.length} unsaved change${pending.length > 1 ? "s" : ""}` : "All changes saved"}
-            </span>
-          )}
-          {active && pending.length > 0 && <Button size="sm" variant="ghost" disabled={saving} onClick={() => { if (window.confirm("Discard all unsaved changes?")) discard(); }}><Undo2 />Discard</Button>}
-          {active && <Button size="sm" disabled={saving || !pending.length} onClick={() => void saveAll()}><Save />{saving ? "Saving…" : "Save Changes"}</Button>}
-          {canEdit && (
-            <Button size="sm" variant={active ? "outline" : "default"} aria-pressed={active} onClick={() => setActive(!active)}>
-              {active ? <PencilOff /> : <Pencil />}{active ? "Exit Edit Mode" : "Edit Mode"}
-            </Button>
-          )}
-          {active && <Button size="sm" variant="outline" onClick={() => setHistoryOpen(true)}><History /><span className="hidden sm:inline">History</span></Button>}
-          <Button size="sm" variant="ghost" asChild><Link to="/admin" aria-label="Content Management"><LayoutDashboard /><span className="hidden sm:inline">Content Management</span></Link></Button>
-        </div>
-      </div>
-      <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-md">
-          <SheetHeader><SheetTitle>Change history</SheetTitle><SheetDescription>Changes made on this page</SheetDescription></SheetHeader>
-          <div className="mt-4">{historyOpen && <HistoryList scope={scope} />}</div>
-        </SheetContent>
-      </Sheet>
-    </>
   );
 }
 

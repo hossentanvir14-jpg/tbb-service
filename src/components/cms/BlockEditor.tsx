@@ -7,49 +7,101 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { normalizeSegments, questionAnswerBlocks } from "@/lib/cms-patch";
 import type { Block, Segment, Tone } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { clampSize, cleanSegment, fontCss, fontFromCss, HEX } from "@/lib/rich-format";
 
 /** Editor-only colours standing in for the portal's text tones while editing. */
-const TONE_HEX: Record<Tone, string> = { red: "#d0312d", green: "#1f8a4c", blue: "#1f5fbf", violet: "#7a3fc4", maroon: "#8a1c3a" };
-const NO_TONE = "#202020";
-const TONE_CLASS: Record<Tone, string> = { red: "text-tone-red", green: "text-tone-green", blue: "text-tone-blue", violet: "text-tone-violet", maroon: "text-tone-maroon" };
-const TONES = Object.keys(TONE_HEX) as Tone[];
+export const TONE_HEX: Record<Tone, string> = { red: "#d0312d", green: "#1f8a4c", blue: "#1f5fbf", violet: "#7a3fc4", maroon: "#8a1c3a" };
+export const NO_TONE = "#202020";
+export const TONE_CLASS: Record<Tone, string> = { red: "text-tone-red", green: "text-tone-green", blue: "text-tone-blue", violet: "text-tone-violet", maroon: "text-tone-maroon" };
+export const TONES = Object.keys(TONE_HEX) as Tone[];
 
 function esc(s: string) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\n/g, "<br>"); }
 export function segmentsToHtml(segs: Segment[]): string {
   return segs.map((s) => {
     let h = esc(s.t);
     if (s.b) h = `<b>${h}</b>`;
+    if (s.i) h = `<i>${h}</i>`;
+    if (s.u) h = `<u>${h}</u>`;
+    if (s.s) h = `<s>${h}</s>`;
+    const st: string[] = [];
+    if (s.f) st.push(`font-family:${fontCss(s.f)}`);
+    if (s.z) st.push(`font-size:${s.z}px`);
+    if (s.fg && HEX.test(s.fg)) st.push(`color:${s.fg}`);
+    if (s.bg && HEX.test(s.bg)) st.push(`background-color:${s.bg}`);
+    if (st.length) h = `<span data-fmt="" style="${esc(st.join(";"))}">${h}</span>`;
     if (s.c) h = `<span data-tone="${s.c}" class="${TONE_CLASS[s.c]}">${h}</span>`;
     if (s.h) h = `<a href="${esc(s.h)}">${h}</a>`;
     return h;
   }).join("");
 }
-function hexTone(color: string): Tone | null | undefined {
+/** "#rrggbb" from a CSS colour (hex or rgb/rgba); null for transparent, undefined when unreadable. */
+export function cssHex(color: string): string | null | undefined {
   const c = color.trim().toLowerCase();
-  const rgb = c.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
-  const hex = rgb ? "#" + rgb.slice(1, 4).map((n) => Number(n).toString(16).padStart(2, "0")).join("") : c;
-  if (hex === NO_TONE) return null;
-  return TONES.find((t) => TONE_HEX[t] === hex);
+  if (!c) return undefined;
+  if (c === "transparent") return null;
+  const rgb = c.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/);
+  if (rgb) {
+    if (rgb[4] !== undefined && Number(rgb[4]) === 0) return null;
+    return "#" + rgb.slice(1, 4).map((n) => Number(n).toString(16).padStart(2, "0")).join("");
+  }
+  if (/^#[0-9a-f]{6}$/.test(c)) return c;
+  const short = c.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/);
+  if (short) return `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`;
+  return undefined;
 }
-type Fmt = { b?: boolean; c?: Tone; h?: string };
+type Fmt = Omit<Segment, "t">;
+/** Applies one element's formatting on top of its parent's (shared by reading and Format Painter). */
+export function elementFormat(node: HTMLElement, f: Fmt): Fmt {
+  const tag = node.tagName;
+  const next: Fmt = { ...f };
+  if (tag === "B" || tag === "STRONG") next.b = 1;
+  if (tag === "I" || tag === "EM") next.i = 1;
+  if (tag === "U" || tag === "INS") next.u = 1;
+  if (tag === "S" || tag === "STRIKE" || tag === "DEL") next.s = 1;
+  const st = node.style;
+  const w = st.fontWeight;
+  if (w === "bold" || Number(w) >= 600) next.b = 1;
+  if (w === "normal" || (w && Number(w) < 600)) delete next.b;
+  if (st.fontStyle === "italic" || st.fontStyle === "oblique") next.i = 1;
+  if (st.fontStyle === "normal") delete next.i;
+  const deco = `${st.textDecorationLine || ""} ${st.textDecoration || ""}`;
+  if (deco.includes("underline")) next.u = 1;
+  if (deco.includes("line-through")) next.s = 1;
+  const tone = node.dataset["tone"] as Tone | undefined;
+  if (tone && TONES.includes(tone)) { next.c = tone; delete next.fg; }
+  // Only formatting the editor itself applied counts (<font> from the toolbar or spans marked data-fmt);
+  // style spans the browser copies while joining paragraphs are ignored apart from the original tones.
+  const marked = tag === "FONT" || node.hasAttribute("data-fmt");
+  const color = tag === "FONT" ? node.getAttribute("color") : st.color;
+  if (color) {
+    const hex = cssHex(color);
+    const t = hex ? TONES.find((x) => TONE_HEX[x] === hex) : undefined;
+    if (hex === NO_TONE) { delete next.c; delete next.fg; }
+    else if (t) { next.c = t; delete next.fg; }
+    else if (hex && marked) { next.fg = hex; delete next.c; }
+  }
+  if (!marked) return tag === "A" && node.getAttribute("href") ? { ...next, h: node.getAttribute("href")! } : next;
+  const face = tag === "FONT" ? node.getAttribute("face") : st.fontFamily;
+  const fk = face ? fontFromCss(face) : undefined;
+  if (fk) next.f = fk;
+  const size = st.fontSize.match(/^(\d+(?:\.\d+)?)px$/);
+  if (size) next.z = clampSize(Number(size[1]));
+  if (st.backgroundColor) {
+    const bg = cssHex(st.backgroundColor);
+    if (bg === null) delete next.bg; else if (bg) next.bg = bg;
+  }
+  if (tag === "A") { const href = node.getAttribute("href"); if (href) next.h = href; }
+  return next;
+}
 export function htmlToSegments(root: HTMLElement): Segment[] {
   const out: Segment[] = [];
-  const push = (t: string, f: Fmt) => out.push({ t, ...(f.b ? { b: 1 } : {}), ...(f.c ? { c: f.c } : {}), ...(f.h ? { h: f.h } : {}) });
+  const push = (t: string, f: Fmt) => out.push(cleanSegment({ t, ...f }));
   const walk = (node: Node, f: Fmt) => {
     if (node.nodeType === Node.TEXT_NODE) { const t = (node.textContent ?? "").replace(/\u200b/g, ""); if (t) push(t, f); return; }
     if (!(node instanceof HTMLElement)) return;
     const tag = node.tagName;
     if (tag === "BR") { push("\n", f); return; }
-    const next: Fmt = { ...f };
-    if (tag === "B" || tag === "STRONG") next.b = true;
-    const w = node.style.fontWeight;
-    if (w === "bold" || Number(w) >= 600) next.b = true;
-    if (w === "normal" || (w && Number(w) < 600)) next.b = false;
-    const tone = node.dataset["tone"] as Tone | undefined;
-    if (tone && TONES.includes(tone)) next.c = tone;
-    const color = tag === "FONT" ? node.getAttribute("color") : node.style.color;
-    if (color) { const t = hexTone(color); if (t === null) delete next.c; else if (t) next.c = t; }
-    if (tag === "A") { const href = node.getAttribute("href"); if (href) next.h = href; }
+    const next = elementFormat(node, f);
     const block = tag === "DIV" || tag === "P";
     if (block && out.length && !out[out.length - 1]!.t.endsWith("\n")) push("\n", f);
     node.childNodes.forEach((n) => walk(n, next));

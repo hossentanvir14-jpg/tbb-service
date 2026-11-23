@@ -69,12 +69,15 @@ export function buildProductPage(p: NewProduct): SitePage {
   return { slug: p.slug, title: name, pageTitle: name, kind: "product", source: "", ...(p.photo ? { photo: p.photo } : {}), nodes, ...(p.hidden ? { hidden: true } : {}), added: true } as SitePage;
 }
 
-/** Menu order: products added through the portal sit right after the last original product page. */
+/** Menu order: a page added through the portal sits right after the last original page of its kind (products first, as before). */
 export function menuOrder<T extends { kind: string; added?: boolean }>(pages: T[]): T[] {
-  const added = pages.filter((p) => p.added && p.kind === "product");
+  const added = pages.filter((p) => p.added);
   if (!added.length) return pages;
-  const rest = pages.filter((p) => !added.includes(p));
-  let at = -1;
-  rest.forEach((p, i) => { if (p.kind === "product") at = i; });
-  return [...rest.slice(0, at + 1), ...added, ...rest.slice(at + 1)];
+  const out = pages.filter((p) => !p.added);
+  for (const p of added) {
+    let at = -1;
+    out.forEach((x, i) => { if (x.kind === p.kind) at = i; });
+    if (at < 0) out.push(p); else out.splice(at + 1, 0, p);
+  }
+  return out;
 }

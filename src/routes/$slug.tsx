@@ -4,7 +4,7 @@ import { isImageAddress, menuOrder } from "@/lib/images";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 
-import { KIND_ICON } from "@/components/portal/kind-icons";
+import { pageIcon } from "@/components/portal/kind-icons";
 import { PageContent } from "@/components/portal/PageContent";
 import { getPage, imageUrl, KIND_LABEL, pages, SITE_NAME } from "@/lib/site";
 import { useSiteContent, contentQuery } from "@/components/cms/CmsProvider";
@@ -16,15 +16,16 @@ export const Route = createFileRoute("/$slug")({
   loader: async ({ params, context }) => {
     const documents = await context.queryClient.ensureQueryData(contentQuery).catch(() => []);
     const stored = documents.find(d => d.key === "site")?.published as unknown as { pages: SitePage[] } | undefined;
-    const page = stored ? stored.pages.find(p => p.slug === params.slug && !p.hidden) : getPage(params.slug);
+    const page = stored ? stored.pages.find(p => p.slug === params.slug && !p.deleted) : getPage(params.slug);
     if (!page) throw notFound();
-    return { slug: page.slug, page };
+    // Draft (hidden) pages are shown only to admins; visitors get "not found".
+    return { slug: page.slug, page, draft: !!page.hidden };
   },
   head: ({ loaderData }) => {
     const page = loaderData?.page;
-    if (!page) return { meta: [{ title: `Page not found — ${SITE_NAME}` }, { name: "robots", content: "noindex" }] };
+    if (!page || loaderData?.draft) return { meta: [{ title: `Page not found — ${SITE_NAME}` }, { name: "robots", content: "noindex" }] };
     const title = `${page.title} — ${SITE_NAME}`;
-    const description = `${page.title} · ${KIND_LABEL[page.kind]} · পাইকারিঘর ${SITE_NAME}`;
+    const description = page.description || `${page.title} · ${KIND_LABEL[page.kind]} · পাইকারিঘর ${SITE_NAME}`;
     return {
       meta: [
         { title },
@@ -42,13 +43,16 @@ export const Route = createFileRoute("/$slug")({
 function PageView() {
   const { getPage, pages, imageUrl } = useSiteContent();
   const { slug } = Route.useLoaderData();
-  const page = getPage(slug);
-  if(!page) return <div className="p-8">Page not found</div>;
+  const { canEdit, role } = useEditMode();
+  const stored = (useCmsBundle().site as unknown as { pages: SitePage[] }).pages;
+  const draft = stored.find((p) => p.slug === slug && p.hidden && !p.deleted);
+  const page = getPage(slug) ?? (role && draft ? draft : undefined);
+  if(!page) return <div className="mx-auto max-w-xl px-5 py-20 text-center"><h1 className="font-display text-2xl font-semibold">Page not found</h1><Link to="/" className="mt-4 inline-block text-primary underline">Back to Home</Link></div>;
   const ordered = menuOrder(pages);
   const idx = ordered.findIndex((p) => p.slug === slug);
-  const prev = ordered[idx - 1];
-  const next = ordered[idx + 1];
-  const Icon = KIND_ICON[page.kind];
+  const prev = idx > 0 ? ordered[idx - 1] : undefined;
+  const next = idx >= 0 ? ordered[idx + 1] : undefined;
+  const Icon = pageIcon(page);
   const photo = page.photo ? imageUrl(page.photo) : undefined;
 
   return (
@@ -70,12 +74,14 @@ function PageView() {
             <h1 className="font-display text-3xl font-bold tracking-tight md:text-5xl">
               <TitleEdit page={page} />
             </h1>
+            {page.description && <p className="mt-3 max-w-2xl text-base text-sidebar-foreground"><DescriptionEdit page={page} /></p>}
           </div>
           {page.photo !== undefined && <HeaderPhoto page={page} photo={photo} />}
         </div>
       </header>
 
       <div key={slug} className="animate-rise mx-auto max-w-6xl px-5 pt-8 md:px-10">
+        {page.hidden && <p className="mb-5 rounded-xl border border-tone-red/30 bg-card px-4 py-3 text-sm font-medium text-tone-red">Draft — only admins can see this page. Publish it from Manage Pages on the Home page{canEdit ? "" : " (ask an admin)"}.</p>}
         <PageContent page={page} />
 
         <nav className="mt-12 grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
@@ -113,6 +119,13 @@ function TitleEdit({ page }: { page: SitePage }) {
   const index = site.pages.findIndex((p) => p.slug === page.slug);
   if (index < 0) return <>{page.title}</>;
   return <InlineText path={["pages", index, "title"]} value={page.title} scope={page.slug} label="Page title" />;
+}
+
+function DescriptionEdit({ page }: { page: SitePage }) {
+  const site = useCmsBundle().site as unknown as { pages: SitePage[] };
+  const index = site.pages.findIndex((p) => p.slug === page.slug);
+  if (index < 0 || page.description === undefined) return <>{page.description}</>;
+  return <InlineText path={["pages", index, "description"]} value={page.description} scope={page.slug} label="Page description" />;
 }
 
 /** Product photo in the page header: hover Replace / Delete for admins, placeholder once deleted. */

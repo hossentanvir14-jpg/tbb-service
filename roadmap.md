@@ -105,3 +105,13 @@
 
 ## Employee Referral Campaign
 - [x] Daily announcement, menu/Home shortcut, campaign page, admin settings, referral records with monthly rewards
+
+## Advanced CMS brief (global images, Word-style editor, page builder)
+- [x] Hover image Replace/Delete for admins without entering Edit Mode
+- [x] Manage Pages on Home: create, duplicate, FAQ page, publish/unpublish, move category, delete/restore
+- [x] Word-style toolbar: fonts, sizes, B/I/U/S, colours, highlight, align, lists, indent, spacing, headings, undo/redo, shortcuts
+- [x] Format Painter (single + locked, Esc)
+- [x] Pin to Top with campaign-style highlight (page or Home), priority, unpin
+- [x] Official Website + Delivery Charges dedicated layout on Home
+- [x] Save status, exit confirmation, honest history restore
+- [x] Tests + browser check

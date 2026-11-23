@@ -8,9 +8,16 @@ import { useEditMode } from "@/components/cms/EditMode";
 import { AddImagesCard } from "@/components/cms/ImageControls";
 import { AddProductCard } from "@/components/cms/AddProduct";
 import { appendGalleryImages, fileStem, galleryCells } from "@/lib/images";
+import { useState, type ReactNode } from "react";
+import { MessageSquarePlus, Plus } from "lucide-react";
+import { toast } from "sonner";
+import { ConfirmDelete } from "@/components/cms/BlockEditor";
+import { PinDialog, PinnedSlab } from "@/components/cms/PinControls";
+import { moveNode, withPin } from "@/lib/pages";
+import { questionAnswerBlocks } from "@/lib/cms-patch";
 
 /** Where a node lives in the site document, for on-page editing. */
-type Loc = { path: CmsPath; scope: string; title: string };
+export type Loc = { path: CmsPath; scope: string; title: string };
 
 const GRID: Record<number, string> = {
   1: "grid-cols-1",
@@ -113,7 +120,7 @@ export function ingredientRows(page: SitePage) {
   return at < 0 ? [] : page.nodes.slice(at + 1).filter((n) => n.kind === "row");
 }
 
-function IngredientSlab({ rows, locOf }: { rows: Extract<PageNode, { kind: "row" }>[]; locOf: (n: PageNode) => Loc | undefined }) {
+function IngredientSlab({ rows, locOf, wrap }: { rows: Extract<PageNode, { kind: "row" }>[]; locOf: (n: PageNode) => Loc | undefined; wrap: (n: PageNode, child: ReactNode, key: number) => ReactNode }) {
   return (
     <section
       aria-labelledby="ingredient-slab"
@@ -125,10 +132,96 @@ function IngredientSlab({ rows, locOf }: { rows: Extract<PageNode, { kind: "row"
       </h2>
       <div className="space-y-4 md:space-y-5">
         {rows.map((n, i) => (
-          <Row key={i} node={n} copyable={false} loc={locOf(n)} />
+          wrap(n, <Row node={n} copyable={false} loc={locOf(n)} />, i)
         ))}
       </div>
     </section>
+  );
+}
+
+/** One stored section rendered in its normal layout. */
+export function NodeView({ node, loc, copyable, onAddImages }: { node: PageNode; loc?: Loc | undefined; copyable: boolean; onAddImages?: ((imgs: { url: string; name: string }[]) => Promise<void>) | undefined }) {
+  if (node.kind === "fields") return <Fields node={node} loc={loc} />;
+  if (node.kind === "table") return <Table node={node} loc={loc} />;
+  return <Row node={node} copyable={copyable} loc={loc} onAddImages={onAddImages} />;
+}
+
+/**
+ * Edit Mode: while the cursor is inside a section, the toolbar offers Pin to Top, Move up / down and Remove.
+ * Structural changes first save typed text, then work on the latest stored sections.
+ */
+export function SectionShell({ page, pageIndex, nodeIndex, node, count, children }: { page: SitePage; pageIndex: number; nodeIndex: number; node: PageNode; count: number; children: ReactNode }) {
+  const { active, setCurrent, patch, latest, flush } = useEditMode();
+  const [pinOpen, setPinOpen] = useState(false);
+  const [del, setDel] = useState(false);
+  if (!active || pageIndex < 0 || nodeIndex < 0) return <>{children}</>;
+  const nodesPath = ["pages", pageIndex, "nodes"];
+  const fresh = () => latest("site", nodesPath) as PageNode[] | undefined;
+  const move = async (dir: -1 | 1) => {
+    if (!(await flush())) return;
+    const nodes = fresh();
+    if (!nodes) return;
+    try {
+      await patch({ path: nodesPath, expected: nodes, value: moveNode(nodes, nodeIndex, dir), scope: page.slug, label: `Moved section ${nodeIndex + 1} ${dir < 0 ? "up" : "down"}: ${page.title}` });
+      setCurrent(null);
+      toast.success("Section moved");
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Could not move the section"); }
+  };
+  const label = node.pin ? `Section ${nodeIndex + 1} · pinned` : `Section ${nodeIndex + 1}`;
+  return (
+    <div className={cn("rounded-2xl", node.pin && "ring-1 ring-primary/30")}
+      onFocus={() => setCurrent({
+        label, pinned: !!node.pin,
+        onPin: () => setPinOpen(true),
+        ...(nodeIndex > 0 ? { onMoveUp: () => void move(-1) } : {}),
+        ...(nodeIndex < count - 1 ? { onMoveDown: () => void move(1) } : {}),
+        onDelete: () => setDel(true),
+      })}>
+      {children}
+      <PinDialog open={pinOpen} pin={node.pin} pageTitle={page.title} onClose={() => setPinOpen(false)} onSave={async (pin) => {
+        if (!(await flush())) return;
+        const cur = latest("site", [...nodesPath, nodeIndex]) as PageNode | undefined;
+        if (!cur) throw new Error("Reload the page and try again");
+        await patch({ path: [...nodesPath, nodeIndex], expected: cur, value: withPin(cur, pin), scope: page.slug, label: `${pin ? (cur.pin ? "Changed pin" : "Pinned to top") : "Unpinned"}: ${page.title} · section ${nodeIndex + 1}` });
+        toast.success(pin ? (pin.where === "home" ? "Pinned on the Home page" : "Pinned to the top of this page") : "Unpinned — back in its original place");
+        setPinOpen(false);
+        setCurrent(null);
+      }} />
+      <ConfirmDelete open={del} text={`Section ${nodeIndex + 1} of ${page.title}`} onCancel={() => setDel(false)} onConfirm={async () => {
+        if (!(await flush())) return;
+        const nodes = fresh();
+        if (!nodes) return;
+        await patch({ path: nodesPath, expected: nodes, value: nodes.filter((_, i) => i !== nodeIndex), scope: page.slug, label: `Removed section ${nodeIndex + 1}: ${page.title}` });
+        toast.success("Section removed");
+        setDel(false);
+        setCurrent(null);
+      }} />
+    </div>
+  );
+}
+
+/** Edit Mode: add a text section, a question & answer section or pictures at the end of the page. */
+function AddSectionBar({ page, pageIndex }: { page: SitePage; pageIndex: number }) {
+  const { active, patch, latest, flush } = useEditMode();
+  if (!active || pageIndex < 0) return null;
+  const add = async (made: PageNode, what: string) => {
+    if (!(await flush())) return;
+    const nodes = latest("site", ["pages", pageIndex, "nodes"]) as PageNode[] | undefined;
+    if (!nodes) return;
+    try {
+      await patch({ path: ["pages", pageIndex, "nodes"], expected: nodes, value: [...nodes, made], scope: page.slug, label: `Added ${what}: ${page.title}` });
+      toast.success(`${what[0]!.toUpperCase()}${what.slice(1)} added at the end of the page`);
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Could not add the section"); }
+  };
+  const btn = "inline-flex items-center gap-1.5 rounded-xl border border-dashed border-primary/50 bg-card px-3 py-2 text-sm font-medium text-primary hover:bg-primary-soft";
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-primary/30 bg-surface-green/60 p-3">
+      <span className="me-1 text-sm font-semibold text-secondary-foreground">Add to this page:</span>
+      <button type="button" className={btn} onClick={() => void add({ kind: "row", columns: [[{ type: "p", content: [{ t: "নতুন লেখা" }] }]] }, "text section")}><Plus className="size-4" />Text section</button>
+      <button type="button" className={btn} onClick={() => void add({ kind: "row", columns: [questionAnswerBlocks([{ t: "কাষ্টমারঃ " }], [{ t: "উত্তর" }])] }, "question & answer section")}><MessageSquarePlus className="size-4" />Q&amp;A section</button>
+      <AddImagesCard folder="Section images" className="min-h-0 w-auto flex-row px-3 py-2 [&>span:last-child]:hidden"
+        onAdd={async (imgs) => add({ kind: "row", columns: [imgs.map((x) => ({ type: "image" as const, src: x.url }))] }, `${imgs.length} picture${imgs.length > 1 ? "s" : ""}`)} />
+    </div>
   );
 }
 
@@ -141,7 +234,10 @@ export function PageContent({ page }: { page: SitePage }) {
     const at = original.indexOf(n);
     return pageIndex < 0 || at < 0 ? undefined : { path: ["pages", pageIndex, "nodes", at], scope: page.slug, title: page.title };
   };
-  page = { ...page, nodes: page.nodes.filter(n => !(n as PageNode & { hidden?: boolean }).hidden) };
+  const visibleNodes = page.nodes.filter((n) => !n.hidden);
+  const pinned = visibleNodes.filter((n) => n.pin?.where === "page").sort((a, b) => a.pin!.priority - b.pin!.priority);
+  const rest = visibleNodes.filter((n) => !pinned.includes(n));
+  page = { ...page, nodes: rest };
   const copyable = ["faq", "sop", "guideline", "offer"].includes(page.kind);
   const ingredients = ingredientRows(page);
   const nodes = page.nodes.filter((n) => !ingredients.includes(n as Extract<PageNode, { kind: "row" }>));
@@ -155,15 +251,20 @@ export function PageContent({ page }: { page: SitePage }) {
     const value = appendGalleryImages(original, at, galleryCells(imgs.map((x) => ({ url: x.url, caption: fileStem(x.name) }))));
     await patch({ path: ["pages", pageIndex, "nodes"], expected: original, value, scope: page.slug, label: `Added ${imgs.length} image${imgs.length > 1 ? "s" : ""}: ${page.title}` });
   };
+  const shell = (n: PageNode, child: ReactNode, key: number | string) => (
+    <SectionShell key={key} page={page} pageIndex={pageIndex} nodeIndex={original.indexOf(n)} node={n} count={original.length}>{child}</SectionShell>
+  );
   return (
     <div className="space-y-6">
-      {nodes.map((n, i) => {
-        if (n.kind === "fields") return <Fields key={i} node={n} loc={locOf(n)} />;
-        if (n.kind === "table") return <Table key={i} node={n} loc={locOf(n)} />;
-        return <Row key={i} node={n} copyable={copyable} loc={locOf(n)} onAddImages={n === lastGallery ? addToGallery : undefined} />;
-      })}
-      {ingredients.length > 0 && <IngredientSlab rows={ingredients} locOf={locOf} />}
+      {pinned.map((n, i) => shell(n, (
+        <PinnedSlab title={n.pin!.title || page.title} cta={n.pin!.cta ? { label: n.pin!.cta, href: n.pin!.href || `/${page.slug}` } : undefined}>
+          <NodeView node={n} loc={locOf(n)} copyable={copyable} />
+        </PinnedSlab>
+      ), `pin${i}`))}
+      {nodes.map((n, i) => shell(n, <NodeView node={n} loc={locOf(n)} copyable={copyable} onAddImages={n === lastGallery ? addToGallery : undefined} />, i))}
+      {ingredients.length > 0 && <IngredientSlab rows={ingredients} locOf={locOf} wrap={shell} />}
       {page.kind === "gallery" && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><AddProductCard /></div>}
+      <AddSectionBar page={page} pageIndex={pageIndex} />
     </div>
   );
 }

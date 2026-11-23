@@ -71,6 +71,13 @@
       "when": 1795359544345,
       "tag": "0009_employee_referral_campaign",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795436708435,
+      "tag": "0010_cms_page_management",
+      "breakpoints": true
     }
   ]
 }

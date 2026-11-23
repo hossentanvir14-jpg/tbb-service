@@ -1,4 +1,5 @@
 import type { Block, Segment, Tone } from "./site";
+import { cleanSegment, sameFormat } from "./rich-format";
 
 /** A location inside a CMS document, e.g. ["pages", 3, "nodes", 1, "columns", 0]. */
 export type CmsPath = (string | number)[];
@@ -50,14 +51,8 @@ export function normalizeSegments(segs: Segment[]): Segment[] {
   for (const s of segs) {
     if (!s.t) continue;
     const prev = out[out.length - 1];
-    if (prev && !!prev.b === !!s.b && prev.c === s.c && prev.h === s.h) prev.t += s.t;
-    else {
-      const n: Segment = { t: s.t };
-      if (s.b) n.b = 1;
-      if (s.c) n.c = s.c;
-      if (s.h) n.h = s.h;
-      out.push(n);
-    }
+    if (prev && sameFormat(prev, s)) prev.t += s.t;
+    else out.push(cleanSegment(s));
   }
   return out.length ? out : [{ t: "" }];
 }

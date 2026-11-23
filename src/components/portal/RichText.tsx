@@ -2,10 +2,11 @@ import { AddImagesCard, ImageControls, ImagePlaceholder } from "@/components/cms
 import { isImageAddress } from "@/lib/images";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { blockStyle, ensureFont, fontsUsed, segmentStyle } from "@/lib/rich-format";
 
 import { cn } from "@/lib/utils";
-import { isInternal, segmentsText, type Block, type Segment, type Tone } from "@/lib/site";
+import { isInternal, segmentsText, type Block, type FontKey, type Segment, type Tone } from "@/lib/site";
 import { useSiteContent } from "@/components/cms/CmsProvider";
 import { useEditMode, type BlockListEdit } from "@/components/cms/EditMode";
 import { InlineBlocks } from "@/components/cms/InlineEdit";
@@ -24,14 +25,16 @@ export function SmartLink({
   className,
   children,
   newTab = false,
+  style,
 }: {
   href: string;
   className?: string;
+  style?: CSSProperties | undefined;
   children: ReactNode;
   /** Open internal pages in a new browser tab (external links always do). */
   newTab?: boolean;
 }) {
-  const tab = newTab ? ({ target: "_blank", rel: "noopener noreferrer" } as const) : {};
+  const tab = { ...(newTab ? ({ target: "_blank", rel: "noopener noreferrer" } as const) : {}), ...(style ? { style } : {}) };
   if (href === "/") {
     return (
       <Link to="/" className={className} {...tab}>
@@ -47,7 +50,7 @@ export function SmartLink({
     );
   }
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={className} style={style}>
       {children}
     </a>
   );
@@ -58,12 +61,14 @@ export function Inline({ segments }: { segments: Segment[] }) {
     <>
       {segments.map((s, i) => {
         let node: ReactNode = s.t;
-        const cls = cn(s.b && "font-semibold", s.c && TONE_CLASS[s.c]);
+        const cls = cn(s.b && "font-semibold", s.c && !s.fg && TONE_CLASS[s.c]);
+        const style = segmentStyle(s);
         if (s.h) {
           node = (
             <SmartLink
               key={i}
               href={s.h}
+              style={style}
               className={cn(
                 cls,
                 "font-medium text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:decoration-primary",
@@ -74,13 +79,7 @@ export function Inline({ segments }: { segments: Segment[] }) {
           );
           return node;
         }
-        return cls ? (
-          <span key={i} className={cls}>
-            {node}
-          </span>
-        ) : (
-          <span key={i}>{node}</span>
-        );
+        return <span key={i} className={cls || undefined} style={style}>{node}</span>;
       })}
     </>
   );
@@ -133,6 +132,8 @@ export function ResourceButton({ label, href }: { label: string; href: string })
 export function Blocks({ blocks, copyable = false, edit, addImages = true }: { blocks: Block[]; copyable?: boolean; edit?: BlockListEdit | undefined; /** Show "+ Add New Image" under sections that already have pictures. */ addImages?: boolean }) {
   const { active } = useEditMode();
   const { imageUrl } = useSiteContent();
+  const fonts = fontsUsed(blocks).join(",");
+  useEffect(() => { if (fonts) fonts.split(",").forEach((f) => ensureFont(f as FontKey)); }, [fonts]);
   if (active && edit && blocks.length > 0 && blocks.every((b) => b.type === "button")) {
     return <LinkColumn blocks={blocks as Extract<Block, { type: "button" }>[]} edit={edit} />;
   }
@@ -168,7 +169,7 @@ export function Blocks({ blocks, copyable = false, edit, addImages = true }: { b
           )}
         >
           {items.map((it, k) => (
-            <li key={k} style={{ marginInlineStart: `${(it.level - 1) * 1.25}rem` }} className="group/line relative pe-6">
+            <li key={k} style={{ marginInlineStart: `${(it.level - 1) * 1.25}rem`, ...blockStyle(it) }} className="group/line relative pe-6">
               <Inline segments={it.content} />
               {copyable && <CopyButton text={segmentsText(it.content)} />}
             </li>
@@ -181,19 +182,19 @@ export function Blocks({ blocks, copyable = false, edit, addImages = true }: { b
     else if (b.type === "button") out.push(<ResourceButton key={i} label={b.label} href={b.href} />);
     else if (b.type === "h1" || b.type === "h2")
       out.push(
-        <h2 key={i} className="pt-2 text-xl font-semibold text-foreground">
+        <h2 key={i} style={blockStyle(b)} className="pt-2 text-xl font-semibold text-foreground">
           <Inline segments={b.content} />
         </h2>,
       );
     else if (b.type === "h3")
       out.push(
-        <h3 key={i} className="pt-1 text-lg font-semibold">
+        <h3 key={i} style={blockStyle(b)} className="pt-1 text-lg font-semibold">
           <Inline segments={b.content} />
         </h3>,
       );
     else
       out.push(
-        <p key={i} className="group/line relative whitespace-pre-line pe-6">
+        <p key={i} style={blockStyle(b)} className="group/line relative whitespace-pre-line pe-6">
           <Inline segments={b.content} />
           {copyable && <CopyButton text={segmentsText(b.content)} />}
         </p>,
