@@ -256,49 +256,7 @@ function ContactCard({ label, number, labelNode, numberNode }: { label: string; 
   );
 }
 
-/** Dedicated official-website element: globe, name and the web address shown together, the whole card is the link. */
-function OfficialWebsiteCard({ label, href }: { label: ReactNode; href: string }) {
-  const host = href.replace(/^https?:\/\//i, "").replace(/\/$/, "");
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer"
-      className="group flex h-full items-center gap-4 rounded-2xl border border-primary/25 bg-card p-5 shadow-card outline-none transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring">
-      <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-forest text-sidebar-highlight shadow-card"><Globe className="size-6" /></span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-primary">Official website</span>
-        <span className="block font-display text-lg font-semibold leading-snug text-foreground">{label}</span>
-        <span className="mt-0.5 block truncate font-mono text-sm text-muted-foreground group-hover:text-primary">{host}</span>
-      </span>
-      <span className="grid size-10 shrink-0 place-items-center rounded-full border border-primary/25 bg-primary-soft text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground"><ExternalLink className="size-4" /></span>
-      <span className="sr-only">(নতুন ট্যাবে খুলবে)</span>
-    </a>
-  );
-}
 
-/** Dedicated delivery-information element: truck, heading and the three official charges aligned in one card. */
-function DeliveryChargesCard({ title, delivery }: { title: ReactNode; delivery: ReturnType<typeof useDelivery> }) {
-  const cats = [delivery.categories.inside, delivery.categories.suburb, delivery.categories.outside];
-  return (
-    <Link to="/delivery-charges"
-      className="group flex h-full flex-col gap-3 rounded-2xl border border-primary/25 bg-surface-green p-5 shadow-card outline-none transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring">
-      <span className="flex items-center gap-4">
-        <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-card"><Truck className="size-6" /></span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-primary">Delivery information</span>
-          <span className="block font-display text-lg font-semibold leading-snug text-foreground">{title}</span>
-        </span>
-        <ArrowUpRight className="size-5 shrink-0 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-      </span>
-      <span className="grid grid-cols-3 gap-2">
-        {cats.map((c) => (
-          <span key={c.label} className="rounded-xl border border-primary/15 bg-card px-2 py-2 text-center">
-            <span className="block font-display text-lg font-bold text-primary">৳{String(c.charge).replace(/[^\d.]/g, "")}</span>
-            <span className="block text-[0.7rem] leading-tight text-muted-foreground">{c.short || c.label}</span>
-          </span>
-        ))}
-      </span>
-    </Link>
-  );
-}
 
 /** Sections pinned to the Home page, campaign-style, in priority order. */
 function HomePinned() {
@@ -456,20 +414,29 @@ function Index() {
         </section>
 
         <section>
-          <div className="grid auto-rows-fr gap-3 md:grid-cols-2 lg:grid-cols-3 md:gap-4">
-            {resources.map((r, i) => (
-              <EditableItem key={`${r.label}-${i}`} listPath={["home", "resources"]} list={raw.resources} index={raw.resources.indexOf(r)} scope="home" label="Portal link" links templates={LINK_TEMPLATE} className="h-full">
-                <PortalCard label={<InlineText path={["home", "resources", raw.resources.indexOf(r), "label"]} value={r.label} scope="home" label="Portal link" />} href={r.href} tinted />
-              </EditableItem>
-            ))}
-          </div>
-          <div className="mt-5 grid gap-3 md:mt-6 md:grid-cols-2 md:gap-4" aria-label="Official website and delivery charges">
-            {official && (
-              <EditableItem listPath={["home", "resources"]} list={raw.resources} index={raw.resources.indexOf(official)} scope="home" label="Portal link" links templates={LINK_TEMPLATE} className="h-full">
-                <OfficialWebsiteCard label={<InlineText path={["home", "resources", raw.resources.indexOf(official), "label"]} value={official.label} scope="home" label="Portal link" />} href={official.href} />
-              </EditableItem>
-            )}
-            <DeliveryChargesCard title={<InlineText docKey="delivery" path={["title"]} value={delivery.title} scope="delivery-charges" label="Delivery Charges card" />} delivery={delivery} />
+          <div className="grid grid-flow-row-dense auto-rows-fr gap-3 md:grid-cols-2 lg:grid-cols-3 md:gap-4">
+            {resources.map((r, i) => {
+              const card = (
+                <EditableItem key={`${r.label}-${i}`} listPath={["home", "resources"]} list={raw.resources} index={raw.resources.indexOf(r)} scope="home" label="Portal link" links templates={LINK_TEMPLATE} className="h-full">
+                  <PortalCard label={<InlineText path={["home", "resources", raw.resources.indexOf(r), "label"]} value={r.label} scope="home" label="Portal link" />} href={r.href} tinted />
+                </EditableItem>
+              );
+              // Two items sit directly below their reference card, same size: the cell spans two equal rows.
+              const below = /objection handling/i.test(r.label) && official ? (
+                <EditableItem listPath={["home", "resources"]} list={raw.resources} index={raw.resources.indexOf(official)} scope="home" label="Portal link" links templates={LINK_TEMPLATE} className="h-full">
+                  <PortalCard label={<InlineText path={["home", "resources", raw.resources.indexOf(official), "label"]} value={official.label} scope="home" label="Portal link" />} href={official.href} tinted />
+                </EditableItem>
+              ) : /return parcel/i.test(r.label) ? (
+                <PortalCard icon={Truck} label={<InlineText docKey="delivery" path={["title"]} value={delivery.title} scope="delivery-charges" label="Delivery Charges card" />} href="/delivery-charges" tinted />
+              ) : null;
+              if (!below) return card;
+              return (
+                <div key={`${r.label}-${i}`} data-testid="stacked-pair" className="grid grid-rows-2 gap-3 md:row-span-2 md:gap-4">
+                  {card}
+                  {below}
+                </div>
+              );
+            })}
           </div>
           <Link
             to="/delivery-courier-check"

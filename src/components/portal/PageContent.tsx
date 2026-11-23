@@ -8,8 +8,8 @@ import { useEditMode } from "@/components/cms/EditMode";
 import { AddImagesCard } from "@/components/cms/ImageControls";
 import { AddProductCard } from "@/components/cms/AddProduct";
 import { appendGalleryImages, fileStem, galleryCells } from "@/lib/images";
-import { useState, type ReactNode } from "react";
-import { MessageSquarePlus, Plus } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowDown, ArrowUp, Copy, MessageSquarePlus, MoreVertical, Pencil, Pin, PinOff, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/cms/BlockEditor";
 import { PinDialog, PinnedSlab } from "@/components/cms/PinControls";
@@ -154,6 +154,8 @@ export function SectionShell({ page, pageIndex, nodeIndex, node, count, children
   const { active, setCurrent, patch, latest, flush } = useEditMode();
   const [pinOpen, setPinOpen] = useState(false);
   const [del, setDel] = useState(false);
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const box = useRef<HTMLDivElement>(null);
   if (!active || pageIndex < 0 || nodeIndex < 0) return <>{children}</>;
   const nodesPath = ["pages", pageIndex, "nodes"];
   const fresh = () => latest("site", nodesPath) as PageNode[] | undefined;
@@ -167,9 +169,45 @@ export function SectionShell({ page, pageIndex, nodeIndex, node, count, children
       toast.success("Section moved");
     } catch (e) { toast.error(e instanceof Error ? e.message : "Could not move the section"); }
   };
+  const duplicate = async () => {
+    if (!(await flush())) return;
+    const nodes = fresh();
+    const cur = nodes?.[nodeIndex];
+    if (!nodes || !cur) return;
+    try {
+      const copy = withPin(structuredClone(cur), null);
+      await patch({ path: nodesPath, expected: nodes, value: [...nodes.slice(0, nodeIndex + 1), copy, ...nodes.slice(nodeIndex + 1)], scope: page.slug, label: `Duplicated section ${nodeIndex + 1}: ${page.title}` });
+      toast.success("Section duplicated below");
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Could not duplicate the section"); }
+  };
+  const unpin = async () => {
+    if (!(await flush())) return;
+    const cur = latest("site", [...nodesPath, nodeIndex]) as PageNode | undefined;
+    if (!cur) return;
+    try {
+      await patch({ path: [...nodesPath, nodeIndex], expected: cur, value: withPin(cur, null), scope: page.slug, label: `Unpinned: ${page.title} · section ${nodeIndex + 1}` });
+      toast.success("Unpinned — back in its original place");
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Could not unpin"); }
+  };
+  const editContent = () => { (box.current?.querySelector<HTMLElement>("[data-inline-edit],[contenteditable='true']"))?.focus(); };
+  const items: { icon: typeof Pin; label: string; run: () => void; danger?: boolean }[] = [
+    { icon: Pin, label: node.pin ? "Pin settings" : "Pin to Top", run: () => setPinOpen(true) },
+    ...(node.pin ? [{ icon: PinOff, label: "Unpin", run: () => void unpin() }] : []),
+    { icon: Pencil, label: "Edit Content", run: editContent },
+    { icon: Copy, label: "Duplicate Content", run: () => void duplicate() },
+    ...(nodeIndex > 0 ? [{ icon: ArrowUp, label: "Move Content Up", run: () => void move(-1) }] : []),
+    ...(nodeIndex < count - 1 ? [{ icon: ArrowDown, label: "Move Content Down", run: () => void move(1) }] : []),
+    { icon: Trash2, label: "Delete Content", run: () => setDel(true), danger: true },
+  ];
   const label = node.pin ? `Section ${nodeIndex + 1} · pinned` : `Section ${nodeIndex + 1}`;
   return (
-    <div className={cn("rounded-2xl", node.pin && "ring-1 ring-primary/30")}
+    <div ref={box} className={cn("relative rounded-2xl", node.pin && "ring-1 ring-primary/30")}
+      onContextMenu={(e) => {
+        // Pictures keep their own controls; everything else in the section opens the section menu.
+        if ((e.target as HTMLElement).closest("[data-img], img, [role='dialog']")) return;
+        e.preventDefault();
+        setMenu({ x: Math.min(e.clientX, window.innerWidth - 230), y: Math.min(e.clientY, window.innerHeight - 320) });
+      }}
       onFocus={() => setCurrent({
         label, pinned: !!node.pin,
         onPin: () => setPinOpen(true),
@@ -178,6 +216,11 @@ export function SectionShell({ page, pageIndex, nodeIndex, node, count, children
         onDelete: () => setDel(true),
       })}>
       {children}
+      <button type="button" aria-label={`Section ${nodeIndex + 1} actions`} className="absolute end-1 top-1 z-20 hidden size-8 place-items-center rounded-full bg-card/95 text-primary shadow-card ring-1 ring-primary/30 [@media(hover:none)]:grid"
+        onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenu({ x: Math.max(8, r.right - 220), y: r.bottom + 4 }); }}>
+        <MoreVertical className="size-4" />
+      </button>
+      {menu && <SectionMenu x={menu.x} y={menu.y} items={items} onClose={() => setMenu(null)} />}
       <PinDialog open={pinOpen} pin={node.pin} pageTitle={page.title} onClose={() => setPinOpen(false)} onSave={async (pin) => {
         if (!(await flush())) return;
         const cur = latest("site", [...nodesPath, nodeIndex]) as PageNode | undefined;
@@ -196,6 +239,30 @@ export function SectionShell({ page, pageIndex, nodeIndex, node, count, children
         setDel(false);
         setCurrent(null);
       }} />
+    </div>
+  );
+}
+
+/** Custom right-click menu next to the cursor; closes on outside click, scroll or Esc. */
+function SectionMenu({ x, y, items, onClose }: { x: number; y: number; items: { icon: typeof Pin; label: string; run: () => void; danger?: boolean }[]; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const down = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) onClose(); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("pointerdown", down, true);
+    document.addEventListener("keydown", key);
+    window.addEventListener("scroll", onClose, true);
+    ref.current?.querySelector("button")?.focus();
+    return () => { document.removeEventListener("pointerdown", down, true); document.removeEventListener("keydown", key); window.removeEventListener("scroll", onClose, true); };
+  }, [onClose]);
+  return (
+    <div ref={ref} role="menu" aria-label="Content actions" style={{ left: x, top: y }} className="fixed z-[70] w-56 rounded-xl border border-primary/25 bg-popover p-1.5 text-popover-foreground shadow-lift">
+      {items.map((it) => (
+        <button key={it.label} type="button" role="menuitem" onClick={() => { onClose(); it.run(); }}
+          className={cn("flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm outline-none hover:bg-primary-soft focus-visible:bg-primary-soft", it.danger && "text-destructive hover:bg-destructive/10")}>
+          <it.icon className="size-4" />{it.label}
+        </button>
+      ))}
     </div>
   );
 }

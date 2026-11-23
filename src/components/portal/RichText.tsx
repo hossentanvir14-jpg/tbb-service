@@ -141,8 +141,9 @@ export function Blocks({ blocks, copyable = false, edit, addImages = true }: { b
     const pics = blocks.flatMap((b, i) => (b.type === "image" ? [{ src: b.src, path: [...edit.path, i, "src"] }] : []));
     return (
       <>
-        <InlineBlocks blocks={blocks} path={edit.path} scope={edit.scope} label={edit.label} imageUrl={imageUrl} />
-        {pics.length > 0 && <SectionPictures pics={pics} blocks={blocks} edit={edit} addImages={addImages} />}
+        <InlineBlocks blocks={blocks} path={edit.path} scope={edit.scope} label={edit.label} imageUrl={imageUrl}
+          renderImage={(i, src) => (isImageAddress(src) || !src ? <ImageControls sitePath={[...edit.path, i, "src"]} label={edit.label} /> : <ImageControls imageKey={src} label={src} />)} />
+        {pics.length > 0 && addImages && <SectionAddImages blocks={blocks} edit={edit} />}
       </>
     );
   }
@@ -204,22 +205,13 @@ export function Blocks({ blocks, copyable = false, edit, addImages = true }: { b
   return <div className="space-y-3">{out}</div>;
 }
 
-/** Edit Mode only: the pictures of a text section, each with hover Replace / Delete, plus "+ Add New Image". */
-function SectionPictures({ pics, blocks, edit, addImages }: { pics: { src: string; path: (string | number)[] }[]; blocks: Block[]; edit: BlockListEdit; addImages: boolean }) {
-  const { imageUrl } = useSiteContent();
+/** Edit Mode only: "+ Add New Image" under a section that has pictures; each picture carries its own controls. */
+function SectionAddImages({ blocks, edit }: { blocks: Block[]; edit: BlockListEdit }) {
   const { patch } = useEditMode();
   return (
     <div className="mt-3 grid gap-3 sm:grid-cols-2">
-      {pics.map(({ src, path }, i) => (
-        <div key={`${i}-${src}`} className="group/img relative overflow-hidden rounded-xl border border-border bg-muted">
-          {imageUrl(src) ? <img src={imageUrl(src)} alt="" className="h-auto w-full" loading="lazy" /> : <ImagePlaceholder className="rounded-none border-0" label="Image deleted" />}
-          {isImageAddress(src) || !src ? <ImageControls sitePath={path} label={edit.label} /> : <ImageControls imageKey={src} label={src} />}
-        </div>
-      ))}
-      {addImages && (
-        <AddImagesCard folder="Section images" className="min-h-32"
-          onAdd={(imgs) => patch({ path: edit.path, expected: blocks, value: [...blocks, ...imgs.map((x) => ({ type: "image" as const, src: x.url }))], scope: edit.scope, label: `Added image: ${edit.label}` })} />
-      )}
+      <AddImagesCard folder="Section images" className="min-h-32"
+        onAdd={(imgs) => patch({ path: edit.path, expected: blocks, value: [...blocks, ...imgs.map((x) => ({ type: "image" as const, src: x.url }))], scope: edit.scope, label: `Added image: ${edit.label}` })} />
     </div>
   );
 }

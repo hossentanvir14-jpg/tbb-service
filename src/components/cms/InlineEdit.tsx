@@ -1,5 +1,6 @@
-import { useMemo, type ClipboardEvent, type ElementType, type FormEvent, type KeyboardEvent } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type ReactNode, type ElementType, type FormEvent, type KeyboardEvent } from "react";
 
+import { createPortal } from "react-dom";
 import type { DocumentKey } from "@/lib/cms-model";
 import type { CmsPath } from "@/lib/cms-patch";
 import type { Block, ParaFormat, Segment } from "@/lib/site";
@@ -121,8 +122,10 @@ export function blocksToHtml(blocks: Block[], imageUrl: (k: string) => string | 
       continue;
     }
     if (b.type === "image" || b.type === "button") {
-      const inner = b.type === "image" ? `<img src="${attr(imageUrl(b.src) ?? "")}" alt="" class="h-auto w-full rounded-xl border border-border">` : `<span class="${BTN}">${attr(b.label)}</span>`;
-      h += `<div contenteditable="false" data-block="${attr(JSON.stringify(b))}" class="my-1 select-none">${inner}</div>`;
+      const url = b.type === "image" ? imageUrl(b.src) : undefined;
+      const inner = b.type === "image" ? (url ? `<img src="${attr(url)}" alt="" class="h-auto w-full rounded-xl border border-border">` : `<div class="grid aspect-[4/3] place-items-center rounded-xl border border-dashed border-primary/30 bg-surface-green text-xs text-muted-foreground">Image deleted</div>`) : `<span class="${BTN}">${attr(b.label)}</span>`;
+      const img = b.type === "image" ? ` data-img="${i}"` : "";
+      h += `<div contenteditable="false" data-block="${attr(JSON.stringify(b))}"${img} class="${b.type === "image" ? "group/img relative my-1 select-none overflow-hidden rounded-xl" : "my-1 select-none"}">${inner}</div>`;
     } else if (b.type === "h1" || b.type === "h2") h += `<h2 data-type="${b.type}"${paraAttrs(b)}>${segmentsToHtml(b.content) || "<br>"}</h2>`;
     else if (b.type === "h3") h += `<h3${paraAttrs(b)}>${segmentsToHtml(b.content) || "<br>"}</h3>`;
     else h += `<p${paraAttrs(b)}>${segmentsToHtml(b.content) || "<br>"}</p>`;
@@ -170,13 +173,25 @@ export function htmlToBlocks(root: HTMLElement): Block[] {
 }
 
 /** A column of rich blocks edited like a document: type, Enter for a new paragraph, Shift+Enter for a line break. */
-export function InlineBlocks({ docKey = "site", path, blocks, scope, label, imageUrl }: Where & { blocks: Block[]; imageUrl: (k: string) => string | undefined }) {
+export function InlineBlocks({ docKey = "site", path, blocks, scope, label, imageUrl, renderImage }: Where & { blocks: Block[]; imageUrl: (k: string) => string | undefined; /** Controls drawn on top of each picture itself (index = block index). */ renderImage?: (index: number, src: string) => ReactNode }) {
   const { queue, version, setCurrent } = useEditMode();
   const html = useMemo(() => blocksToHtml(blocks, imageUrl), [blocks, imageUrl]);
   // Same object on every render, so React never rewrites the text while the admin is typing.
   const inner = useMemo(() => ({ __html: html }), [html]);
+  const ref = useRef<HTMLDivElement>(null);
+  const [slots, setSlots] = useState<{ el: HTMLElement; i: number }[]>([]);
+  useLayoutEffect(() => {
+    if (!renderImage || !ref.current) { setSlots([]); return; }
+    setSlots([...ref.current.querySelectorAll<HTMLElement>("[data-img]")].map((el) => ({ el, i: Number(el.dataset["img"]) })));
+  }, [html, version, !!renderImage]);
   return (
+    <>
+    {slots.map(({ el, i }) => {
+      const b = blocks[i];
+      return b?.type === "image" && el.isConnected ? createPortal(<div contentEditable={false} onKeyDown={(e) => e.stopPropagation()} onInput={(e) => e.stopPropagation()}>{renderImage!(i, b.src)}</div>, el, `img-${i}`) : null;
+    })}
     <div
+      ref={ref}
       key={`${version}:${html}`}
       data-inline-edit=""
       data-rich=""
@@ -197,5 +212,6 @@ export function InlineBlocks({ docKey = "site", path, blocks, scope, label, imag
       onPaste={(e) => pasteRich(e.nativeEvent)}
       onInput={(e) => queue({ key: docKey, path, expected: blocks, value: htmlToBlocks(e.currentTarget), scope, label })}
     />
+    </>
   );
 }

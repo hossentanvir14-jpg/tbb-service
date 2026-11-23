@@ -115,3 +115,9 @@
 - [x] Official Website + Delivery Charges dedicated layout on Home
 - [x] Save status, exit confirmation, honest history restore
 - [x] Tests + browser check
+
+## Required corrections brief
+- [x] Home: Official Website under Objection Handling, Delivery Charges under Return Parcel
+- [x] Face Pack FAQ page created under Face FAQ (Q&A text waiting on user)
+- [x] Picture controls on the picture itself, no row below
+- [x] Right-click section menu in Edit Mode
