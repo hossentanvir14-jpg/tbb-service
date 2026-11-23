@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media-url";
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -26,7 +27,7 @@ function Preview({ file, onRemove }: { file: File; onRemove: () => void }) {
   useEffect(() => { const u = URL.createObjectURL(file); setUrl(u); return () => URL.revokeObjectURL(u); }, [file]);
   return (
     <div className="relative size-20 overflow-hidden rounded-lg border border-border bg-muted">
-      {url && <img src={url} alt={file.name} className="size-full object-cover" />}
+      {url && <img src={mediaUrl(url)} alt={file.name} className="size-full object-cover" />}
       <button type="button" aria-label={`Remove ${file.name}`} onClick={onRemove} className="absolute end-1 top-1 grid size-6 place-items-center rounded-full bg-card/95 shadow-card"><X className="size-3.5" /></button>
     </div>
   );

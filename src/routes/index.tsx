@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media-url";
 import { AddProductCard } from "@/components/cms/AddProduct";
 import { ImageControls } from "@/components/cms/ImageControls";
 import { createFileRoute, Link, useLocation, useNavigate } from "@tanstack/react-router";
@@ -122,7 +123,7 @@ function GroupCard({
                 className="group flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-accent"
               >
                 {photo ? (
-                  <img src={photo} alt="" loading="lazy" className="size-10 shrink-0 rounded-lg object-cover" />
+                  <img src={mediaUrl(photo)} alt="" loading="lazy" className="size-10 shrink-0 rounded-lg object-cover" />
                 ) : (
                   <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-gold-soft text-gold">
                     <Sparkles className="size-4" />

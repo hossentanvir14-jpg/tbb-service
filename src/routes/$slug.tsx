@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media-url";
 import { ImageControls, ImagePlaceholder } from "@/components/cms/ImageControls";
 import { useEditMode } from "@/components/cms/EditMode";
 import { isImageAddress, menuOrder } from "@/lib/images";
@@ -137,7 +138,7 @@ function HeaderPhoto({ page, photo }: { page: SitePage; photo: string | undefine
   const box = "size-36 rounded-2xl border-4 border-sidebar-primary/40 shadow-lift md:size-48";
   return (
     <div className={`group/img relative shrink-0 rotate-2 self-start rounded-2xl sm:self-auto ${active ? "block" : "hidden sm:block"}`}>
-      {photo ? <img src={photo} alt={page.title} className={`${box} object-cover`} /> : <ImagePlaceholder className={`${box} bg-sidebar/40 text-sidebar-foreground`} label="No product image" />}
+      {photo ? <img src={mediaUrl(photo)} alt={page.title} className={`${box} object-cover`} /> : <ImagePlaceholder className={`${box} bg-sidebar/40 text-sidebar-foreground`} label="No product image" />}
       {isImageAddress(key) || !key ? <ImageControls sitePath={["pages", index, "photo"]} label={`${page.title} photo`} /> : <ImageControls imageKey={key} label={`${page.title} photo`} />}
     </div>
   );

@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media-url";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, ChevronRight, Copy, Stethoscope } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -165,7 +166,7 @@ function ItemView({ item, path }: { item: Item; path: CmsPath }): ReactNode {
         <div className="grid gap-5 sm:grid-cols-2">
           {item.items.map((p, i) => (
             <figure key={p.name} className="group/img relative overflow-hidden rounded-xl border border-border bg-muted">
-              {imageUrl(p.image) ? <img src={imageUrl(p.image)} alt={p.name} className="aspect-square w-full object-cover" loading="lazy" /> : <div className="aspect-square w-full" />}
+              {imageUrl(p.image) ? <img src={mediaUrl(imageUrl(p.image))} alt={p.name} className="aspect-square w-full object-cover" loading="lazy" /> : <div className="aspect-square w-full" />}
               <ImageControls imageKey={p.image} label={p.name} />
               <figcaption className="p-3 text-center font-semibold">{T(["items", i, "name"], p.name, "Product name", false)}</figcaption>
             </figure>

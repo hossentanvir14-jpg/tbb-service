@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media-url";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarDays, CheckCircle2, ChevronRight, Clock, FileText, Gift, MapPin, PartyPopper, Search, ShieldCheck, Trophy, UserCheck, Wallet, XCircle } from "lucide-react";
 import type { ReactNode } from "react";
@@ -84,7 +85,7 @@ function ReferralCampaignPage() {
       )}
 
       <header className="referral-hero group/img relative overflow-hidden text-primary-foreground">
-        {cfg.banner && <img src={cfg.banner} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />}
+        {cfg.banner && <img src={mediaUrl(cfg.banner)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />}
         <FloatingRewards />
         <div className="relative mx-auto max-w-6xl px-5 pb-14 pt-8 md:px-10 md:pb-20 md:pt-10">
           <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-1.5 text-sm text-sidebar-muted">

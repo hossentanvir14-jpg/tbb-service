@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media-url";
 import { AddImagesCard, ImageControls, ImagePlaceholder } from "@/components/cms/ImageControls";
 import { isImageAddress } from "@/lib/images";
 import { Link } from "@tanstack/react-router";
@@ -110,7 +111,7 @@ function ImageBlock({ src }: { src: string }) {
   if (!url) return <ImagePlaceholder className="aspect-[4/3]" label="Image not available" />;
   return (
     <a href={url} target="_blank" rel="noopener noreferrer" className="group/img relative block overflow-hidden rounded-xl border border-border bg-muted shadow-card">
-      <img src={url} alt={meta?.alt ?? ""} loading="lazy" className={cn("h-auto w-full transition-transform duration-500 hover:scale-[1.02]", meta?.fit === "contain" ? "object-contain" : "object-cover", meta?.position === "top" ? "object-top" : meta?.position === "bottom" ? "object-bottom" : meta?.position === "left" ? "object-left" : meta?.position === "right" ? "object-right" : "object-center")} />
+      <img src={mediaUrl(url)} alt={meta?.alt ?? ""} loading="lazy" className={cn("h-auto w-full transition-transform duration-500 hover:scale-[1.02]", meta?.fit === "contain" ? "object-contain" : "object-cover", meta?.position === "top" ? "object-top" : meta?.position === "bottom" ? "object-bottom" : meta?.position === "left" ? "object-left" : meta?.position === "right" ? "object-right" : "object-center")} />
       <ImageControls imageKey={src} label={src} />
     </a>
   );

@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media-url";
 import { menuOrder } from "@/lib/images";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, Home, Menu, PackageCheck, PanelLeftClose, PanelLeftOpen, Search, Stethoscope, Tags, Truck } from "lucide-react";
@@ -17,7 +18,7 @@ function Brand() {
   return (
     <Link to="/" className="flex items-center gap-3">
       <span className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-sidebar-foreground shadow-card">
-        {logoUrl && <img src={logoUrl} alt="পাইকারিঘর" className="size-9 object-contain" />}
+        {logoUrl && <img src={mediaUrl(logoUrl)} alt="পাইকারিঘর" className="size-9 object-contain" />}
       </span>
       <span className="leading-tight">
         <span className="block font-display text-lg font-semibold tracking-tight">{SITE_NAME}</span>

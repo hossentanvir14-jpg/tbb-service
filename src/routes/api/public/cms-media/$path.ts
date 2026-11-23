@@ -9,5 +9,5 @@ export const Route=createFileRoute("/api/public/cms-media/$path")({server:{handl
  if(docs.error||!docs.data.some(d=>JSON.stringify(d.published).includes(address)))return new Response("Not found",{status:404});
  const result=await supabaseAdmin.storage.from("cms-media").download(path);
  if(result.error||!result.data)return new Response("Not found",{status:404});
- return new Response(result.data,{headers:{"Content-Type":result.data.type,"Cache-Control":"public, max-age=300","X-Content-Type-Options":"nosniff"}});
+ return new Response(result.data,{headers:{"Content-Type":result.data.type,"Cache-Control":"public, max-age=31536000, immutable","X-Content-Type-Options":"nosniff","Access-Control-Allow-Origin":"*"}});
 }}}});
