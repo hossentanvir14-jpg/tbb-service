@@ -35,7 +35,7 @@ export function CmsProvider({children,override,initialDocuments}:{children:React
       else document.documentElement.style.removeProperty(`--${key}`);
     }
     document.documentElement.lang=String(settings.language??"bn");
-    const icon=document.querySelector<HTMLLinkElement>('link[rel="icon"]');if(icon) { icon.href=portalFavicon(settings.favicon); icon.type=icon.href.endsWith(".png")?"image/png":""; }
+    const icon=document.querySelector<HTMLLinkElement>('link[rel="icon"]');if(icon) { icon.href=portalFavicon(settings.favicon); icon.type=/\.png(\?|$)/.test(icon.href)?"image/png":""; }
   },[settings]);
   return <ContentContext.Provider value={bundle}>{children}</ContentContext.Provider>;
 }
