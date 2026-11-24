@@ -10,3 +10,7 @@
 
 - Employee Referral Campaign: settings and page text live in CMS document `referral` (fallback `src/content/referral-campaign.json`, edit permission `edit_referral`); reward/bonus/visibility rules are in `src/lib/referral.ts`; HR records live in table `referrals` (RLS via `cms_can_manage_referrals` / `manage_referrals`, one row per normalized candidate phone, certified ⇔ certification date, verifier stamped by trigger). Why: admins change the campaign without code and rewards can't be double-counted or self-approved.
 - Rendered picture addresses go through `mediaUrl` (`src/lib/media-url.ts`), which makes stored `/__l5e/` and `/api/public/cms-media/` paths absolute on the published Lovable origin. Why: those paths exist only on Lovable hosting and 404 on other hosts such as Netlify.
+
+# Nuport
+
+- Nuport Order Tracker calls Nuport only from `src/lib/nuport.functions.ts` (authenticated server function, active portal role required, raw `Authorization: <NUPORT_API_KEY>` header, lookup by exact invoice number); `src/lib/nuport.ts` normalizes input and whitelists shown fields; recent searches live in `nuport_recent_searches` (own rows only, last 10). Why: key never reaches the browser and the project uses server functions instead of Edge Functions.
