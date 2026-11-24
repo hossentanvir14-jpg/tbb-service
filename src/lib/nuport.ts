@@ -174,7 +174,7 @@ export const PAGE_LIMIT = 100;
 /** Safety cap on pages fetched for one phone search (PAGE_LIMIT × MAX_PAGES orders). */
 export const MAX_PAGES = 20;
 /** Searches allowed per employee per minute. */
-export const SEARCHES_PER_MINUTE = 10;
+export const SEARCHES_PER_MINUTE = 20;
 
 /** True when Nuport's order is the one searched: invoice number (internalId) or numeric order number (shortId) must match. */
 export function matchesQuery(raw: unknown, invoice: string): boolean {

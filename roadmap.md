@@ -126,3 +126,8 @@
 - [x] Face Pack FAQ page created under Face FAQ (Q&A text waiting on user)
 - [x] Picture controls on the picture itself, no row below
 - [x] Right-click section menu in Edit Mode
+
+## Unified Delivery Partner Check + Nuport
+- [x] Tracker moved into Delivery Partner Check page, separate menu item removed, old link redirects
+- [x] One search box: invoice, order number, phone (all BD formats) with full paged order history, summary, expandable details, status badges
+- [x] Per-item history removal, rate limit, tests and real-data browser check
