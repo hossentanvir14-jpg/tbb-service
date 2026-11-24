@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapNuportOrder, normalizeOrderQuery, statusLabel } from "@/lib/nuport";
+import { matchesQuery, mapNuportOrder, normalizeOrderQuery, statusLabel } from "@/lib/nuport";
 
 describe("Nuport order lookup", () => {
   it("accepts invoice numbers in any case and with or without the dash", () => {
@@ -20,5 +20,9 @@ describe("Nuport order lookup", () => {
   });
   it("formats status words", () => {
     expect(statusLabel("IN_TRANSIT")).toBe("In Transit");
+  });
+  it("only accepts the order whose invoice or order number was searched", () => {
+    expect(matchesQuery({ internalId: "PKG-100018612", shortId: 100018612 }, "PKG-100018612")).toBe(true);
+    expect(matchesQuery({ internalId: "PKG-555", shortId: 555 }, "PKG-100018612")).toBe(false);
   });
 });

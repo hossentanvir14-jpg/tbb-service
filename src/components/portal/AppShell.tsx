@@ -82,6 +82,16 @@ function NavList({ onNavigate, signedIn }: { onNavigate?: () => void; signedIn?:
           <Truck className={cn("size-3.5 shrink-0", pathname === "/delivery-courier-check" ? "" : "text-sidebar-muted")} />
           <span>{home.courierCheck.label}</span>
         </Link>
+        {signedIn && (
+          <Link
+            to="/nuport-order-tracker"
+            onClick={onNavigate}
+            className={cn(item, pathname === "/nuport-order-tracker" ? on : idle)}
+          >
+            <PackageSearch className={cn("size-3.5 shrink-0", pathname === "/nuport-order-tracker" ? "" : "text-sidebar-muted")} />
+            <span>Nuport Order Tracker</span>
+          </Link>
+        )}
         <Link
           to="/delivery-charges"
           onClick={onNavigate}
@@ -98,16 +108,6 @@ function NavList({ onNavigate, signedIn }: { onNavigate?: () => void; signedIn?:
           <Tags className={cn("size-3.5 shrink-0", pathname === "/push-sell-offer-campaign" ? "" : "text-sidebar-muted")} />
           <span>{home.pushSellCampaign.label}</span>
         </Link>
-        {signedIn && (
-          <Link
-            to="/nuport-order-tracker"
-            onClick={onNavigate}
-            className={cn(item, pathname === "/nuport-order-tracker" ? on : idle)}
-          >
-            <PackageSearch className={cn("size-3.5 shrink-0", pathname === "/nuport-order-tracker" ? "" : "text-sidebar-muted")} />
-            <span>Nuport Order Tracker</span>
-          </Link>
-        )}
       </div>
     </nav>
   );

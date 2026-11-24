@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { mapNuportOrder, normalizeOrderQuery, RECENT_LIMIT, type NuportOrder } from "./nuport";
+import { matchesQuery, mapNuportOrder, normalizeOrderQuery, RECENT_LIMIT, type NuportOrder } from "./nuport";
 
 type Ctx = { supabase: import("@supabase/supabase-js").SupabaseClient<import("@/integrations/supabase/types").Database>; userId: string };
 
@@ -53,7 +53,13 @@ export const lookupNuportOrder = createServerFn({ method: "POST" }).middleware([
       console.error("Nuport lookup failed", res.status);
       throw new Error("Nuport couldn't load this order right now. Please try again.");
     }
-    const order = mapNuportOrder(await res.json().catch(() => null), invoice);
+    const raw = await res.json().catch(() => null);
+    // Never show an unrelated order: the returned invoice/order number must match what was searched.
+    if (!matchesQuery(raw, invoice)) {
+      await remember(context, invoice, false, null);
+      return { found: false, query: invoice };
+    }
+    const order = mapNuportOrder(raw, invoice);
     await remember(context, order.invoiceNumber, true, order.deliveryStatus ?? order.orderStatus);
     return { found: true, order };
   });

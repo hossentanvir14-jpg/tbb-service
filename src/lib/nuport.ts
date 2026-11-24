@@ -70,3 +70,12 @@ export function mapNuportOrder(raw: unknown, fallbackInvoice: string): NuportOrd
 }
 
 export const RECENT_LIMIT = 10;
+
+/** True when Nuport's order is the one searched: invoice number (internalId) or numeric order number (shortId) must match. */
+export function matchesQuery(raw: unknown, invoice: string): boolean {
+  const o = obj(raw);
+  if (!o) return false;
+  const id = str(o["internalId"])?.toUpperCase();
+  const digits = /^PKG-(\d+)$/.exec(invoice)?.[1];
+  return id === invoice || (!!digits && str(o["shortId"]) === digits);
+}
