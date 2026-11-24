@@ -7,7 +7,7 @@ import type { CmsPath } from "@/lib/cms-patch";
 import { useEditMode } from "@/components/cms/EditMode";
 import { AddImagesCard } from "@/components/cms/ImageControls";
 import { AddProductCard } from "@/components/cms/AddProduct";
-import { appendGalleryImages, fileStem, galleryCells } from "@/lib/images";
+import { appendGalleryImages, fileStem, galleryCells, isFaqProductRow } from "@/lib/images";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Copy, MessageSquarePlus, MoreVertical, Pencil, Pin, PinOff, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -30,19 +30,22 @@ function isGalleryColumn(col: PageNode & { kind: "row" }) {
   return col.columns.every((c) => c[0]?.type === "image");
 }
 
-function Row({ node, copyable, loc, onAddImages }: { node: Extract<PageNode, { kind: "row" }>; copyable: boolean; loc?: Loc | undefined; /** Last gallery row: show "+ Add New Image". */ onAddImages?: ((imgs: { url: string; name: string }[]) => Promise<void>) | undefined }) {
+/** FAQ product pictures: one standard, centred size on every FAQ page (no crop or stretch). */
+const PRODUCT_IMG = "[&_[data-image-block]]:mx-auto [&_[data-image-block]]:w-full [&_[data-image-block]]:max-w-[17rem] [&_[data-img]]:mx-auto [&_[data-img]]:max-w-[17rem]";
+
+function Row({ node, copyable, loc, onAddImages, product = false }: { node: Extract<PageNode, { kind: "row" }>; copyable: boolean; loc?: Loc | undefined; /** Last gallery row: show "+ Add New Image". */ onAddImages?: ((imgs: { url: string; name: string }[]) => Promise<void>) | undefined; /** FAQ product picture row. */ product?: boolean }) {
   const n = Math.min(node.columns.length, 4);
   const gallery = isGalleryColumn(node);
   const single = node.columns.length === 1;
   return (
-    <div className={cn("grid gap-4 md:gap-5", GRID[n])}>
+    <div className={cn("grid gap-4 md:gap-5", product && gallery ? cn("mx-auto w-full gap-3 md:gap-4", n === 1 ? "max-w-[17rem]" : "max-w-xl", n > 1 && "grid-cols-2") : GRID[n], product && PRODUCT_IMG)}>
       {node.columns.map((c, i) => (
         <div
           key={i}
           className={cn(
             c.length === 1 && c[0]?.type === "button"
               ? ""
-              : single
+              : single && !(product && gallery)
               ? "rounded-2xl border border-border bg-card p-5 shadow-card md:p-7"
               : gallery
                 ? "space-y-2 [&_p]:text-center [&_p]:text-sm"
@@ -140,10 +143,10 @@ function IngredientSlab({ rows, locOf, wrap }: { rows: Extract<PageNode, { kind:
 }
 
 /** One stored section rendered in its normal layout. */
-export function NodeView({ node, loc, copyable, onAddImages }: { node: PageNode; loc?: Loc | undefined; copyable: boolean; onAddImages?: ((imgs: { url: string; name: string }[]) => Promise<void>) | undefined }) {
+export function NodeView({ node, loc, copyable, onAddImages, product = false }: { node: PageNode; loc?: Loc | undefined; copyable: boolean; onAddImages?: ((imgs: { url: string; name: string }[]) => Promise<void>) | undefined; product?: boolean }) {
   if (node.kind === "fields") return <Fields node={node} loc={loc} />;
   if (node.kind === "table") return <Table node={node} loc={loc} />;
-  return <Row node={node} copyable={copyable} loc={loc} onAddImages={onAddImages} />;
+  return <Row node={node} copyable={copyable} loc={loc} onAddImages={onAddImages} product={product} />;
 }
 
 /**
@@ -328,7 +331,7 @@ export function PageContent({ page }: { page: SitePage }) {
           <NodeView node={n} loc={locOf(n)} copyable={copyable} />
         </PinnedSlab>
       ), `pin${i}`))}
-      {nodes.map((n, i) => shell(n, <NodeView node={n} loc={locOf(n)} copyable={copyable} onAddImages={n === lastGallery ? addToGallery : undefined} />, i))}
+      {nodes.map((n, i) => shell(n, <NodeView node={n} loc={locOf(n)} copyable={copyable} onAddImages={n === lastGallery ? addToGallery : undefined} product={isFaqProductRow(page, n)} />, i))}
       {ingredients.length > 0 && <IngredientSlab rows={ingredients} locOf={locOf} wrap={shell} />}
       {page.kind === "gallery" && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><AddProductCard /></div>}
       <AddSectionBar page={page} pageIndex={pageIndex} />
