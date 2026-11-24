@@ -18,3 +18,10 @@ describe("FAQ product picture size", () => {
     expect(isFaqProductRow({ kind: "faq", nodes: [text, pics] }, text)).toBe(false);
   });
 });
+
+describe("pinned FAQ product picture", () => {
+  it("keeps the standard size when the picture row is pinned", () => {
+    const pinned: PageNode = { ...pics, pin: { where: "home", priority: 1 } };
+    expect(isFaqProductRow({ kind: "faq", nodes: [pinned, text] }, pinned)).toBe(true);
+  });
+});

@@ -85,6 +85,6 @@ export function menuOrder<T extends { kind: string; added?: boolean }>(pages: T[
 /** FAQ pages: the first visible section holding a picture is the product picture row, shown at one standard smaller size. */
 export function isFaqProductRow(page: Pick<SitePage, "kind" | "nodes">, node: PageNode): boolean {
   if (page.kind !== "faq" || node.kind !== "row") return false;
-  const first = page.nodes.find((n) => !n.hidden && !n.pin);
+  const first = page.nodes.find((n) => !n.hidden);
   return first === node && node.columns.some((c) => c.some((b) => b.type === "image"));
 }

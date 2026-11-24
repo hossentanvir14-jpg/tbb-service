@@ -45,6 +45,7 @@ import { cmsHead } from "@/lib/cms-head";
 import { ManagePagesEntry } from "@/components/cms/ManagePages";
 import { PinnedSlab } from "@/components/cms/PinControls";
 import { NodeView, SectionShell } from "@/components/portal/PageContent";
+import { isFaqProductRow } from "@/lib/images";
 import { pinnedItems } from "@/lib/pages";
 import type { SitePage } from "@/lib/site";
 import { isCampaignLive, monthlyEarnings, rules, taka } from "@/lib/referral";
@@ -271,7 +272,7 @@ function HomePinned() {
         return (
           <SectionShell key={`${it.page.slug}-${it.nodeIndex}`} page={it.page} pageIndex={it.pageIndex} nodeIndex={it.nodeIndex} node={it.node} count={it.page.nodes.length}>
             <PinnedSlab title={it.pin.title || it.page.title} from={it.pin.title ? it.page.title : undefined} cta={{ label: it.pin.cta || "Open page", href: it.pin.href || `/${it.page.slug}` }}>
-              <NodeView node={it.node} copyable={copyable} loc={{ path: ["pages", it.pageIndex, "nodes", it.nodeIndex], scope: it.page.slug, title: it.page.title }} />
+              <NodeView node={it.node} copyable={copyable} product={isFaqProductRow(it.page, it.node)} loc={{ path: ["pages", it.pageIndex, "nodes", it.nodeIndex], scope: it.page.slug, title: it.page.title }} />
             </PinnedSlab>
           </SectionShell>
         );

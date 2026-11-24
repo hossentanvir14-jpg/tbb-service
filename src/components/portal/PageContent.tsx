@@ -305,6 +305,8 @@ export function PageContent({ page }: { page: SitePage }) {
     return pageIndex < 0 || at < 0 ? undefined : { path: ["pages", pageIndex, "nodes", at], scope: page.slug, title: page.title };
   };
   const visibleNodes = page.nodes.filter((n) => !n.hidden);
+  // Product picture row is judged on the stored order, so pinning it keeps the standard size.
+  const stored = { kind: page.kind, nodes: original };
   const pinned = visibleNodes.filter((n) => n.pin?.where === "page").sort((a, b) => a.pin!.priority - b.pin!.priority);
   const rest = visibleNodes.filter((n) => !pinned.includes(n));
   page = { ...page, nodes: rest };
@@ -328,10 +330,10 @@ export function PageContent({ page }: { page: SitePage }) {
     <div className="space-y-6">
       {pinned.map((n, i) => shell(n, (
         <PinnedSlab title={n.pin!.title || page.title} cta={n.pin!.cta ? { label: n.pin!.cta, href: n.pin!.href || `/${page.slug}` } : undefined}>
-          <NodeView node={n} loc={locOf(n)} copyable={copyable} />
+          <NodeView node={n} loc={locOf(n)} copyable={copyable} product={isFaqProductRow(stored, n)} />
         </PinnedSlab>
       ), `pin${i}`))}
-      {nodes.map((n, i) => shell(n, <NodeView node={n} loc={locOf(n)} copyable={copyable} onAddImages={n === lastGallery ? addToGallery : undefined} product={isFaqProductRow(page, n)} />, i))}
+      {nodes.map((n, i) => shell(n, <NodeView node={n} loc={locOf(n)} copyable={copyable} onAddImages={n === lastGallery ? addToGallery : undefined} product={isFaqProductRow(stored, n)} />, i))}
       {ingredients.length > 0 && <IngredientSlab rows={ingredients} locOf={locOf} wrap={shell} />}
       {page.kind === "gallery" && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><AddProductCard /></div>}
       <AddSectionBar page={page} pageIndex={pageIndex} />
