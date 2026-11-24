@@ -16,12 +16,12 @@ import { ReferralAnnouncement, ReferralShortcut } from "@/components/referral/Re
 function Brand() {
   const { logoUrl, SITE_NAME } = useSiteContent();
   return (
-    <Link to="/" className="flex items-center gap-3">
+    <Link to="/" className="flex min-w-0 items-center gap-3">
       <span className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-sidebar-foreground shadow-card">
         {logoUrl && <img src={mediaUrl(logoUrl)} alt="পাইকারিঘর" className="size-9 object-contain" />}
       </span>
-      <span className="leading-tight">
-        <span className="block font-display text-lg font-semibold tracking-tight">{SITE_NAME}</span>
+      <span className="min-w-0 leading-tight">
+        <span className="block break-words font-display text-base font-semibold sm:text-lg">{SITE_NAME}</span>
         <span className="block text-xs text-sidebar-muted">পাইকারিঘর</span>
       </span>
     </Link>
@@ -289,7 +289,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <Menu className="size-5" />
         </button>
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <Brand />
         </div>
         <ReferralShortcut variant="icon" />

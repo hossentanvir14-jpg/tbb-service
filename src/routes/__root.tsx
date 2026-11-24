@@ -92,9 +92,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "PKG Service Portal" },
-      { name: "description", content: "PKG Service Portal — পাইকারিঘর product details, FAQ, SOP and guidelines for the service team." },
-      { property: "og:title", content: "PKG Service Portal" },
+      { title: "Paikarighor Admin Portal" },
+      { name: "description", content: "Paikarighor Admin Portal — পাইকারিঘর product details, FAQ, SOP and guidelines for the service team." },
+      { property: "og:title", content: "Paikarighor Admin Portal" },
       { property: "og:description", content: "পাইকারিঘর product details, FAQ, SOP and guidelines for the service team." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -104,7 +104,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {

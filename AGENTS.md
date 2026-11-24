@@ -31,6 +31,8 @@ use the editor.
 
 ## Project rules
 
+- Legacy CMS branding is normalized only at display time by `src/lib/branding.ts`; custom names/icons remain editable. Why: rebranding preserves stored content and history.
+
 - Courier, bulk-check, delivery-charge and referral-campaign rules: see `src/lib/AGENTS.md`.
 - Public portal content reads published `cms_documents` through `CmsProvider`; original JSON files remain a lossless fallback/import archive and integrity-test baseline. Why: ordinary admin edits publish without deployment while preserving original content.
 - Content is a page → nodes (`row` / `fields` / `table`) → blocks → inline segments model typed in `src/lib/site.ts`; segment tone `c` keeps the original text colour meaning and maps to `--tone-*` tokens; Word-style formatting keys: see `src/components/cms/AGENTS.md`. Why: all original and added pages share the same renderer and copy/search behavior.

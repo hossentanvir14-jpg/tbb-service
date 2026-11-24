@@ -8,6 +8,7 @@ import type { HomeData, SitePage } from "@/lib/site";
 import type { Offer } from "@/lib/push-sell";
 import { normalizeDelivery, type DeliveryConfig } from "@/lib/delivery";
 import { normalizeReferral, type ReferralConfig } from "@/lib/referral";
+import { portalName, portalFavicon } from "@/lib/branding";
 
 export const contentQuery = queryOptions({queryKey:["cms","published"],queryFn:()=>publishedDocuments(),staleTime:15_000,refetchInterval:30_000});
 type Bundle=Record<DocumentKey,Value>;
@@ -34,7 +35,7 @@ export function CmsProvider({children,override,initialDocuments}:{children:React
       else document.documentElement.style.removeProperty(`--${key}`);
     }
     document.documentElement.lang=String(settings.language??"bn");
-    const icon=document.querySelector<HTMLLinkElement>('link[rel="icon"]');if(icon) icon.href=String(settings.favicon??"/favicon.ico");
+    const icon=document.querySelector<HTMLLinkElement>('link[rel="icon"]');if(icon) { icon.href=portalFavicon(settings.favicon); icon.type=icon.href.endsWith(".png")?"image/png":""; }
   },[settings]);
   return <ContentContext.Provider value={bundle}>{children}</ContentContext.Provider>;
 }
@@ -51,7 +52,7 @@ export function useSiteContent(){
   const assets=b.assets as Record<string,{url:string;alt?:string;fit?:string;position?:string}>;
   // Keys name assets entries; uploaded pictures may also be stored as their own address. Empty = deleted.
   const imageUrl=(key:string)=>assets[key]!==undefined?(assets[key]?.url||undefined):(/^(\/|https?:\/\/)/i.test(key)?key:undefined);
-  return {home,pages,getPage:(slug:string)=>pages.find(p=>p.slug===slug),imageUrl,imageMeta:(key:string)=>assets[key],logoUrl:imageUrl(String(settings.logo??"site-logo")),SITE_NAME:String(settings.name),settings};
+  return {home,pages,getPage:(slug:string)=>pages.find(p=>p.slug===slug),imageUrl,imageMeta:(key:string)=>assets[key],logoUrl:imageUrl(String(settings.logo??"site-logo")),SITE_NAME:portalName(settings.name),settings};
 }
 export function usePushSell(){ const b=useCmsBundle();const d=b["push-sell"] as unknown as {title:string;offers:(Offer & {hidden?:boolean})[]};return {...d,offers:d.offers.filter(o=>!o.hidden)}; }
 /** Central delivery config (charges, area lists, HIAN Select police stations, notice). */

@@ -1,5 +1,9 @@
 # Roadmap
 
+## Paikarighor branding
+- [x] Use existing official logo and matching browser icon; update portal and page titles without changing stored content or integrations.
+- [x] Check phone/desktop branding and the reported mobile-hook error: 191 tests pass, preview build OK, no browser errors at 1280/695/375 widths; reported error absent. Platform badge visibility remains a user-controlled project setting.
+
 ## Nuport Order Tracker
 - [x] Inspect existing hook, authentication, roles, server-function infrastructure and official Nuport order lookup documentation; no existing Edge Functions directory or Nuport connection found.
 - [x] Signed-in sidebar tracker (`/nuport-order-tracker`) with per-employee recent searches; Nuport key stored as a secure secret

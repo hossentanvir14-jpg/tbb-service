@@ -1,4 +1,5 @@
 import data from "@/content/site.json";
+import { PORTAL_NAME } from "./branding";
 
 /**
  * All portal content comes from src/content/site.json — a word-for-word capture of the
@@ -72,7 +73,7 @@ export type HomeData = {
 
 const site = data as unknown as { home: HomeData; pages: SitePage[] };
 
-export const SITE_NAME = "PKG Service Portal";
+export const SITE_NAME = PORTAL_NAME;
 export const home = site.home;
 /** Pages in the exact order of the original navigation menu. */
 export const pages = site.pages;
