@@ -110,6 +110,8 @@ export type NuportOrder = {
   shippedAt: string | null;
   deliveredAt: string | null;
   lastUpdated: string | null;
+  /** Nuport's own order details page (opens Nuport, which asks staff to sign in). */
+  nuportUrl: string | null;
 };
 
 type Raw = Record<string, unknown>;
@@ -165,8 +167,44 @@ export function mapNuportOrder(raw: unknown, fallbackInvoice: string): NuportOrd
     shippedAt: str(o["shippedAt"]),
     deliveredAt: str(o["deliveredAt"]),
     lastUpdated: str(o["updatedAt"]),
+    nuportUrl: nuportOrderUrl(o["id"]),
   };
 }
+
+/**
+ * Nuport web app order page. Nuport's own app links each order as /sales-orders/{order id}
+ * (the order's internal id from the API, never the API key).
+ */
+export const NUPORT_APP = "https://app.nuport.io";
+export function nuportOrderUrl(id: unknown): string | null {
+  const s = str(id);
+  return s && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s) ? `${NUPORT_APP}/sales-orders/${s.toLowerCase()}` : null;
+}
+
+/** What a visitor (not signed in) may see: status and delivery progress only — no name, phone, address, products or amounts. */
+export type PublicNuportOrder = Pick<NuportOrder,
+  "invoiceNumber" | "orderNumber" | "orderDate" | "orderStatusCode" | "orderStatus" | "subStatus" | "deliveryStatusCode" | "deliveryStatus" |
+  "courier" | "trackingId" | "trackingUrl" | "shippedAt" | "deliveredAt" | "lastUpdated">;
+export function toPublicOrder(o: NuportOrder): PublicNuportOrder {
+  return {
+    invoiceNumber: o.invoiceNumber, orderNumber: o.orderNumber, orderDate: o.orderDate,
+    orderStatusCode: o.orderStatusCode, orderStatus: o.orderStatus, subStatus: o.subStatus,
+    deliveryStatusCode: o.deliveryStatusCode, deliveryStatus: o.deliveryStatus,
+    courier: o.courier, trackingId: o.trackingId, trackingUrl: o.trackingUrl,
+    shippedAt: o.shippedAt, deliveredAt: o.deliveredAt, lastUpdated: o.lastUpdated,
+  };
+}
+
+/** Visitor verification: the phone typed must be the order's customer phone. */
+export function phoneMatchesOrder(raw: unknown, phone: string): boolean {
+  const dist = obj(obj(raw)?.["distributor"]);
+  return !!phone && normalizePhone(str(dist?.["phone"])) === phone;
+}
+
+/** Visitor limits: per visitor per minute / per hour, and wrong-phone attempts per order per hour. */
+export const PUBLIC_PER_MINUTE = 5;
+export const PUBLIC_PER_HOUR = 20;
+export const PUBLIC_FAILS_PER_ORDER_HOUR = 5;
 
 export const RECENT_LIMIT = 10;
 /** Nuport's largest page size for customer orders. */

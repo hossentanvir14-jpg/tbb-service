@@ -1,7 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { callerIp } from "./bulk-admin.server";
 import {
+  normalizeOrderQuery, normalizePhone, phoneMatchesOrder, PUBLIC_FAILS_PER_ORDER_HOUR, PUBLIC_PER_HOUR, PUBLIC_PER_MINUTE,
+  toPublicOrder, type PublicNuportOrder,
   belongsToCustomer, detectQuery, looksLikePhone, mapNuportOrder, matchesQuery, MAX_PAGES, PAGE_LIMIT, RECENT_LIMIT,
   SEARCHES_PER_MINUTE, sortNewestFirst, summarizeOrders, type CustomerSummary, type NuportOrder,
 } from "./nuport";
@@ -156,4 +159,58 @@ export const deleteNuportSearch = createServerFn({ method: "POST" }).middleware(
     const r = await context.supabase.from("nuport_recent_searches").delete().eq("id", data.id).eq("user_id", context.userId);
     if (r.error) throw new Error("Unable to remove this search");
     return { ok: true };
+  });
+
+// ---------- Public (visitor) order check: order number + matching customer phone, status only ----------
+
+async function hashIp(ip: string, key: string) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(`nuport-public:${ip}`));
+  return Array.from(new Uint8Array(sig), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export type PublicLookupResult = { kind: "order"; order: PublicNuportOrder } | { kind: "no_match" };
+
+const NO_MATCH: PublicLookupResult = { kind: "no_match" };
+
+export const publicNuportLookup = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ order: z.string().max(60), phone: z.string().max(30) }).parse(d))
+  .handler(async ({ data }): Promise<PublicLookupResult> => {
+    const invoice = normalizeOrderQuery(data.order);
+    if (!invoice || normalizePhone(data.order)) throw new Error("Please enter your Invoice Number (PKG-100018612) or Order Number (100018612).");
+    const phone = normalizePhone(data.phone);
+    if (!phone) throw new Error("Please enter the mobile number used for this order, e.g. 01712345678.");
+    const key = apiKey();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const ipHash = await hashIp(callerIp(), key);
+    const minuteAgo = new Date(Date.now() - 60_000).toISOString();
+    const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
+    const [perMin, perHour, orderFails] = await Promise.all([
+      supabaseAdmin.from("nuport_public_lookups").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("looked_up_at", minuteAgo),
+      supabaseAdmin.from("nuport_public_lookups").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("looked_up_at", hourAgo),
+      supabaseAdmin.from("nuport_public_lookups").select("id", { count: "exact", head: true }).eq("invoice", invoice).eq("ok", false).gte("looked_up_at", hourAgo),
+    ]);
+    if (perMin.error || perHour.error || orderFails.error) throw new Error("Order check is unavailable right now. Please try again shortly.");
+    if ((perMin.count ?? 0) >= PUBLIC_PER_MINUTE || (perHour.count ?? 0) >= PUBLIC_PER_HOUR)
+      throw new Error("Too many order checks. Please wait a while and try again.");
+    if ((orderFails.count ?? 0) >= PUBLIC_FAILS_PER_ORDER_HOUR)
+      throw new Error("Too many unsuccessful checks for this order. Please try again in an hour or contact Paikarighor.");
+
+    const log = (ok: boolean) => supabaseAdmin.from("nuport_public_lookups").insert({ ip_hash: ipHash, invoice, ok }).then(({ error }) => {
+      if (error) console.warn("Could not log public lookup", error.message);
+    });
+    const res = await nuportGet(`/orders/${encodeURIComponent(invoice)}`, key).catch((e: Error) => {
+      // Never show staff-facing API key messages to visitors.
+      throw new Error(/key|Super Admin/i.test(e.message) ? "Order check is unavailable right now. Please try again later." : e.message);
+    });
+    if (res.status === 404) { await log(false); return NO_MATCH; }
+    if (!res.ok) {
+      console.error("Nuport public lookup failed", res.status);
+      throw new Error("Couldn't load this order right now. Please try again.");
+    }
+    const raw = await res.json().catch(() => null);
+    // Same answer whether the order is missing or the phone is wrong, so visitors can't probe either.
+    if (!matchesQuery(raw, invoice) || !phoneMatchesOrder(raw, phone)) { await log(false); return NO_MATCH; }
+    await log(true);
+    return { kind: "order", order: toPublicOrder(mapNuportOrder(raw, invoice)) };
   });

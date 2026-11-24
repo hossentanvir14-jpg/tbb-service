@@ -2,13 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { AlertCircle, ChevronDown, ExternalLink, History, Loader2, Lock, PackageSearch, RotateCcw, Search, Trash2, UserRound, X } from "lucide-react";
+import { AlertCircle, ChevronDown, ExternalLink, History, Loader2, Lock, PackageSearch, RotateCcw, Search, ShieldCheck, Trash2, UserRound, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { clearNuportSearches, deleteNuportSearch, lookupNuportOrder, recentNuportSearches, type LookupResult } from "@/lib/nuport.functions";
-import { deliveryTone, detectQuery, looksLikePhone, maskPhone, normalizePhone, orderTone, type NuportOrder, type StatusTone } from "@/lib/nuport";
+import { clearNuportSearches, deleteNuportSearch, lookupNuportOrder, publicNuportLookup, recentNuportSearches, type LookupResult, type PublicLookupResult } from "@/lib/nuport.functions";
+import { deliveryTone, detectQuery, looksLikePhone, maskPhone, normalizeOrderQuery, normalizePhone, orderTone, type NuportOrder, type PublicNuportOrder, type StatusTone } from "@/lib/nuport";
 import { cn } from "@/lib/utils";
 
 export const NUPORT_SECTION_ID = "nuport-order-tracker";
@@ -43,7 +43,7 @@ function Badge({ tone, children }: { tone: StatusTone; children: ReactNode }) {
   return <span className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold", TONE_CLASS[tone])}>{children}</span>;
 }
 
-function StatusBadges({ order }: { order: NuportOrder }) {
+function StatusBadges({ order }: { order: PublicNuportOrder }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       {order.orderStatus && <Badge tone={orderTone(order.orderStatusCode)}>{order.orderStatus}{order.subStatus ? ` · ${order.subStatus}` : ""}</Badge>}
@@ -92,6 +92,15 @@ function OrderDetails({ order }: { order: NuportOrder }) {
   );
 }
 
+function ViewInNuport({ order }: { order: NuportOrder }) {
+  if (!order.nuportUrl) return <p className="text-sm text-muted-foreground">Nuport order page link not available for this order.</p>;
+  return (
+    <Button asChild variant="outline" className="border-primary/40 text-primary">
+      <a href={order.nuportUrl} target="_blank" rel="noopener noreferrer"><ExternalLink className="size-4" /> View Order in Nuport</a>
+    </Button>
+  );
+}
+
 function OrderCard({ order, defaultOpen }: { order: NuportOrder; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(!!defaultOpen);
   return (
@@ -107,7 +116,7 @@ function OrderCard({ order, defaultOpen }: { order: NuportOrder; defaultOpen?: b
         <StatusBadges order={order} />
         <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
       </button>
-      {open && <div className="border-t border-border bg-muted/30 p-4"><OrderDetails order={order} /></div>}
+      {open && <div className="space-y-3 border-t border-border bg-muted/30 p-4"><OrderDetails order={order} /><ViewInNuport order={order} /></div>}
     </li>
   );
 }
@@ -163,19 +172,13 @@ export function NuportTracker() {
       <div className="flex items-start gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary"><PackageSearch className="size-6" /></span>
         <div>
-          <h2 id="nuport-title" className="font-display text-2xl font-bold">Nuport Order Tracker</h2>
-          <p className="text-muted-foreground">Search customer orders and track real-time order status directly from Nuport.</p>
+          <h2 id="nuport-title" className="font-display text-2xl font-bold">Nuport Order Check</h2>
+          <p className="text-muted-foreground">{signedIn === false ? "Check your order status and delivery progress live from Nuport." : "Search customer orders and track real-time order status directly from Nuport."}</p>
         </div>
       </div>
       {signedIn === null ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Loading…</p>
-      ) : signedIn ? <TrackerBody /> : (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-muted/40 p-4">
-          <Lock className="size-5 text-primary" />
-          <p className="flex-1 text-sm">The order tracker is for signed-in Paikarighor employees.</p>
-          <Button asChild size="sm"><Link to="/auth">Sign in</Link></Button>
-        </div>
-      )}
+      ) : signedIn ? <TrackerBody /> : <PublicCheck />}
     </section>
   );
 }
@@ -295,6 +298,96 @@ function TrackerBody() {
           </ul>
         )}
       </div>
+    </div>
+  );
+}
+
+const PUBLIC_FIELDS: [string, (o: PublicNuportOrder) => ReactNode][] = [
+  ["Invoice Number", (o) => o.invoiceNumber],
+  ["Order Number", (o) => o.orderNumber],
+  ["Order Date", (o) => when(o.orderDate)],
+  ["Courier Name", (o) => o.courier],
+  ["Tracking ID", (o) => o.trackingId && (o.trackingUrl
+    ? <a href={o.trackingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline">{o.trackingId}<ExternalLink className="size-3" /></a>
+    : o.trackingId)],
+  ["Order Status", (o) => o.orderStatus && <Badge tone={orderTone(o.orderStatusCode)}>{o.orderStatus}{o.subStatus ? ` · ${o.subStatus}` : ""}</Badge>],
+  ["Delivery Status", (o) => o.deliveryStatus && <Badge tone={deliveryTone(o.deliveryStatusCode)}>{o.deliveryStatus}</Badge>],
+  ["Shipped Date", (o) => when(o.shippedAt)],
+  ["Delivered Date", (o) => when(o.deliveredAt)],
+  ["Last Updated", (o) => when(o.lastUpdated)],
+];
+
+/** Visitors: order number + the order's phone number, status and delivery progress only. */
+function PublicCheck() {
+  const lookupFn = useServerFn(publicNuportLookup);
+  const [order, setOrder] = useState("");
+  const [phone, setPhone] = useState("");
+  const [inputError, setInputError] = useState<string | null>(null);
+  const lookup = useMutation<PublicLookupResult, Error, { order: string; phone: string }>({ mutationFn: (d) => lookupFn({ data: d }) });
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (lookup.isPending) return;
+    if (!normalizeOrderQuery(order) || normalizePhone(order)) return setInputError("Please enter your Invoice Number (PKG-100018612) or Order Number (100018612).");
+    if (!normalizePhone(phone)) return setInputError("Please enter the mobile number used for this order, e.g. 01712345678.");
+    setInputError(null);
+    lookup.mutate({ order, phone });
+  }
+  const reset = () => { setOrder(""); setPhone(""); setInputError(null); lookup.reset(); };
+  const r = lookup.data;
+
+  return (
+    <div className="space-y-4">
+      <form onSubmit={onSubmit} className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <label htmlFor="nuport-public-order" className="text-sm font-medium">Invoice Number or Order Number</label>
+            <Input id="nuport-public-order" value={order} onChange={(e) => setOrder(e.target.value)} placeholder="PKG-100018612 · 100018612" autoComplete="off" maxLength={60} className="h-11 text-base" />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="nuport-public-phone" className="text-sm font-medium">Mobile number used for the order</label>
+            <Input id="nuport-public-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="017XXXXXXXX" inputMode="tel" autoComplete="tel" maxLength={30} className="h-11 text-base" />
+          </div>
+        </div>
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="size-3.5 text-primary" /> We check the mobile number against the order to keep customer details private.</p>
+        <div className="flex gap-2">
+          <Button type="submit" className="h-11 px-6" disabled={lookup.isPending || !order.trim() || !phone.trim()}>
+            {lookup.isPending ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
+            {lookup.isPending ? "Checking…" : "Check Order"}
+          </Button>
+          <Button type="button" variant="outline" className="h-11" onClick={reset} disabled={lookup.isPending || (!order && !phone && !r && !lookup.error)}>
+            <X className="size-4" /> Clear
+          </Button>
+        </div>
+        {inputError && <p className="text-sm text-destructive">{inputError}</p>}
+      </form>
+
+      {lookup.isPending && <div className="flex items-center gap-3 rounded-2xl border border-border p-4 text-muted-foreground"><Loader2 className="size-5 animate-spin text-primary" /> Checking Nuport for the latest status…</div>}
+      {!lookup.isPending && lookup.error && (
+        <div role="alert" className="flex items-start gap-3 rounded-2xl border border-destructive/30 p-4 text-destructive"><AlertCircle className="mt-0.5 size-5 shrink-0" />{lookup.error.message}</div>
+      )}
+      {!lookup.isPending && r?.kind === "no_match" && (
+        <div role="status" className="flex items-start gap-3 rounded-2xl border border-border p-4">
+          <PackageSearch className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+          <p>No order matched this order number and mobile number. Please check both and try again.</p>
+        </div>
+      )}
+      {!lookup.isPending && r?.kind === "order" && (
+        <div aria-live="polite" className="space-y-3 rounded-2xl border border-border bg-muted/30 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-display text-lg font-semibold tracking-tight">{r.order.invoiceNumber}</p>
+            <StatusBadges order={r.order} />
+          </div>
+          <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {PUBLIC_FIELDS.map(([label, get]) => <Field key={label} label={label}>{get(r.order)}</Field>)}
+          </dl>
+        </div>
+      )}
+
+      <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <Lock className="size-4 text-primary" /> Paikarighor employee?
+        <Link to="/auth" className="font-medium text-primary underline-offset-4 hover:underline">Sign in</Link> for full order details and phone search.
+      </p>
     </div>
   );
 }

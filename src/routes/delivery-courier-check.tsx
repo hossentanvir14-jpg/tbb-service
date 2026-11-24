@@ -13,7 +13,7 @@ export const Route = createFileRoute("/delivery-courier-check")({
   head: () => ({
     meta: [
       { title: `${label} — ${SITE_NAME}` },
-      { name: "description", content: "ঠিকানা দিয়ে দেখুন অর্ডারটি Hian Courier না Pathao-তে যাবে, Excel/CSV ফাইলে সব অর্ডার একসাথে যাচাই করুন, আর Nuport-এ অর্ডার ট্র্যাক করুন।" },
+      { name: "description", content: "ঠিকানা দিয়ে দেখুন অর্ডারটি Hian Courier না Pathao-তে যাবে, Excel/CSV ফাইলে সব অর্ডার একসাথে যাচাই করুন, আর Nuport-এ অর্ডারের অবস্থা দেখুন।" },
       { property: "og:title", content: `${label} — ${SITE_NAME}` },
       { property: "og:description", content: "Courier Zone Checker — Hian or Pathao, একক যাচাই ও Admin-দের জন্য বাল্ক যাচাই।" },
       { property: "og:type", content: "website" },
@@ -47,11 +47,11 @@ function CourierCheckPage() {
         <div className="rounded-2xl border border-border bg-card p-5 shadow-card md:p-7">
           <CourierZoneChecker />
         </div>
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-card md:p-7">
-          <BulkAdminGate />
-        </div>
         <div className="rounded-2xl border border-primary/20 bg-card p-5 shadow-card md:p-7">
           <NuportTracker />
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-card md:p-7">
+          <BulkAdminGate />
         </div>
       </div>
     </article>

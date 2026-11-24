@@ -324,6 +324,30 @@ export type Database = {
           },
         ]
       }
+      nuport_public_lookups: {
+        Row: {
+          id: string
+          invoice: string
+          ip_hash: string
+          looked_up_at: string
+          ok: boolean
+        }
+        Insert: {
+          id?: string
+          invoice: string
+          ip_hash: string
+          looked_up_at?: string
+          ok?: boolean
+        }
+        Update: {
+          id?: string
+          invoice?: string
+          ip_hash?: string
+          looked_up_at?: string
+          ok?: boolean
+        }
+        Relationships: []
+      }
       nuport_recent_searches: {
         Row: {
           found: boolean
