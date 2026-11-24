@@ -1,4 +1,4 @@
-export const PORTAL_FAVICON = "/favicon.png?v=5";
+export const PORTAL_FAVICON = "/favicon.png?v=6";
 
 /** Legacy stored favicon addresses show the PKG logo icon at display time without rewriting CMS history. */
 export function portalFavicon(url?: string) {
