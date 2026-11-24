@@ -324,6 +324,33 @@ export type Database = {
           },
         ]
       }
+      nuport_recent_searches: {
+        Row: {
+          found: boolean
+          id: string
+          query: string
+          searched_at: string
+          status: string | null
+          user_id: string
+        }
+        Insert: {
+          found?: boolean
+          id?: string
+          query: string
+          searched_at?: string
+          status?: string | null
+          user_id?: string
+        }
+        Update: {
+          found?: boolean
+          id?: string
+          query?: string
+          searched_at?: string
+          status?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null

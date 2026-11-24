@@ -78,6 +78,13 @@
       "when": 1795436708435,
       "tag": "0010_cms_page_management",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795495860730,
+      "tag": "0011_nuport_recent_searches",
+      "breakpoints": true
     }
   ]
 }

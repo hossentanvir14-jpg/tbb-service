@@ -1,7 +1,7 @@
 import { mediaUrl } from "@/lib/media-url";
 import { menuOrder } from "@/lib/images";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, Home, Menu, PackageCheck, PanelLeftClose, PanelLeftOpen, Search, Stethoscope, Tags, Truck } from "lucide-react";
+import { ArrowLeft, Home, Menu, PackageCheck, PackageSearch, PanelLeftClose, PanelLeftOpen, Search, Stethoscope, Tags, Truck } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -28,7 +28,7 @@ function Brand() {
   );
 }
 
-function NavList({ onNavigate }: { onNavigate?: () => void }) {
+function NavList({ onNavigate, signedIn }: { onNavigate?: () => void; signedIn?: boolean }) {
   const { home, pages } = useSiteContent();
   const delivery = useDelivery();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -98,6 +98,16 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
           <Tags className={cn("size-3.5 shrink-0", pathname === "/push-sell-offer-campaign" ? "" : "text-sidebar-muted")} />
           <span>{home.pushSellCampaign.label}</span>
         </Link>
+        {signedIn && (
+          <Link
+            to="/nuport-order-tracker"
+            onClick={onNavigate}
+            className={cn(item, pathname === "/nuport-order-tracker" ? on : idle)}
+          >
+            <PackageSearch className={cn("size-3.5 shrink-0", pathname === "/nuport-order-tracker" ? "" : "text-sidebar-muted")} />
+            <span>Nuport Order Tracker</span>
+          </Link>
+        )}
       </div>
     </nav>
   );
@@ -164,6 +174,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   // Starts collapsed: that is the state for anyone with no saved preference yet.
   const [collapsed, setCollapsed] = useState(true);
+  const [signedIn, setSignedIn] = useState(false);
   // undefined = not loaded yet, null = not signed in.
   const userRef = useRef<string | null | undefined>(undefined);
 
@@ -186,6 +197,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       const uid = session?.user.id ?? null;
+      setSignedIn(!!uid);
       // Run outside the auth callback so the profile query can't block the auth client.
       if (uid !== userRef.current) setTimeout(() => void load(uid), 0);
     });
@@ -250,7 +262,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SearchTrigger onClick={() => setSearchOpen(true)} />
         </div>
         <div className="scrollbar-thin flex-1 overflow-y-auto px-3 py-4">
-          <NavList />
+          <NavList signedIn={signedIn} />
         </div>
       </aside>
 
@@ -309,7 +321,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="mb-4 pe-8">
             <Brand />
           </div>
-          <NavList onNavigate={() => setMenuOpen(false)} />
+          <NavList signedIn={signedIn} onNavigate={() => setMenuOpen(false)} />
         </SheetContent>
       </Sheet>
 
