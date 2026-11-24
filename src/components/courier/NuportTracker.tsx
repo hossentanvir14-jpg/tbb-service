@@ -216,7 +216,13 @@ function TrackerBody() {
   const r = lookup.data;
 
   if (accessError) {
-    return <div role="alert" className="flex items-start gap-3 rounded-2xl border border-destructive/30 p-4 text-destructive"><AlertCircle className="mt-0.5 size-5 shrink-0" />{accessError}</div>;
+    // Signed in without an active portal role: same safe visitor check as everyone else.
+    return (
+      <div className="space-y-4">
+        <div role="alert" className="flex items-start gap-3 rounded-2xl border border-destructive/30 p-4 text-destructive"><AlertCircle className="mt-0.5 size-5 shrink-0" />{accessError} You can still check an order with its mobile number below.</div>
+        <PublicCheck />
+      </div>
+    );
   }
 
   return (
