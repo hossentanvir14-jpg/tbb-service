@@ -131,3 +131,8 @@
 - [x] Tracker moved into Delivery Partner Check page, separate menu item removed, old link redirects
 - [x] One search box: invoice, order number, phone (all BD formats) with full paged order history, summary, expandable details, status badges
 - [x] Per-item history removal, rate limit, tests and real-data browser check
+
+## Delivery Partner Check order + public Nuport check
+- [x] Section order: Delivery Partner Check → Nuport Order Check → Bulk Verification
+- [x] Visitor order check (order number + matching phone, status only, rate-limited)
+- [x] View Order in Nuport button for employees
