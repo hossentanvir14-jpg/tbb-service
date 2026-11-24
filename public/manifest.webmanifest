@@ -1,6 +1,6 @@
 {
-  "name": "Paikarighor Admin Portal",
-  "short_name": "Paikarighor",
+  "name": "PKG Service Portal",
+  "short_name": "PKG Service Portal",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

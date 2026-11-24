@@ -92,9 +92,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Paikarighor Admin Portal" },
-      { name: "description", content: "Paikarighor Admin Portal — পাইকারিঘর product details, FAQ, SOP and guidelines for the service team." },
-      { property: "og:title", content: "Paikarighor Admin Portal" },
+      { title: "PKG Service Portal" },
+      { name: "description", content: "PKG Service Portal — পাইকারিঘর product details, FAQ, SOP and guidelines for the service team." },
+      { property: "og:title", content: "PKG Service Portal" },
       { property: "og:description", content: "পাইকারিঘর product details, FAQ, SOP and guidelines for the service team." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

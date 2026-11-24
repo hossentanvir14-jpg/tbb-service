@@ -1,7 +1,7 @@
 # Roadmap
 
 ## Paikarighor branding
-- [x] Use existing official logo and matching browser icon; update portal and page titles without changing stored content or integrations.
+- [x] Browser tab icon = PKG logo. Renaming to "Paikarighor Admin Portal" was undone at user request: original "PKG Service Portal" name, titles, header and logos restored.
 - [x] Check phone/desktop branding and the reported mobile-hook error: 191 tests pass, preview build OK, no browser errors at 1280/695/375 widths; reported error absent. Platform badge visibility remains a user-controlled project setting.
 
 ## Nuport Order Tracker

@@ -1,12 +1,11 @@
-import { PortalLogo } from "@/components/portal/PortalLogo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/accept-invite")({
-  head: () => ({ meta: [{ title: "Accept invitation — Paikarighor Admin Portal" }, { name: "description", content: "Verify your Gmail and create your password to join the Paikarighor Admin Portal admin team." }, { property: "og:title", content: "Accept invitation — Paikarighor Admin Portal" }, { property: "og:description", content: "Join the Paikarighor Admin Portal admin team." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Accept invitation — PKG Service Portal" }, { name: "description", content: "Verify your Gmail and create your password to join the PKG Service Portal admin team." }, { property: "og:title", content: "Accept invitation — PKG Service Portal" }, { property: "og:description", content: "Join the PKG Service Portal admin team." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: AcceptInvite,
 });
 
@@ -33,8 +32,8 @@ function AcceptInvite() {
     setBusy(false); await navigate({ to: "/admin", replace: true });
   }
   return <main className="flex min-h-screen items-center justify-center bg-background px-5 py-12"><div className="w-full max-w-md">
-    <Link to="/" className="text-sm font-medium text-primary">← Paikarighor Admin Portal</Link>
-    <PortalLogo className="mt-6" />
+    <Link to="/" className="text-sm font-medium text-primary">← PKG Service Portal</Link>
+    <ShieldCheck className="mt-8 size-9 text-primary" />
     <h1 className="mt-4 text-3xl font-semibold">Accept your invitation</h1>
     {email ? <form onSubmit={submit} className="mt-8 space-y-4">
       <p className="text-sm text-muted-foreground">Your Gmail <b className="break-all text-foreground">{email}</b> is verified. Create your own password to activate your account.</p>

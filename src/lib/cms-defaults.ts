@@ -4,7 +4,6 @@ import consultancy from "@/content/acne-consultancy.json";
 import delivery from "@/content/delivery-config.json";
 import referral from "@/content/referral-campaign.json";
 import type { DocumentKey, Value } from "./cms-model";
-import { PORTAL_NAME, PORTAL_FAVICON } from "./branding";
 const modules = import.meta.glob<{url:string}>("../assets/site/*.asset.json",{eager:true,import:"default"});
 const assets: Record<string,Value> = {};
 for(const [path,asset] of Object.entries(modules)) {
@@ -18,5 +17,5 @@ export const defaults: Record<DocumentKey,Value> = {
   delivery:delivery as unknown as Value,
   referral:referral as unknown as Value,
   assets,
-  settings:{name:PORTAL_NAME,language:"bn",logo:"site-logo",hero:"",favicon:PORTAL_FAVICON,description:`${PORTAL_NAME} — পাইকারিঘর product details, FAQ, SOP and guidelines for the service team.`,footer:"",brandColors:{},socialLinks:[]},
+  settings:{name:"PKG Service Portal",language:"bn",logo:"site-logo",hero:"",favicon:"/favicon.ico",description:"PKG Service Portal — পাইকারিঘর product details, FAQ, SOP and guidelines for the service team.",footer:"",brandColors:{},socialLinks:[]},
 };

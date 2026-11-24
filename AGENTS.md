@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 
-- Legacy CMS branding is normalized only at display time by `src/lib/branding.ts`; custom names/icons remain editable. Why: rebranding preserves stored content and history.
+- A legacy stored favicon address is mapped to the PKG logo icon only at display time by `src/lib/branding.ts`; site name and custom icons stay as stored. Why: preserves stored content and history.
 
 - Courier, bulk-check, delivery-charge and referral-campaign rules: see `src/lib/AGENTS.md`.
 - Public portal content reads published `cms_documents` through `CmsProvider`; original JSON files remain a lossless fallback/import archive and integrity-test baseline. Why: ordinary admin edits publish without deployment while preserving original content.
