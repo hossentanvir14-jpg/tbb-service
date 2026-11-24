@@ -1,4 +1,4 @@
-/** Nuport order lookup helpers shared by the server function, the tracker page and tests. */
+/** Nuport order lookup helpers shared by the server function, the tracker section and tests. */
 
 /** Nuport looks orders up by their exact invoice number, e.g. "PKG-100018612". */
 export const INVOICE_PREFIX = "PKG-";
@@ -17,23 +17,95 @@ export function normalizeOrderQuery(input: string): string | null {
   return /^[A-Z0-9][A-Z0-9-]{0,39}$/.test(s) ? s : null;
 }
 
+/**
+ * Bangladesh mobile number in local form "01XXXXXXXXX".
+ * Accepts 017XXXXXXXX, +88017XXXXXXXX, 88017XXXXXXXX, with spaces, dashes or brackets.
+ */
+export function normalizePhone(input: string | null | undefined): string | null {
+  if (!input) return null;
+  const s = input.trim().replace(/[\s\-().]/g, "");
+  const m = /^(?:\+?88)?(01[3-9]\d{8})$/.exec(s);
+  return m ? m[1]! : null;
+}
+
+/** Looks like a phone number attempt (so a wrong one gets a phone-specific message). */
+export function looksLikePhone(input: string): boolean {
+  const s = input.trim().replace(/[\s\-().]/g, "");
+  return /^\+/.test(s) || /^(?:880|0)1\d*$/.test(s);
+}
+
+export type NuportQuery = { kind: "invoice"; invoice: string } | { kind: "phone"; phone: string };
+
+/** Works out from one input whether the employee typed a phone number or an invoice / order number. */
+export function detectQuery(input: string): NuportQuery | null {
+  const phone = normalizePhone(input);
+  if (phone) return { kind: "phone", phone };
+  if (looksLikePhone(input)) return null;
+  const invoice = normalizeOrderQuery(input);
+  return invoice ? { kind: "invoice", invoice } : null;
+}
+
+/** "01712345678" → "01712•••678" for lists where the full number isn't needed. */
+export function maskPhone(phone: string): string {
+  return phone.length === 11 ? `${phone.slice(0, 5)}•••${phone.slice(8)}` : phone;
+}
+
 /** "PAYMENT_DUE" → "Payment Due". */
 export function statusLabel(value: string | null | undefined): string | null {
   if (!value) return null;
   return value.toLowerCase().split(/[_\s]+/).filter(Boolean).map((w) => w[0]!.toUpperCase() + w.slice(1)).join(" ");
 }
 
+/** Badge colour groups. "other" = a Nuport value we don't recognise; it keeps Nuport's own wording in a neutral badge. */
+export type StatusTone = "pending" | "processing" | "ready" | "transit" | "delivered" | "cancelled" | "returned" | "failed" | "other";
+
+const ORDER_TONES: Record<string, StatusTone> = {
+  REQUESTED: "pending", PENDING: "pending", ON_HOLD: "pending", FLAGGED: "pending", DRAFT: "pending",
+  APPROVED: "processing", PROCESSING: "processing", PROCESSED: "processing", PRINTED: "processing",
+  READY_TO_SHIP: "ready", READY_FOR_DELIVERY: "ready",
+  SHIPPED: "transit", IN_TRANSIT: "transit",
+  COMPLETED: "delivered", DELIVERED: "delivered",
+  CANCELLED: "cancelled", CANCELED: "cancelled",
+  RETURNED: "returned", PENDING_RETURN: "returned", PENDING_RETURNED: "returned", PARTIALLY_RETURNED: "returned",
+  DAMAGED: "failed", LOST: "failed", FAILED: "failed", FAILED_DELIVERY: "failed",
+};
+const DELIVERY_TONES: Record<string, StatusTone> = {
+  pending: "pending", on_hold: "pending", pickup_pending: "pending",
+  assigned_for_delivery: "ready", ready_for_delivery: "ready",
+  picked_up: "transit", in_transit: "transit", received_at_last_mile_hub: "transit", exchange: "transit",
+  delivered: "delivered", partial_delivery: "delivered",
+  cancelled: "cancelled",
+  returned: "returned", return: "returned", returning: "returned", pending_return: "returned",
+  failed: "failed", failed_delivery: "failed", lost: "failed", damaged: "failed",
+};
+export function orderTone(raw: string | null | undefined): StatusTone {
+  return (raw && ORDER_TONES[raw.toUpperCase()]) || "other";
+}
+export function deliveryTone(raw: string | null | undefined): StatusTone {
+  return (raw && DELIVERY_TONES[raw.toLowerCase()]) || "other";
+}
+
+export type NuportProduct = { name: string; quantity: string | null; price: string | null };
+
 export type NuportOrder = {
   invoiceNumber: string;
+  orderNumber: string | null;
   customerName: string | null;
+  customerPhone: string | null;
+  address: string | null;
+  products: NuportProduct[];
   courier: string | null;
   trackingId: string | null;
   trackingUrl: string | null;
+  /** Nuport's raw codes, kept so the badge colour is decided by the real value. */
+  orderStatusCode: string | null;
+  deliveryStatusCode: string | null;
   orderStatus: string | null;
   subStatus: string | null;
   deliveryStatus: string | null;
   totalAmount: string | null;
   dueAmount: string | null;
+  deliveryCharge: string | null;
   orderDate: string | null;
   shippedAt: string | null;
   deliveredAt: string | null;
@@ -48,20 +120,47 @@ const safeUrl = (v: unknown) => {
   return s && /^https?:\/\//i.test(s) ? s : null;
 };
 
+function addressOf(o: Raw): string | null {
+  const loc = obj(o["location"]);
+  if (!loc) return null;
+  const parts = [str(loc["address"]) ?? str(loc["label"]), str(loc["thana"]), str(loc["district"])].filter((p): p is string => !!p);
+  const out: string[] = [];
+  for (const p of parts) if (!out.some((x) => x.toLowerCase().includes(p.toLowerCase()))) out.push(p);
+  return out.length ? out.join(", ") : null;
+}
+
+function productsOf(o: Raw): NuportProduct[] {
+  const items = Array.isArray(o["salesOrderItems"]) ? (o["salesOrderItems"] as unknown[]) : [];
+  return items.flatMap((it) => {
+    const i = obj(it);
+    const name = str(obj(i?.["product"])?.["name"]);
+    return i && name ? [{ name, quantity: str(i["quantity"]), price: str(i["price"]) }] : [];
+  });
+}
+
 /** Picks only the fields the tracker shows; everything else from Nuport stays on the server. */
 export function mapNuportOrder(raw: unknown, fallbackInvoice: string): NuportOrder {
   const o = obj(raw) ?? {};
+  const dist = obj(o["distributor"]);
+  const rawPhone = str(dist?.["phone"]);
   return {
     invoiceNumber: str(o["internalId"]) ?? fallbackInvoice,
-    customerName: str(obj(o["distributor"])?.["name"]),
+    orderNumber: str(o["shortId"]),
+    customerName: str(dist?.["name"]),
+    customerPhone: normalizePhone(rawPhone) ?? rawPhone,
+    address: addressOf(o),
+    products: productsOf(o),
     courier: str(obj(o["deliveryPartner"])?.["name"]),
     trackingId: str(o["deliveryTrackingId"]) ?? str(o["deliveryConsignment"]) ?? str(o["deliveryOrderId"]),
     trackingUrl: safeUrl(o["deliveryTrackingUrl"]),
+    orderStatusCode: str(o["status"]),
+    deliveryStatusCode: str(o["deliveryStatus"]),
     orderStatus: statusLabel(str(o["status"])),
     subStatus: statusLabel(str(o["subStatus"])),
     deliveryStatus: statusLabel(str(o["deliveryStatus"])),
     totalAmount: str(o["totalAmount"]),
     dueAmount: str(o["totalDueAmount"]),
+    deliveryCharge: str(o["deliveryCharge"]),
     orderDate: str(o["orderDate"]) ?? str(o["createdAt"]),
     shippedAt: str(o["shippedAt"]),
     deliveredAt: str(o["deliveredAt"]),
@@ -70,6 +169,12 @@ export function mapNuportOrder(raw: unknown, fallbackInvoice: string): NuportOrd
 }
 
 export const RECENT_LIMIT = 10;
+/** Nuport's largest page size for customer orders. */
+export const PAGE_LIMIT = 100;
+/** Safety cap on pages fetched for one phone search (PAGE_LIMIT × MAX_PAGES orders). */
+export const MAX_PAGES = 20;
+/** Searches allowed per employee per minute. */
+export const SEARCHES_PER_MINUTE = 10;
 
 /** True when Nuport's order is the one searched: invoice number (internalId) or numeric order number (shortId) must match. */
 export function matchesQuery(raw: unknown, invoice: string): boolean {
@@ -78,4 +183,37 @@ export function matchesQuery(raw: unknown, invoice: string): boolean {
   const id = str(o["internalId"])?.toUpperCase();
   const digits = /^PKG-(\d+)$/.exec(invoice)?.[1];
   return id === invoice || (!!digits && str(o["shortId"]) === digits);
+}
+
+/** True when an order from a customer listing really belongs to that customer (same customer record, or same phone when no record id). */
+export function belongsToCustomer(raw: unknown, customerId: string | null, phone: string): boolean {
+  const o = obj(raw);
+  if (!o) return false;
+  const dist = obj(o["distributor"]);
+  const distId = str(o["distributorId"]) ?? str(dist?.["id"]);
+  if (customerId) return distId === customerId;
+  return normalizePhone(str(dist?.["phone"])) === phone;
+}
+
+const time = (iso: string | null) => (iso ? new Date(iso).getTime() || 0 : 0);
+/** Newest order first. */
+export function sortNewestFirst(orders: NuportOrder[]): NuportOrder[] {
+  return [...orders].sort((a, b) => time(b.orderDate) - time(a.orderDate));
+}
+
+export type CustomerSummary = { total: number; delivered: number; processing: number; pending: number; cancelled: number; returned: number; other: number };
+
+/** Counts orders by their Nuport order status. Processing includes approved, ready and in-transit orders; failed/unknown go to "other". */
+export function summarizeOrders(orders: NuportOrder[]): CustomerSummary {
+  const s: CustomerSummary = { total: orders.length, delivered: 0, processing: 0, pending: 0, cancelled: 0, returned: 0, other: 0 };
+  for (const o of orders) {
+    const t = orderTone(o.orderStatusCode);
+    if (t === "delivered") s.delivered++;
+    else if (t === "processing" || t === "ready" || t === "transit") s.processing++;
+    else if (t === "pending") s.pending++;
+    else if (t === "cancelled") s.cancelled++;
+    else if (t === "returned") s.returned++;
+    else s.other++;
+  }
+  return s;
 }

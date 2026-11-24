@@ -1,7 +1,7 @@
 import { mediaUrl } from "@/lib/media-url";
 import { menuOrder } from "@/lib/images";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, Home, Menu, PackageCheck, PackageSearch, PanelLeftClose, PanelLeftOpen, Search, Stethoscope, Tags, Truck } from "lucide-react";
+import { ArrowLeft, Home, Menu, PackageCheck, PanelLeftClose, PanelLeftOpen, Search, Stethoscope, Tags, Truck } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -82,16 +82,6 @@ function NavList({ onNavigate, signedIn }: { onNavigate?: () => void; signedIn?:
           <Truck className={cn("size-3.5 shrink-0", pathname === "/delivery-courier-check" ? "" : "text-sidebar-muted")} />
           <span>{home.courierCheck.label}</span>
         </Link>
-        {signedIn && (
-          <Link
-            to="/nuport-order-tracker"
-            onClick={onNavigate}
-            className={cn(item, pathname === "/nuport-order-tracker" ? on : idle)}
-          >
-            <PackageSearch className={cn("size-3.5 shrink-0", pathname === "/nuport-order-tracker" ? "" : "text-sidebar-muted")} />
-            <span>Nuport Order Tracker</span>
-          </Link>
-        )}
         <Link
           to="/delivery-charges"
           onClick={onNavigate}

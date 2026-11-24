@@ -17,13 +17,13 @@ import { Route as AcneFreeConsultancyRouteImport } from './routes/acne-free-cons
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DeliveryChargesRouteImport } from './routes/delivery-charges'
 import { Route as DeliveryCourierCheckRouteImport } from './routes/delivery-courier-check'
+import { Route as NuportOrderTrackerRouteImport } from './routes/nuport-order-tracker'
 import { Route as PushSellOfferCampaignRouteImport } from './routes/push-sell-offer-campaign'
 import { Route as PushSellOffersRouteImport } from './routes/push-sell-offers'
 import { Route as ReferralCampaignRouteImport } from './routes/referral-campaign'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SpecialOfferCampaignRouteImport } from './routes/special-offer-campaign'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
-import { Route as AuthenticatedNuportOrderTrackerRouteImport } from './routes/_authenticated/nuport-order-tracker'
 import { Route as ApiPublicCmsMediaPathRouteImport } from './routes/api/public/cms-media/$path'
 
 const IndexRoute = IndexRouteImport.update({
@@ -65,6 +65,11 @@ const DeliveryCourierCheckRoute = DeliveryCourierCheckRouteImport.update({
   path: '/delivery-courier-check',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NuportOrderTrackerRoute = NuportOrderTrackerRouteImport.update({
+  id: '/nuport-order-tracker',
+  path: '/nuport-order-tracker',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PushSellOfferCampaignRoute = PushSellOfferCampaignRouteImport.update({
   id: '/push-sell-offer-campaign',
   path: '/push-sell-offer-campaign',
@@ -95,12 +100,6 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedNuportOrderTrackerRoute =
-  AuthenticatedNuportOrderTrackerRouteImport.update({
-    id: '/nuport-order-tracker',
-    path: '/nuport-order-tracker',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const ApiPublicCmsMediaPathRoute = ApiPublicCmsMediaPathRouteImport.update({
   id: '/api/public/cms-media/$path',
   path: '/api/public/cms-media/$path',
@@ -115,13 +114,13 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/delivery-charges': typeof DeliveryChargesRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
+  '/nuport-order-tracker': typeof NuportOrderTrackerRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
   '/push-sell-offers': typeof PushSellOffersRoute
   '/referral-campaign': typeof ReferralCampaignRoute
   '/reset-password': typeof ResetPasswordRoute
   '/special-offer-campaign': typeof SpecialOfferCampaignRoute
   '/admin': typeof AuthenticatedAdminRoute
-  '/nuport-order-tracker': typeof AuthenticatedNuportOrderTrackerRoute
   '/api/public/cms-media/$path': typeof ApiPublicCmsMediaPathRoute
 }
 export interface FileRoutesByTo {
@@ -132,13 +131,13 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/delivery-charges': typeof DeliveryChargesRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
+  '/nuport-order-tracker': typeof NuportOrderTrackerRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
   '/push-sell-offers': typeof PushSellOffersRoute
   '/referral-campaign': typeof ReferralCampaignRoute
   '/reset-password': typeof ResetPasswordRoute
   '/special-offer-campaign': typeof SpecialOfferCampaignRoute
   '/admin': typeof AuthenticatedAdminRoute
-  '/nuport-order-tracker': typeof AuthenticatedNuportOrderTrackerRoute
   '/api/public/cms-media/$path': typeof ApiPublicCmsMediaPathRoute
 }
 export interface FileRoutesById {
@@ -151,13 +150,13 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/delivery-charges': typeof DeliveryChargesRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
+  '/nuport-order-tracker': typeof NuportOrderTrackerRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
   '/push-sell-offers': typeof PushSellOffersRoute
   '/referral-campaign': typeof ReferralCampaignRoute
   '/reset-password': typeof ResetPasswordRoute
   '/special-offer-campaign': typeof SpecialOfferCampaignRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
-  '/_authenticated/nuport-order-tracker': typeof AuthenticatedNuportOrderTrackerRoute
   '/api/public/cms-media/$path': typeof ApiPublicCmsMediaPathRoute
 }
 export interface FileRouteTypes {
@@ -170,13 +169,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/delivery-charges'
     | '/delivery-courier-check'
+    | '/nuport-order-tracker'
     | '/push-sell-offer-campaign'
     | '/push-sell-offers'
     | '/referral-campaign'
     | '/reset-password'
     | '/special-offer-campaign'
     | '/admin'
-    | '/nuport-order-tracker'
     | '/api/public/cms-media/$path'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -187,13 +186,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/delivery-charges'
     | '/delivery-courier-check'
+    | '/nuport-order-tracker'
     | '/push-sell-offer-campaign'
     | '/push-sell-offers'
     | '/referral-campaign'
     | '/reset-password'
     | '/special-offer-campaign'
     | '/admin'
-    | '/nuport-order-tracker'
     | '/api/public/cms-media/$path'
   id:
     | '__root__'
@@ -205,13 +204,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/delivery-charges'
     | '/delivery-courier-check'
+    | '/nuport-order-tracker'
     | '/push-sell-offer-campaign'
     | '/push-sell-offers'
     | '/referral-campaign'
     | '/reset-password'
     | '/special-offer-campaign'
     | '/_authenticated/admin'
-    | '/_authenticated/nuport-order-tracker'
     | '/api/public/cms-media/$path'
   fileRoutesById: FileRoutesById
 }
@@ -224,6 +223,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   DeliveryChargesRoute: typeof DeliveryChargesRoute
   DeliveryCourierCheckRoute: typeof DeliveryCourierCheckRoute
+  NuportOrderTrackerRoute: typeof NuportOrderTrackerRoute
   PushSellOfferCampaignRoute: typeof PushSellOfferCampaignRoute
   PushSellOffersRoute: typeof PushSellOffersRoute
   ReferralCampaignRoute: typeof ReferralCampaignRoute
@@ -290,6 +290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DeliveryCourierCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nuport-order-tracker': {
+      id: '/nuport-order-tracker'
+      path: '/nuport-order-tracker'
+      fullPath: '/nuport-order-tracker'
+      preLoaderRoute: typeof NuportOrderTrackerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/push-sell-offer-campaign': {
       id: '/push-sell-offer-campaign'
       path: '/push-sell-offer-campaign'
@@ -332,13 +339,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/nuport-order-tracker': {
-      id: '/_authenticated/nuport-order-tracker'
-      path: '/nuport-order-tracker'
-      fullPath: '/nuport-order-tracker'
-      preLoaderRoute: typeof AuthenticatedNuportOrderTrackerRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/api/public/cms-media/$path': {
       id: '/api/public/cms-media/$path'
       path: '/api/public/cms-media/$path'
@@ -351,12 +351,10 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
-  AuthenticatedNuportOrderTrackerRoute: typeof AuthenticatedNuportOrderTrackerRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
-  AuthenticatedNuportOrderTrackerRoute: AuthenticatedNuportOrderTrackerRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -371,6 +369,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   DeliveryChargesRoute: DeliveryChargesRoute,
   DeliveryCourierCheckRoute: DeliveryCourierCheckRoute,
+  NuportOrderTrackerRoute: NuportOrderTrackerRoute,
   PushSellOfferCampaignRoute: PushSellOfferCampaignRoute,
   PushSellOffersRoute: PushSellOffersRoute,
   ReferralCampaignRoute: ReferralCampaignRoute,

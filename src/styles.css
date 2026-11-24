@@ -71,6 +71,8 @@
   --color-tone-blue: var(--tone-blue);
   --color-tone-violet: var(--tone-violet);
   --color-tone-maroon: var(--tone-maroon);
+  --color-tone-amber: var(--tone-amber);
+  --color-tone-orange: var(--tone-orange);
   --color-surface-green: var(--surface-green);
   --shadow-card: var(--shadow-card);
   --shadow-lift: var(--shadow-lift);
@@ -126,6 +128,9 @@
   --tone-blue: oklch(0.48 0.16 258);
   --tone-violet: oklch(0.5 0.18 300);
   --tone-maroon: oklch(0.4 0.11 5);
+  /* Order status badges: pending (amber) and returned (orange). */
+  --tone-amber: oklch(0.62 0.14 78);
+  --tone-orange: oklch(0.62 0.17 50);
 
   /* Soft sage surface for the homepage category and portal link cards. */
   --surface-green: #eaf3ec;
