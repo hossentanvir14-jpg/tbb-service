@@ -1,5 +1,10 @@
 # Roadmap
 
+## Nuport Order Tracker
+- [x] Inspect existing hook, authentication, roles, server-function infrastructure and official Nuport order lookup documentation; no existing Edge Functions directory or Nuport connection found.
+- [ ] Add authenticated sidebar tracker and per-employee recent searches — blocked: Nuport API credential setup must be confirmed before implementation, as requested in the brief.
+- [ ] Verify real invoice lookup and available customer/courier/status fields — blocked: requires Nuport credential and a valid test invoice; internal Order ID lookup support still needs confirmation.
+
 ## Centralized CMS
 - [x] Connect Cloud and import 32 original pages, independent campaign/consultancy documents and original image references
 - [x] Secure sign-in, profiles, separate roles and access controls; authenticated editing/publishing verified with a temporary account (removed)
