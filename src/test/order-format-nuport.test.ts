@@ -1,43 +1,50 @@
 import { describe, expect, it } from "vitest";
 import { formatOrder, parsedFromNuport } from "@/lib/order-format";
 
+const item = (name: string, sku: string, price: string, quantity = 1) => ({ quantity, price, discountAmount: "0", product: { name, sku } });
 const raw = (over: Record<string, unknown> = {}) => ({
-  shortId: "100018612", internalId: "PKG-100018612", deliveryCharge: 0, discountAmount: 179,
+  shortId: 100018612, internalId: "PKG-100018612", deliveryCharge: "0", discountAmount: "179",
+  distributorAdvancePayment: "0", totalAmount: "1011", totalDueAmount: "1011",
   distributor: { name: "test customer", phone: "+8801712345678" },
   location: { address: "House 5, Road 2, Mirpur", thana: "Mirpur", district: "Dhaka" },
   salesOrderItems: [
-    { quantity: 1, discountAmount: "0", product: { name: "Gift Facepack", sku: "FACEP100GM" } },
-    { quantity: 1, discountAmount: "0", product: { name: "সিক্রেট হেয়ারঅয়েল - 100 ml", sku: "HO-100ML" } },
-    { quantity: 2, discountAmount: "0", product: { name: "সিক্রেট হেয়ারপ্যাক", sku: "HAIRPACK" } },
+    item("Gift Facepack", "FACEP100GM", "0"),
+    item("সিক্রেট হেয়ারঅয়েল - 100 ml", "HO-100ML", "800"),
+    item("সিক্রেট হেয়ারপ্যাক", "HAIRPACK", "390"),
   ],
   ...over,
 });
 
-describe("Nuport order -> formatter", () => {
-  it("uses Nuport fields, excludes gifts from the price and applies the discount", () => {
+describe("Nuport order -> order copy (Nuport is the only source of names and amounts)", () => {
+  it("real order 100018612: Nuport names, free delivery, Nuport receivable as total", () => {
     const r = formatOrder(parsedFromNuport(raw()));
     expect(r.text).toContain("Order ID#100018612");
     expect(r.text).toContain("Phone: 01712345678");
-    expect(r.text).toContain("Gift Facepack");
-    expect(r.text).toContain("Delivery Charge Free");
-    expect(r.total).toBe(390 * 2 + 800 - 179);
+    expect(r.text).toContain("Product list: সিক্রেট হেয়ারপ্যাক, সিক্রেট হেয়ারঅয়েল - 100 ml, Gift Facepack");
+    expect(r.text).toContain("(390 + 800 – discount 179 TK)\nDelivery Charge Free\nTotal: 1011 TK");
+    expect(r.total).toBe(1011);
   });
-  it("Nuport delivery charge above zero overrides the zone fallback", () => {
-    expect(formatOrder(parsedFromNuport(raw({ deliveryCharge: 150, discountAmount: 0 }))).total).toBe(780 + 800 + 150);
-  });
-  it("brief sample: actual prices, free delivery, order discount 190 -> 1000 TK", () => {
-    const item = (name: string, sku: string, price: string) => ({ quantity: 1, price, discountAmount: "0", product: { name, sku } });
+  it("brief sample: total is Nuport's receivable 1000 TK, gift price never shown", () => {
     const r = formatOrder(parsedFromNuport(raw({
-      deliveryCharge: "0.00", discountAmount: "190", distributorAdvancePayment: "0",
-      salesOrderItems: [item("Secret Hairpack", "HAIRPACK", "390"), item("Secret Acnepack", "ACNEPACK", "420"), item("Secret Facepack", "FACEPACK", "380"), item("Gift Facepack", "FACEP100GM", "50")],
+      discountAmount: "190", totalAmount: "1000", totalDueAmount: "1000",
+      salesOrderItems: [item("Secret Hairpack", "X1", "390"), item("Secret Acnepack", "X2", "420"), item("Secret Facepack", "X3", "380"), item("Free Lip Balm", "X4", "50")],
     })));
-    expect(r.text).toContain("Product list: Secret Facepack, Secret Hairpack, Secret Acnepack, Gift Facepack");
+    expect(r.text).toContain("Product list: Secret Facepack, Secret Hairpack, Secret Acnepack, Free Lip Balm");
     expect(r.text).toContain("(380 + 390 + 420 – discount 190 TK)\nDelivery Charge Free\nTotal: 1000 TK");
-    expect(r.total).toBe(1000);
   });
-  it("uses Nuport's actual price over the price list and ignores product-level discount as order discount", () => {
-    const r = formatOrder(parsedFromNuport(raw({ deliveryCharge: 100, discountAmount: "0",
-      salesOrderItems: [{ quantity: 2, price: "350", discountAmount: "0", product: { name: "Secret Hairpack", sku: "HAIRPACK" } }] })));
-    expect(r.total).toBe(700 + 100);
+  it("uses Nuport's exact receivable even when it differs from a sum, and never subtracts advance again", () => {
+    const r = formatOrder(parsedFromNuport(raw({ deliveryCharge: "150", discountAmount: "0", distributorAdvancePayment: "200", totalDueAmount: "1140",
+      salesOrderItems: [item("Secret Hairpack", "HAIRPACK", "350", 2)] })));
+    expect(r.text).toContain("(350 × 2 + delivery cost 150 TK – advance payment 200 TK)");
+    expect(r.total).toBe(1140);
+  });
+  it("SKU never decides the product name", () => {
+    const r = formatOrder(parsedFromNuport(raw({ salesOrderItems: [item("Night Cream", "HAIRPACK", "950")], discountAmount: "0", totalDueAmount: "950" })));
+    expect(r.text).toContain("Product list: Night Cream");
+  });
+  it("missing Nuport financial field shows an error and no total", () => {
+    const r = formatOrder(parsedFromNuport(raw({ totalDueAmount: null })));
+    expect(r.total).toBeNull();
+    expect(r.issues.join(" ")).toContain("Total Receivable");
   });
 });

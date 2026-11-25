@@ -134,6 +134,17 @@ export type Parsed = {
   /** Nuport confirmed free delivery (fee 0): no charge is added and no zone charge is guessed. */
   deliveryFree?: boolean;
   discount: number;
+  /** Set only for orders loaded from Nuport: exact names and financial values, never recalculated. */
+  nuport?: NuportFinance;
+};
+
+export type NuportFinance = {
+  items: { name: string; qty: number; price: number | null; gift: boolean }[];
+  totalAmount: number | null;
+  deliveryFee: number | null;
+  discount: number | null;
+  advance: number | null;
+  receivable: number | null;
 };
 
 const PHONE_RE = /(?:\+?88)?0?1[3-9]\d{2}[\s-]?\d{6}/;
@@ -321,6 +332,7 @@ export function districtLast(address: string): string {
 export type FormatResult = { text: string; total: number | null; issues: string[] };
 
 export function formatOrder(p: Parsed): FormatResult {
+  if (p.nuport) return formatNuportOrder(p, p.nuport);
   const issues: string[] = [];
   const lines: string[] = [];
   const id = p.orderId.replace(/^\s*order\s*id\s*#?\s*/i, "").trim();
@@ -359,6 +371,48 @@ export function formatOrder(p: Parsed): FormatResult {
   if (p.deliveryFree) lines.push("Delivery Charge Free");
   lines.push(`Total: ${total} TK`);
   return { text: lines.join("\n"), total, issues };
+}
+
+const GIFT_NAME = /gift|free|গিফট|ফ্রি/i;
+const listPos = (name: string) => {
+  const m = mapProduct(name);
+  const i = m && "product" in m ? ORDER_PRODUCTS.findIndex((o) => o.name === m.product) : -1;
+  return i < 0 ? ORDER_PRODUCTS.length : i;
+};
+
+/** Nuport order: names exactly as Nuport stores them, every amount exactly as Nuport reports it. */
+function formatNuportOrder(p: Parsed, f: NuportFinance): FormatResult {
+  const issues: string[] = [];
+  const lines: string[] = [];
+  const id = p.orderId.trim();
+  lines.push(id ? `Order ID#${id}` : "Missing: Order ID");
+  const name = p.name.trim(), phone = p.phone.trim();
+  const address = districtLast(p.address.replace(/\s*\n\s*/g, ", ").replace(/\s+/g, " ").trim());
+  lines.push(name ? `Name: ${formatName(name)}` : "Missing: Name");
+  lines.push(phone ? `Phone: ${phone}` : "Missing: Phone");
+  lines.push(address ? `Full address: ${cap(address)}` : "Missing: Address");
+
+  // Paid items in official list order (stable for unknown names), gifts last; names never rewritten.
+  const paid = f.items.filter((i) => !i.gift).map((i, k) => ({ ...i, k })).sort((a, b) => listPos(a.name) - listPos(b.name) || a.k - b.k);
+  const gifts = f.items.filter((i) => i.gift);
+  const label = (i: { name: string; qty: number }) => (i.qty > 1 ? `${i.name} × ${i.qty}` : i.name);
+  const listed = [...paid, ...gifts].map(label);
+  lines.push(listed.length ? `Product list: ${listed.join(", ")}` : "Missing: Product List");
+
+  const missing: string[] = [];
+  if (paid.some((i) => i.price === null)) missing.push("product price");
+  if (f.deliveryFee === null) missing.push("Delivery Fee");
+  if (f.discount === null) missing.push("Discount");
+  if (f.receivable === null) missing.push("Total Receivable");
+  if (missing.length) issues.push(`Nuport did not return a clear ${missing.join(", ")} for this order, so no total is shown. Please check the order in Nuport.`);
+  if (!id || !name || !phone || !address || !listed.length || issues.length) return { text: lines.join("\n"), total: null, issues };
+
+  const parts = paid.map((i) => (i.qty > 1 ? `${i.price} × ${i.qty}` : `${i.price}`)).join(" + ");
+  const fee = f.deliveryFee!, discount = f.discount!, advance = f.advance ?? 0;
+  lines.push(`(${parts || "0"}${fee > 0 ? ` + delivery cost ${fee} TK` : ""}${discount ? ` – discount ${discount} TK` : ""}${advance ? ` – advance payment ${advance} TK` : ""})`);
+  if (fee === 0) lines.push("Delivery Charge Free");
+  lines.push(`Total: ${f.receivable} TK`);
+  return { text: lines.join("\n"), total: f.receivable, issues };
 }
 
 export const generateOrderText = (input: string) => formatOrder(parseOrder(input));
@@ -401,5 +455,25 @@ export function parsedFromNuport(raw: unknown): Parsed {
     else p.unclear.push(name || sku || "Unnamed item");
   }
   p.discount = amt(o["discountAmount"]); // order-level only; advance payment and associated costs ignored
+  const exact = (v: unknown): number | null => {
+    const t = st(v).replace(/,/g, "");
+    if (t === "") return null;
+    const n = Number(t);
+    return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
+  };
+  const items: NuportFinance["items"] = [];
+  for (const it of Array.isArray(o["salesOrderItems"]) ? (o["salesOrderItems"] as unknown[]) : []) {
+    const i = ob(it); if (!i) continue;
+    const nm = st(ob(i["product"])?.["name"]) || "Unnamed item";
+    items.push({ name: nm, qty: Math.max(1, Math.floor(amt(i["quantity"]) || 1)), price: exact(i["price"]), gift: GIFT_NAME.test(nm) });
+  }
+  p.nuport = {
+    items,
+    totalAmount: exact(o["totalAmount"]),
+    deliveryFee: exact(o["deliveryCharge"]),
+    discount: exact(o["discountAmount"]),
+    advance: exact(o["distributorAdvancePayment"]),
+    receivable: exact(o["totalDueAmount"]),
+  };
   return p;
 }
