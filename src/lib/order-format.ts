@@ -62,11 +62,30 @@ const ALIASES: [RegExp, ProductName][] = [
 const norm = (s: string) =>
   s.normalize("NFC").toLowerCase().replace(/[\s\-_.()]/g, "").replace(/^secret|^সিক্রেট/, "").replace(/secret|সিক্রেট/g, "");
 
-export type ProductMatch = { product: ProductName } | { gift: true } | { unclear: true } | null;
+export type ProductMatch = { product: ProductName } | { gift: string } | { unclear: true } | null;
+
+/** Known Nuport SKU codes (normalized: lowercase, no spaces/dashes). */
+const SKUS: Record<string, ProductMatch> = {
+  pkgmrp: { product: "Melasma Pack" },
+  pkgagc: { product: "Acne Gel/Cream" },
+  hairpack: { product: "Secret Hairpack" },
+  hairp100gm: { gift: "Gift Hairpack" },
+  acnepack: { product: "Secret Acnepack" },
+  facepack: { product: "Secret Facepack" },
+  dandruffpack: { product: "Secret Dandruffpack" },
+  bodypack: { product: "Secret Bodypack" },
+  hairoil100ml: { product: "Secret Hair Oil 100 ml" },
+};
+
+const GIFT_WORD = /gift|গিফট|ফ্রি|free/i;
+const GIFT_SIZE = /100\s*(gm|g\b|গ্রাম)/i;
 
 export function mapProduct(raw: string): ProductMatch {
-  const s = raw.normalize("NFC");
-  if (/gift|গিফট|ফ্রি|free|100\s*(gm|g\b|গ্রাম)/i.test(s)) return { gift: true };
+  const s = decode(raw).normalize("NFC");
+  const sku = SKUS[s.toLowerCase().replace(/[\s\-_.]/g, "")];
+  if (sku) return sku;
+  // A gift is named as one ("Gift", "Free") or is a 100 gm pack that is not a "Secret" product.
+  if (GIFT_WORD.test(s) || (GIFT_SIZE.test(s) && !/secret|সিক্রেট/i.test(s))) return { gift: giftName(s) };
   const n = norm(s);
   if (!n) return null;
   if (/hairoil|হেয়ারঅয়েল|হেয়ারওয়েল|হেয়ারঅয়েল|oil|অয়েল|অয়েল/.test(n)) {
@@ -78,6 +97,26 @@ export function mapProduct(raw: string): ProductMatch {
   for (const [re, p] of ALIASES) if (re.test(n)) return { product: p };
   return null;
 }
+
+/** "100 gm hairpack gift" -> "Gift Hairpack" (listed, never priced). */
+function giftName(raw: string): string {
+  const rest = raw.replace(/gift|গিফট|free|ফ্রি|item|100\s*(gm|g\b|গ্রাম)/gi, " ").replace(/[()]/g, " ").trim();
+  const m = rest ? mapProduct(rest) : null;
+  return m && "product" in m ? `Gift ${m.product.replace(/^Secret /, "")}` : "Gift Item";
+}
+
+/** Decodes HTML entities and backslash escapes from copied page text. */
+export function decode(s: string): string {
+  return s
+    .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#(\d+);/g, (_m, d: string) => String.fromCodePoint(Number(d)))
+    .replace(/&#x([0-9a-f]+);/gi, (_m, h: string) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/\\([|*_#\[\]()`>-])/g, "$1");
+}
+
+/** Page words that are never customer details. */
+const NOISE = /^(orders?|dashboard|details|logs|order\s*overview|billing|shipping|billing\s*(&|and)?\s*shipping|payments?\s*history|associated\s*costs?|attachments?|messenger|pathao|delivery\s*operations|customer\s*(and|&)\s*locations?|locations?|products?|summary|overview|edit|print|back|actions?)$/i;
 
 // ---------- parsing ----------
 export type Parsed = {
@@ -122,7 +161,7 @@ const labelOf = (s: string): Label | null => {
 
 export function parseOrder(input: string): Parsed {
   const p: Parsed = { orderId: "", name: "", phone: "", address: "", products: [], gifts: [], unclear: [], deliveryFee: null, discount: 0 };
-  const lines = input.replace(/\r/g, "").split("\n");
+  const lines = decode(input.replace(/\r/g, "").replace(/\\n/g, "\n")).split("\n");
   const pkg = input.match(/\bPKG-\d+\b/i);
   if (pkg) p.orderId = pkg[0].toUpperCase();
 
@@ -132,7 +171,7 @@ export function parseOrder(input: string): Parsed {
     if ("product" in m) {
       const ex = p.products.find((x) => x.name === m.product);
       if (ex) ex.qty += qty; else p.products.push({ name: m.product, qty });
-    } else if ("gift" in m) p.gifts.push(clean(raw));
+    } else if ("gift" in m) p.gifts.push(qty > 1 ? `${m.gift} × ${qty}` : m.gift);
     else p.unclear.push(clean(raw));
     return true;
   };
@@ -148,7 +187,7 @@ export function parseOrder(input: string): Parsed {
       // two-column key | value rows (e.g. "| Delivery Fee | 120 |")
       if (row.length >= 2) {
         const l = labelOf(row[0]!);
-        if (l === "fee") p.deliveryFee = num(row[row.length - 1]!) ?? p.deliveryFee;
+        if (l === "fee") p.deliveryFee = num(row[row.length - 1]!) || p.deliveryFee;
         if (l === "discount") p.discount = num(row[row.length - 1]!) ?? 0;
         if (l) consumed.add(i);
       }
@@ -165,14 +204,17 @@ export function parseOrder(input: string): Parsed {
       const kl = labelOf(r[0] ?? "") ?? (r.length < h.length ? labelOf(r.find((c) => clean(c)) ?? "") : null);
       if (kl) {
         const v = r[r.length - 1] ?? "";
-        if (kl === "fee") p.deliveryFee = num(v) ?? p.deliveryFee;
+        if (kl === "fee") p.deliveryFee = num(v) || p.deliveryFee;
         if (kl === "discount") p.discount = num(v) ?? 0;
         i = j;
         continue;
       }
       const name = r[pi] ?? "";
       const qty = qi >= 0 ? num(r[qi] ?? "") || 1 : 1;
-      if (!addProduct(name, qty) && si >= 0) addProduct(r[si] ?? "", qty) || p.unclear.push(clean(name));
+      const sku = si >= 0 ? clean(r[si] ?? "") : "";
+      if (!clean(name) && !sku) continue;
+      if (!(sku && SKUS[sku.toLowerCase().replace(/[\s\-_.]/g, "")] && addProduct(sku, qty)) && !addProduct(name, qty) && !(sku && addProduct(sku, qty)))
+        p.unclear.push(clean(name) || sku);
       i = j;
     }
   }
@@ -182,7 +224,9 @@ export function parseOrder(input: string): Parsed {
   let pendingQty: number | null = null;
   const flush = () => {
     if (!pending) return;
-    if (!addProduct(pending.raw, pendingQty ?? 1) && !(pending.sku && addProduct(pending.sku, pendingQty ?? 1)))
+    const q = pendingQty ?? 1;
+    const known = pending.sku && SKUS[pending.sku.toLowerCase().replace(/[\s\-_.]/g, "")];
+    if (!(known && addProduct(pending.sku, q)) && !(pending.raw && addProduct(pending.raw, q)) && !(pending.sku && addProduct(pending.sku, q)))
       p.unclear.push(clean(pending.raw || pending.sku));
     pending = null;
     pendingQty = null;
@@ -200,10 +244,17 @@ export function parseOrder(input: string): Parsed {
     else if ((label = labelOf(text))) {
       // heading: value is the next non-empty line
       let j = i + 1;
-      while (j < lines.length && !clean(lines[j]!)) j++;
+      while (j < lines.length && (!clean(lines[j]!) || NOISE.test(clean(lines[j]!).replace(/[:：]\s*$/, "")))) j++;
       if (j < lines.length && !labelOf(clean(lines[j]!).replace(/[:：].*$/, ""))) { value = clean(lines[j]!); i = j; }
     }
-    if (!label) { unlabelled.push(text); continue; }
+    if (!label) { if (!NOISE.test(text.replace(/[:：]\s*$/, ""))) unlabelled.push(text); continue; }
+    if (label !== "ignore" && !value) {
+      // "Drop-off Location: Billing" style: take the next real line
+      let j = i + 1;
+      while (j < lines.length && (!clean(lines[j]!) || NOISE.test(clean(lines[j]!).replace(/[:：]\s*$/, "")))) j++;
+      if (j < lines.length && !labelOf(clean(lines[j]!).replace(/[:：].*$/, ""))) { value = clean(lines[j]!); i = j; }
+    }
+    if (NOISE.test(value)) value = "";
     switch (label) {
       case "order": if (!p.orderId) p.orderId = value.replace(/^#/, "").trim(); break;
       case "name": if (!p.name && value && !PHONE_RE.test(value)) p.name = value; else if (!p.phone && PHONE_RE.test(value)) p.phone = value.match(PHONE_RE)![0]; break;
@@ -212,7 +263,7 @@ export function parseOrder(input: string): Parsed {
       case "product": flush(); pending = { raw: value, sku: "" }; break;
       case "sku": if (pending) pending.sku = value; else { pending = { raw: "", sku: value }; } break;
       case "qty": pendingQty = num(value) || 1; break;
-      case "fee": p.deliveryFee = num(value); break;
+      case "fee": { const f = num(value); if (f) p.deliveryFee = f; break; }
       case "discount": p.discount = num(value) ?? 0; break;
     }
   }
@@ -248,11 +299,18 @@ export const formatName = (s: string) =>
   s.trim().replace(/^(mrs|mr|ms|md|dr)\.\s*/i, (m, t: string) => `${t}. `).replace(/\s+/g, " ")
     .replace(/(^|\s)([a-z])/g, (_m, a: string, b: string) => a + b.toUpperCase());
 
-/** "100 gm hairpack gift" -> "Gift Hairpack" (listed, never priced). */
-function giftName(raw: string): string {
-  const rest = raw.replace(/gift|গিফট|free|ফ্রি|100\s*(gm|g\b|গ্রাম)/gi, " ").trim();
-  const m = rest ? mapProduct(rest) : null;
-  return m && "product" in m ? `Gift ${m.product.replace(/^Secret /, "")}` : "Gift";
+const isPlace = (part: string) => {
+  const t = part.replace(/^(district|zilla|জেলা)\s*[:：]?\s*/i, "").trim().toLowerCase();
+  return t === "dhaka" || t === "ঢাকা" || SPECIAL_RE.test(t) && t.split(" ").length <= 2 || DISTRICTS.includes(t) || DISTRICT_BN.test(t) && t.split(" ").length === 1;
+};
+/** Moves a district that sits in the middle of the address to the end. */
+export function districtLast(address: string): string {
+  const parts = address.split(/\s*,\s*/).filter(Boolean);
+  if (parts.length < 2 || isPlace(parts[parts.length - 1]!)) return parts.join(", ") || address;
+  const i = parts.findIndex(isPlace);
+  if (i < 0) return parts.join(", ");
+  const [d] = parts.splice(i, 1);
+  return [...parts, d].join(", ");
 }
 
 export type FormatResult = { text: string; total: number | null; issues: string[] };
@@ -263,13 +321,13 @@ export function formatOrder(p: Parsed): FormatResult {
   const id = p.orderId.replace(/^\s*order\s*id\s*#?\s*/i, "").trim();
   lines.push(id ? `Order id#${id}` : "Missing: Order ID");
   const name = p.name.trim(), phone = p.phone.trim();
-  const address = p.address.replace(/\s*\n\s*/g, ", ").replace(/\s+/g, " ").trim();
+  const address = districtLast(p.address.replace(/\s*\n\s*/g, ", ").replace(/\s+/g, " ").trim());
   lines.push(name ? `Customer Name: ${formatName(name)}` : "Missing: Customer Name");
   lines.push(phone ? `Phone: ${phone}` : "Missing: Phone");
   lines.push(address ? `Full address: ${cap(address)}` : "Missing: Address");
 
   const items = ORDER_PRODUCTS.map((o) => ({ ...o, qty: p.products.filter((x) => x.name === o.name).reduce((a, x) => a + Math.max(1, Math.floor(x.qty)), 0) })).filter((o) => o.qty);
-  const listed = [...items.map((o) => (o.qty > 1 ? `${o.name} × ${o.qty}` : o.name)), ...p.gifts.map(giftName)];
+  const listed = [...items.map((o) => (o.qty > 1 ? `${o.name} × ${o.qty}` : o.name)), ...p.gifts];
   lines.push(listed.length ? `Product list: ${listed.join(", ")}` : "Missing: Product List");
   for (const u of p.unclear) issues.push(`Please confirm the product "${u}" — it could not be matched to the official price list.`);
 

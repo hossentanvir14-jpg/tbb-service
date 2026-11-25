@@ -17,4 +17,4 @@
 
 # Order Formatter
 
-- The Order Formatter (`OrderFormatter.tsx`) parses pasted Nuport/plain text locally in `src/lib/order-format.ts` with no AI call; official prices, product aliases and zone charges live there, and a Nuport Delivery Fee overrides the zone charge. Why: user requires no AI credits and deterministic totals.
+- The Order Formatter (`OrderFormatter.tsx`) parses pasted Nuport/plain text locally in `src/lib/order-format.ts` with no AI call; official prices, product aliases and zone charges live there, a Nuport Delivery Fee above zero overrides the zone charge, known SKU codes win over product names, and gifts are listed but never priced. Why: user requires no AI credits and deterministic totals.
