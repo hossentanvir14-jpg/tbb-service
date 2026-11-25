@@ -75,6 +75,8 @@ const SKUS: Record<string, ProductMatch> = {
   dandruffpack: { product: "Secret Dandruffpack" },
   bodypack: { product: "Secret Bodypack" },
   hairoil100ml: { product: "Secret Hair Oil 100 ml" },
+  ho100ml: { product: "Secret Hair Oil 100 ml" },
+  facep100gm: { gift: "Gift Facepack" },
 };
 
 const GIFT_WORD = /gift|গিফট|ফ্রি|free/i;
@@ -348,3 +350,43 @@ export function formatOrder(p: Parsed): FormatResult {
 }
 
 export const generateOrderText = (input: string) => formatOrder(parseOrder(input));
+
+// ---------- Nuport API order -> Parsed (no guessing: only fields Nuport returns) ----------
+type R = Record<string, unknown>;
+const ob = (v: unknown): R | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as R) : null);
+const st = (v: unknown): string => (typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : "");
+const amt = (v: unknown): number => { const n = Number(st(v).replace(/,/g, "")); return Number.isFinite(n) ? Math.abs(Math.round(n)) : 0; };
+
+export function parsedFromNuport(raw: unknown): Parsed {
+  const o = ob(raw) ?? {};
+  const dist = ob(o["distributor"]), loc = ob(o["location"]);
+  const parts: string[] = [];
+  for (const v of [st(loc?.["address"]) || st(loc?.["label"]), st(loc?.["thana"]), st(loc?.["upazila"]), st(loc?.["district"])])
+    if (v && !parts.some((x) => x.toLowerCase().includes(v.toLowerCase()))) parts.push(v);
+  const p: Parsed = {
+    orderId: st(o["shortId"]) || st(o["internalId"]).replace(/^PKG-/i, ""),
+    name: st(dist?.["name"]) || st(loc?.["contactPerson"]),
+    phone: st(dist?.["phone"]) || st(loc?.["phone"]),
+    address: parts.join(", "),
+    products: [], gifts: [], unclear: [],
+    deliveryFee: amt(o["deliveryCharge"]) > 0 ? amt(o["deliveryCharge"]) : null,
+    discount: 0,
+  };
+  const phone = p.phone.replace(/[^\d]/g, "").replace(/^88/, "");
+  if (phone) p.phone = phone;
+  let itemDiscount = 0;
+  for (const it of Array.isArray(o["salesOrderItems"]) ? (o["salesOrderItems"] as unknown[]) : []) {
+    const i = ob(it); if (!i) continue;
+    const prod = ob(i["product"]);
+    const name = st(prod?.["name"]), sku = st(prod?.["sku"]);
+    const qty = Math.max(1, Math.floor(amt(i["quantity"]) || 1));
+    itemDiscount += amt(i["discountAmount"]);
+    const bySku = sku ? mapProduct(sku) : null;
+    const m = bySku && !("unclear" in bySku) ? bySku : name ? mapProduct(name) : null;
+    if (m && "product" in m) p.products.push({ name: m.product, qty });
+    else if (m && "gift" in m) for (let k = 0; k < qty; k++) p.gifts.push(m.gift);
+    else p.unclear.push(name || sku || "Unnamed item");
+  }
+  p.discount = amt(o["discountAmount"]) || itemDiscount;
+  return p;
+}

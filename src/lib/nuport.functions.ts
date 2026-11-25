@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { parsedFromNuport, type Parsed } from "./order-format";
 import { callerIp } from "./bulk-admin.server";
 import {
   normalizeOrderQuery, normalizePhone, phoneMatchesOrder, PUBLIC_FAILS_PER_ORDER_HOUR, PUBLIC_PER_HOUR, PUBLIC_PER_MINUTE,
@@ -213,4 +214,21 @@ export const publicNuportLookup = createServerFn({ method: "POST" })
     if (!matchesQuery(raw, invoice) || !phoneMatchesOrder(raw, phone)) { await log(false); return NO_MATCH; }
     await log(true);
     return { kind: "order", order: toPublicOrder(mapNuportOrder(raw, invoice)) };
+  });
+
+/** Order Formatter: fetch one order by its ID with the same Nuport connection; returns only formatter fields. */
+export const nuportOrderForFormatter = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ order: z.string().max(60) }).parse(d))
+  .handler(async ({ context, data }): Promise<{ found: false } | { found: true; parsed: Parsed }> => {
+    await requireEmployee(context);
+    const invoice = normalizeOrderQuery(data.order);
+    if (!invoice || normalizePhone(data.order)) throw new Error("Please enter a valid Nuport Order ID, e.g. 100018612 or PKG-100018612.");
+    await checkRate(context);
+    const res = await nuportGet(`/orders/${encodeURIComponent(invoice)}`, apiKey());
+    if (res.status === 404) return { found: false };
+    if (!res.ok) { console.error("Nuport formatter lookup failed", res.status); throw new Error("Nuport couldn't load this order right now. Please try again."); }
+    const raw = await res.json().catch(() => null);
+    if (!matchesQuery(raw, invoice)) return { found: false };
+    await remember(context, invoice, true, "Order formatted");
+    return { found: true, parsed: parsedFromNuport(raw) };
   });
