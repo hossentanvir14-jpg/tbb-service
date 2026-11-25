@@ -1,5 +1,11 @@
 # Roadmap
 
+## Face FAQ and November picture import
+- [ ] Update the existing Face Pack FAQ from Google Sites and the supplied wording without creating a duplicate page or product table.
+- [ ] Identify and import all 15 single-product pictures and 10 combo pictures into the existing gallery with editable names, categories and types.
+- [ ] Disable referral auto-popup while preserving campaign and admin setting.
+- [ ] Verify FAQ search/copy/collapse, gallery images, admin editing and desktop/mobile views; check reported hook error.
+
 ## Paikarighor branding
 - [x] Browser tab icon = PKG logo. Renaming to "Paikarighor Admin Portal" was undone at user request: original "PKG Service Portal" name, titles, header and logos restored.
 - [x] Check phone/desktop branding and the reported mobile-hook error: 191 tests pass, preview build OK, no browser errors at 1280/695/375 widths; reported error absent. Platform badge visibility remains a user-controlled project setting.
