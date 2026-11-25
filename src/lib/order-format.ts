@@ -126,10 +126,13 @@ export type Parsed = {
   name: string;
   phone: string;
   address: string;
-  products: { name: ProductName; qty: number }[];
+  /** price = actual unit price from Nuport (after product-level discount); absent = official price list. */
+  products: { name: ProductName; qty: number; price?: number }[];
   gifts: string[];
   unclear: string[];
   deliveryFee: number | null;
+  /** Nuport confirmed free delivery (fee 0): no charge is added and no zone charge is guessed. */
+  deliveryFree?: boolean;
   discount: number;
 };
 
@@ -328,12 +331,19 @@ export function formatOrder(p: Parsed): FormatResult {
   lines.push(phone ? `Phone: ${phone}` : "Missing: Phone");
   lines.push(address ? `Full address: ${cap(address)}` : "Missing: Address");
 
-  const items = ORDER_PRODUCTS.map((o) => ({ ...o, qty: p.products.filter((x) => x.name === o.name).reduce((a, x) => a + Math.max(1, Math.floor(x.qty)), 0) })).filter((o) => o.qty);
+  // Official list order; same product at the same price merges, a different actual price stays separate.
+  const items: { name: ProductName; price: number; qty: number }[] = [];
+  for (const o of ORDER_PRODUCTS)
+    for (const x of p.products.filter((y) => y.name === o.name)) {
+      const price = x.price ?? o.price, qty = Math.max(1, Math.floor(x.qty));
+      const ex = items.find((i) => i.name === o.name && i.price === price);
+      if (ex) ex.qty += qty; else items.push({ name: o.name, price, qty });
+    }
   const listed = [...items.map((o) => (o.qty > 1 ? `${o.name} × ${o.qty}` : o.name)), ...p.gifts];
   lines.push(listed.length ? `Product list: ${listed.join(", ")}` : "Missing: Product List");
   for (const u of p.unclear) issues.push(`Please confirm the product "${u}" — it could not be matched to the official price list.`);
 
-  let charge: number | null = p.deliveryFee;
+  let charge: number | null = p.deliveryFree ? 0 : p.deliveryFee;
   if (charge === null && address) {
     const z = deliveryZone(address);
     if (z) charge = ZONE_CHARGE[z];
@@ -344,7 +354,9 @@ export function formatOrder(p: Parsed): FormatResult {
 
   const discount = Math.max(0, Math.round(p.discount || 0));
   const total = items.reduce((a, o) => a + o.price * o.qty, 0) + charge - discount;
-  lines.push(`(${items.map((o) => (o.qty > 1 ? `${o.price} × ${o.qty}` : `${o.price}`)).join(" + ")} + delivery cost ${charge} TK${discount ? ` – discount ${discount} TK` : ""})`);
+  const delivery = p.deliveryFree ? "" : ` + delivery cost ${charge} TK`;
+  lines.push(`(${items.map((o) => (o.qty > 1 ? `${o.price} × ${o.qty}` : `${o.price}`)).join(" + ")}${delivery}${discount ? ` – discount ${discount} TK` : ""})`);
+  if (p.deliveryFree) lines.push("Delivery Charge Free");
   lines.push(`Total: ${total} TK`);
   return { text: lines.join("\n"), total, issues };
 }
@@ -370,23 +382,24 @@ export function parsedFromNuport(raw: unknown): Parsed {
     address: parts.join(", "),
     products: [], gifts: [], unclear: [],
     deliveryFee: amt(o["deliveryCharge"]) > 0 ? amt(o["deliveryCharge"]) : null,
+    deliveryFree: amt(o["deliveryCharge"]) === 0 && (o["isDeliveryFree"] === true || st(o["deliveryCharge"]) !== ""),
     discount: 0,
   };
   const phone = p.phone.replace(/[^\d]/g, "").replace(/^88/, "");
   if (phone) p.phone = phone;
-  let itemDiscount = 0;
   for (const it of Array.isArray(o["salesOrderItems"]) ? (o["salesOrderItems"] as unknown[]) : []) {
     const i = ob(it); if (!i) continue;
     const prod = ob(i["product"]);
     const name = st(prod?.["name"]), sku = st(prod?.["sku"]);
     const qty = Math.max(1, Math.floor(amt(i["quantity"]) || 1));
-    itemDiscount += amt(i["discountAmount"]);
+    // Actual unit price after this product's own discount; order discount is separate.
+    const unit = st(i["price"]) !== "" ? Math.max(0, amt(i["price"]) - Math.round(amt(i["discountAmount"]) / qty)) : undefined;
     const bySku = sku ? mapProduct(sku) : null;
     const m = bySku && !("unclear" in bySku) ? bySku : name ? mapProduct(name) : null;
-    if (m && "product" in m) p.products.push({ name: m.product, qty });
+    if (m && "product" in m) p.products.push(unit !== undefined && unit > 0 ? { name: m.product, qty, price: unit } : { name: m.product, qty });
     else if (m && "gift" in m) for (let k = 0; k < qty; k++) p.gifts.push(m.gift);
     else p.unclear.push(name || sku || "Unnamed item");
   }
-  p.discount = amt(o["discountAmount"]) || itemDiscount;
+  p.discount = amt(o["discountAmount"]); // order-level only; advance payment and associated costs ignored
   return p;
 }
