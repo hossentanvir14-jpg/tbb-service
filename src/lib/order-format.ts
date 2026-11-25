@@ -367,8 +367,7 @@ export function formatOrder(p: Parsed): FormatResult {
   const discount = Math.max(0, Math.round(p.discount || 0));
   const total = items.reduce((a, o) => a + o.price * o.qty, 0) + charge - discount;
   const delivery = p.deliveryFree ? "" : ` + delivery cost ${charge} TK`;
-  lines.push(`(${items.map((o) => (o.qty > 1 ? `${o.price} × ${o.qty}` : `${o.price}`)).join(" + ")}${delivery}${discount ? ` – discount ${discount} TK` : ""})`);
-  if (p.deliveryFree) lines.push("Delivery Charge Free");
+  lines.push(`(${items.map((o) => (o.qty > 1 ? `${o.price} × ${o.qty}` : `${o.price}`)).join(" + ")}${delivery}${discount ? ` – discount ${discount} TK` : ""})${p.deliveryFree ? " Delivery Charge Free" : ""}`);
   lines.push(`Total: ${total} TK`);
   return { text: lines.join("\n"), total, issues };
 }
@@ -422,8 +421,7 @@ function formatNuportOrder(p: Parsed, f: NuportFinance): FormatResult {
 
   const parts = paid.map((i) => (i.qty > 1 ? `${i.price} × ${i.qty}` : `${i.price}`)).join(" + ");
   const fee = f.deliveryFee!, discount = f.discount!, advance = f.advance ?? 0;
-  lines.push(`(${parts || "0"}${fee > 0 ? ` + delivery cost ${fee} TK` : ""}${discount ? ` – discount ${discount} TK` : ""}${advance ? ` – advance payment ${advance} TK` : ""})`);
-  if (fee === 0) lines.push("Delivery Charge Free");
+  lines.push(`(${parts || "0"}${fee > 0 ? ` + delivery cost ${fee} TK` : ""}${discount ? ` – discount ${discount} TK` : ""}${advance ? ` – advance payment ${advance} TK` : ""})${fee === 0 ? " Delivery Charge Free" : ""}`);
   lines.push(`Total: ${f.receivable} TK`);
   return { text: lines.join("\n"), total: f.receivable, issues };
 }

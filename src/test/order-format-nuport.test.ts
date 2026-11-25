@@ -21,7 +21,7 @@ describe("Nuport order -> order copy (Nuport is the only source of names and amo
     expect(r.text).toContain("Order ID#100018612");
     expect(r.text).toContain("Phone: 01712345678");
     expect(r.text).toContain("Product list: Secret Hairpack, Secret Hair Oil 100 ml, Gift Facepack");
-    expect(r.text).toContain("(390 + 800 – discount 179 TK)\nDelivery Charge Free\nTotal: 1011 TK");
+    expect(r.text).toContain("(390 + 800 – discount 179 TK) Delivery Charge Free\nTotal: 1011 TK");
     expect(r.total).toBe(1011);
   });
   it("brief sample: total is Nuport's receivable 1000 TK, gift price never shown", () => {
@@ -30,7 +30,7 @@ describe("Nuport order -> order copy (Nuport is the only source of names and amo
       salesOrderItems: [item("Secret Hairpack", "X1", "390"), item("Secret Acnepack", "X2", "420"), item("Secret Facepack", "X3", "380"), item("Free Lip Balm", "X4", "50")],
     })));
     expect(r.text).toContain("Product list: Secret Facepack, Secret Hairpack, Secret Acnepack, Free Lip Balm");
-    expect(r.text).toContain("(380 + 390 + 420 – discount 190 TK)\nDelivery Charge Free\nTotal: 1000 TK");
+    expect(r.text).toContain("(380 + 390 + 420 – discount 190 TK) Delivery Charge Free\nTotal: 1000 TK");
   });
   it("uses Nuport's exact receivable even when it differs from a sum, and never subtracts advance again", () => {
     const r = formatOrder(parsedFromNuport(raw({ deliveryCharge: "150", discountAmount: "0", distributorAdvancePayment: "200", totalDueAmount: "1140",
@@ -65,7 +65,7 @@ describe("Nuport order -> order copy (Nuport is the only source of names and amo
   it("Nuport fee 0.00 shows Delivery Charge Free and no zone charge, even for a special-zone address", () => {
     const r = formatOrder(parsedFromNuport(raw({ deliveryCharge: "0.00", isDeliveryFree: true, discountAmount: "0", totalDueAmount: "390",
       location: { address: "Savar Bazar", district: "Dhaka" }, salesOrderItems: [item("Secret Hairpack", "H", "390")] })));
-    expect(r.text).toContain("(390)\nDelivery Charge Free\nTotal: 390 TK");
+    expect(r.text).toContain("(390) Delivery Charge Free\nTotal: 390 TK");
     expect(r.text).not.toMatch(/delivery cost|100 TK/);
   });
   it("Free flag with no charge field is free; Free flag with a charge is ambiguous and blocks the total", () => {
