@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatOrder, nuportDisplayName, parsedFromNuport } from "@/lib/order-format";
+import { formatOrder, nuportDisplayName, nuportFee, parsedFromNuport } from "@/lib/order-format";
 
 const item = (name: string, sku: string, price: string, quantity = 1) => ({ quantity, price, discountAmount: "0", product: { name, sku } });
 const raw = (over: Record<string, unknown> = {}) => ({
@@ -61,5 +61,17 @@ describe("Nuport order -> order copy (Nuport is the only source of names and amo
     const r = formatOrder(parsedFromNuport(raw({ salesOrderItems: [item("অজানা পণ্য", "X", "100")] })));
     expect(r.text).not.toMatch(/[\u0980-\u09FF]/);
     expect(r.total).toBeNull();
+  });
+  it("Nuport fee 0.00 shows Delivery Charge Free and no zone charge, even for a special-zone address", () => {
+    const r = formatOrder(parsedFromNuport(raw({ deliveryCharge: "0.00", isDeliveryFree: true, discountAmount: "0", totalDueAmount: "390",
+      location: { address: "Savar Bazar", district: "Dhaka" }, salesOrderItems: [item("Secret Hairpack", "H", "390")] })));
+    expect(r.text).toContain("(390)\nDelivery Charge Free\nTotal: 390 TK");
+    expect(r.text).not.toMatch(/delivery cost|100 TK/);
+  });
+  it("Free flag with no charge field is free; Free flag with a charge is ambiguous and blocks the total", () => {
+    expect(nuportFee(null, true)).toBe(0);
+    expect(nuportFee(100, true)).toBeNull();
+    expect(nuportFee(100, false)).toBe(100);
+    expect(formatOrder(parsedFromNuport(raw({ deliveryCharge: null, isDeliveryFree: false }))).total).toBeNull();
   });
 });

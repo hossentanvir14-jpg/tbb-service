@@ -436,6 +436,12 @@ const ob = (v: unknown): R | null => (v && typeof v === "object" && !Array.isArr
 const st = (v: unknown): string => (typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : "");
 const amt = (v: unknown): number => { const n = Number(st(v).replace(/,/g, "")); return Number.isFinite(n) ? Math.abs(Math.round(n)) : 0; };
 
+/** Nuport delivery fee only: Free flag or 0 → 0; positive → exact; missing or Free-with-charge → null (error). */
+export function nuportFee(charge: number | null, free: unknown): number | null {
+  if (free === true) return charge === null || charge === 0 ? 0 : null;
+  return charge;
+}
+
 export function parsedFromNuport(raw: unknown): Parsed {
   const o = ob(raw) ?? {};
   const dist = ob(o["distributor"]), loc = ob(o["location"]);
@@ -483,7 +489,7 @@ export function parsedFromNuport(raw: unknown): Parsed {
   p.nuport = {
     items,
     totalAmount: exact(o["totalAmount"]),
-    deliveryFee: exact(o["deliveryCharge"]),
+    deliveryFee: nuportFee(exact(o["deliveryCharge"]), o["isDeliveryFree"]),
     discount: exact(o["discountAmount"]),
     advance: exact(o["distributorAdvancePayment"]),
     receivable: exact(o["totalDueAmount"]),
