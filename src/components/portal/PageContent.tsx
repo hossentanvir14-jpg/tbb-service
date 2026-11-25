@@ -353,7 +353,7 @@ export function PageContent({ page }: { page: SitePage }) {
       ), `pin${i}`))}
       {page.kind === "gallery" && !active ? <ProductPictureGallery nodes={nodes} locOf={locOf} /> : nodes.map((n, i) => {
         if (page.kind === "faq" && !active && n.kind === "row" && n.columns.some((c) => faqSections(c).sections.length > 0)) {
-          return <div key={i} className="space-y-4">{n.columns.map((blocks, j) => <FaqSections key={j} blocks={blocks} query={faqQuery} expanded={expanded} />)}</div>;
+          return <div key={i} className="space-y-4">{n.columns.map((blocks, j) => <FaqSections key={j} blocks={blocks} query={faqQuery} expanded={expanded} doc={page.slug === "face-pack-faq"} />)}</div>;
         }
         return shell(n, <NodeView node={n} loc={locOf(n)} copyable={copyable} onAddImages={n === lastGallery ? addToGallery : undefined} product={isFaqProductRow(stored, n)} />, i);
       })}
