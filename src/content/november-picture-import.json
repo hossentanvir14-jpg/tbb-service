@@ -1,0 +1,1744 @@
+{
+  "facePage": {
+    "added": true,
+    "kind": "faq",
+    "nodes": [
+      {
+        "columns": [
+          [
+            {
+              "src": "24-02",
+              "type": "image"
+            }
+          ]
+        ],
+        "kind": "row"
+      },
+      {
+        "columns": [
+          [
+            {
+              "content": [
+                {
+                  "b": 1,
+                  "t": "Product: "
+                },
+                {
+                  "t": "PKG Secret Face Pack"
+                }
+              ],
+              "type": "p"
+            },
+            {
+              "content": [
+                {
+                  "b": 1,
+                  "t": "Price: "
+                },
+                {
+                  "t": "৳380"
+                }
+              ],
+              "type": "p"
+            },
+            {
+              "content": [
+                {
+                  "b": 1,
+                  "t": "Quantity: "
+                },
+                {
+                  "t": "250g"
+                }
+              ],
+              "type": "p"
+            },
+            {
+              "content": [
+                {
+                  "b": 1,
+                  "t": "Usage Duration: "
+                },
+                {
+                  "t": "Approximately 2.5 to 3 months."
+                }
+              ],
+              "type": "p"
+            }
+          ]
+        ],
+        "kind": "row"
+      },
+      {
+        "kind": "row",
+        "columns": [
+          [
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "Customer: দাম কতো? (ফেইস প্যাক বোঝার পর), ফেইস প্যাকের দাম কত? আপনাদের ফর্সা হওয়া প্যাকের দাম কত?",
+                  "c": "red",
+                  "b": 1
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "প্রোডাক্টের ছবি শেয়ার করার পর:",
+                  "c": "green",
+                  "b": 1
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "ম্যাম, আমাদের ফেইস প্যাকের দাম মাত্র ৩৮০ টাকা।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "ম্যাম, সিক্রেট ফেইস প্যাক মাত্র ৩৮০ টাকা।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "ম্যাম, ফেইস প্যাকটির দাম মাত্র ৩৮০ টাকা।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "Example Question:",
+                  "c": "red",
+                  "b": 1
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "স্যার / ম্যাম, কাইন্ডলি জানাবেন আপনার স্কিনে কি কি সমস্যা রয়েছে?"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "স্যার / ম্যাম, আপনার চোখের নিচে কি কালচে দাগ রয়েছে?"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "স্যার / ম্যাম, আপনার ফেইসে কি ব্ল্যাকহেড অথবা হোয়াইটহেড রয়েছে?"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "স্যার / ম্যাম, আপনার ফেইসে কি রোদে পোড়া দাগ বা সানবার্ন রয়েছে?"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "স্যার / ম্যাম, আপনার স্কিন কি অনেক বেশি অয়েলি নাকি ড্রাই?"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "Customer: আমার ফেইসে কালো দাগ আছে, ফর্সা করতে চাই।",
+                  "c": "red",
+                  "b": 1
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "স্যার / ম্যাম, ফেইসের কালো দাগ, ট্যান ও ডালনেসের যত্ন নিতে আমাদের সিক্রেট ফেইসপ্যাকটি ব্যবহার করতে পারেন। এতে থাকা মুলতানি মাটি, বেসন ও চালের গুঁড়া ত্বক পরিষ্কার করতে সাহায্য করে। নিয়মিত ব্যবহারে ফেইস আরও ক্লিন, ব্রাইট ও উজ্জ্বল দেখাতে সহায়তা করবে ইনশা আল্লাহ।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "Customer: আমার ফেইসে কোনো গ্লো নেই, স্কিন অনেক ডালনেস দেখায়।",
+                  "c": "red",
+                  "b": 1
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "স্যার / ম্যাম, আপনার স্কিনের ডালনেস দূর করে ফেইসে ন্যাচারাল গ্লো ফিরিয়ে আনতে আমাদের সিক্রেট ফেসপ্যাকটি ব্যবহার করতে পারেন।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "প্যাকটিতে মুলতানি মাটি, বেসন, চালের গুঁড়া এবং আরও কিছু প্রাকৃতিক উপাদান রয়েছে, যা ত্বকের জমে থাকা ময়লা ও মৃত কোষ পরিষ্কার করতে সাহায্য করে। নিয়মিত ব্যবহারে স্কিন আরও ক্লিন, স্মুথ ও গ্লোয়িং দেখাতে সহায়তা করবে ইনশা আল্লাহ।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "Customer: আমার চোখের নিচে কালচে দাগ রয়েছে।",
+                  "c": "red",
+                  "b": 1
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "স্যার / ম্যাম, চোখের নিচের কালচে দাগের যত্ন নিতে আমাদের সিক্রেট ফেসপ্যাকটি ব্যবহার করতে পারেন। এটি ত্বক পরিষ্কার ও ব্রাইট দেখাতে সহায়তা করে।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "তবে চোখের একদম কাছাকাছি প্যাকটি ব্যবহার করবেন না। চোখের নিচের সংবেদনশীল অংশে ব্যবহারের ক্ষেত্রে সতর্ক থাকবেন।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "Customer: আমার ফেইসে ব্ল্যাকহেড ও হোয়াইটহেড রয়েছে।",
+                  "c": "red",
+                  "b": 1
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "জ্বী স্যার / ম্যাম, ব্ল্যাকহেড ও হোয়াইটহেডের যত্নে আমাদের সিক্রেট ফেসপ্যাকটি ব্যবহার করতে পারেন।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "প্যাকটিতে থাকা মুলতানি মাটি ও বেসন ত্বকের অতিরিক্ত তেল, ময়লা এবং জমে থাকা ডেড সেল পরিষ্কার করতে সাহায্য করে। নিয়মিত ব্যবহারে স্কিন আরও ক্লিন ও স্মুথ দেখাতে সহায়তা করবে।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "Customer: আমার ফেইসে সানবার্ন বা রোদে পোড়া দাগ রয়েছে।",
+                  "c": "red",
+                  "b": 1
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "স্যার / ম্যাম, আপনার ফেইসের সানবার্ন ও ডালনেসের যত্ন নিতে আমাদের সিক্রেট ফেসপ্যাকটি ব্যবহার করতে পারেন।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "এতে থাকা বেসন ও চালের গুঁড়া ত্বকের জমে থাকা মৃত কোষ পরিষ্কার করতে এবং ট্যান ও ডালনেস কমাতে সহায়তা করে। নিয়মিত ব্যবহারে স্কিন আরও ফ্রেশ ও ব্রাইট দেখাবে ইনশা আল্লাহ।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "Customer: আমার মুখ অনেক অয়েলি, ফেসপ্যাকটি কাজ করবে?",
+                  "c": "red",
+                  "b": 1
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "জ্বী স্যার / ম্যাম, অয়েলি স্কিনের জন্য আমাদের সিক্রেট ফেসপ্যাকটি ব্যবহার করতে পারেন।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "প্যাকটিতে মুলতানি মাটি রয়েছে, যা ত্বকের অতিরিক্ত তেল ও ময়লা পরিষ্কার করতে সাহায্য করে। পাশাপাশি বেসন ত্বক পরিষ্কার করতে সহায়তা করে।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "পাশাপাশি বেসন ত্বক গভীরভাবে পরিষ্কার করতে সহায়তা করে। তাই অয়েলি স্কিনের যত্নে এটি ব্যবহার করতে পারেন।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "Beauty Expert Call:",
+                  "c": "green",
+                  "b": 1
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "ম্যাম, আরও বিস্তারিত জানতে আপনার মোবাইল নম্বরটি শেয়ার করুন।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "আমাদের একজন বিউটি এক্সপার্ট আপনার সমস্যাটি কলের মাধ্যমে আরও বিস্তারিত শুনে বেস্ট প্রোডাক্ট সাজেস্ট করে দিবে।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "Customer: ঠিক আছে এখন নিবোনা পরে জানাবো / পরে নিবো / টাকা হলে নিবো / কিছুদিন পর অর্ডার করবো।",
+                  "c": "red",
+                  "b": 1
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "ম্যাম, আপনি চাইলে এখন অর্ডার কনফার্ম করে রাখতে পারছি, আপনার নির্ধারিত সময়ে কল করে প্রোডাক্টটি সেন্ড করবো।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "আপনাকে কষ্ট করে আর যোগাযোগ করতে হবে না, আমরাই আপনাকে কল করে প্রোডাক্ট পাঠিয়ে দিবো।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "Customer: কাজ করবে তো?",
+                  "c": "red",
+                  "b": 1
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "জ্বী স্যার / ম্যাম, আমাদের সিক্রেট ফেসপ্যাকটি ত্বকের ক্লিনজিং ও ব্রাইটনিংয়ের যত্নে তৈরি।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "এতে মুলতানি মাটি, বেসন, চালের গুঁড়া ও অন্যান্য প্রাকৃতিক উপাদান রয়েছে, যা ত্বক পরিষ্কার, ডালনেস কমানো এবং স্কিনকে স্মুথ ও গ্লোয়িং রাখতে সহায়তা করে।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "আপনি চাইলে আমাদের কাস্টমারদের রিভিউ দেখে সিদ্ধান্ত নিতে পারেন।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "Review Link:"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "https://paikarighor.com/product/secret-facepack",
+                  "h": "https://paikarighor.com/product/secret-facepack"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "Customer: কতক্ষণ মুখে রাখতে হবে?",
+                  "c": "red",
+                  "b": 1
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "ম্যাম, প্যাকটি ফেইসে এপ্লাই করার পর ১০ থেকে ১৫ মিনিট রাখবেন। প্যাকটি একদম কড়কড়ে শুকিয়ে ফেলবেন না। হালকা শুকিয়ে এলে পানি দিয়ে আলতোভাবে ধুয়ে ফেলবেন।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "Customer: কতদিনে রেজাল্ট পাবো?",
+                  "c": "red",
+                  "b": 1
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "ম্যাম, নিয়মিত ব্যবহারে ত্বকের পরিচ্ছন্নতা ও উজ্জ্বলতায় পরিবর্তন লক্ষ্য করতে পারেন। তবে রেজাল্ট ব্যক্তিভেদে এবং স্কিনের অবস্থার ওপর নির্ভর করে।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "Customer: এক প্যাকেট কতদিন ব্যবহার করতে পারবো?",
+                  "c": "red",
+                  "b": 1
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "স্যার / ম্যাম, আমাদের সিক্রেট ফেসপ্যাকটি ২৫০ গ্রামের একটি প্যাকেট। প্রয়োজনমতো ব্যবহার করলে এক প্যাকেট দিয়ে প্রায় আড়াই থেকে তিন মাস ব্যবহার করতে পারবেন।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "Customer: সপ্তাহে কতদিন ব্যবহার করবো?",
+                  "c": "red",
+                  "b": 1
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "ম্যাম, ফেইস প্যাকটি আপনি সপ্তাহে ২ থেকে ৩ দিন ব্যবহার করতে পারবেন।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "ম্যাম, ফেইস প্যাকটি আপনি একদিন পর পর অথবা সপ্তাহে ২ থেকে ৩ দিন ব্যবহার করতে পারবেন।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "Customer: কম রাখেন / ডিস্কাউন্ট দেন, ৫০০ রাখেন।",
+                  "c": "red",
+                  "b": 1
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "দুঃখিত ম্যাম, আমাদের প্রোডাক্টের গুণগত মান অনুযায়ী প্রোডাক্টের দাম অনেক রিজনেবল রাখা হয়েছে। আপনি একটি প্যাক নিয়ে ব্যবহার করে দেখতে পারেন।"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "content": [
+                {
+                  "t": "দুঃখিত ম্যাম, আমাদের প্রোডাক্ট দামের তুলনায় এর কার্যকারিতা অনেক বেশি।"
+                }
+              ]
+            },
+            {
+              "content": [
+                {
+                  "b": 1,
+                  "c": "red",
+                  "t": "১৫. কাস্টমার: ডেলিভারি চার্জ ফ্রি করা যায় না?"
+                }
+              ],
+              "type": "p"
+            },
+            {
+              "content": [
+                {
+                  "t": "আন্তরিকভাবে দুঃখিত স্যার / ম্যাম, ডেলিভারি চার্জটি ফ্রি করতে পারছি না। আমরা কুরিয়ার সার্ভিসের মাধ্যমে প্রোডাক্ট ডেলিভারি করে থাকি, তাই ডেলিভারি চার্জটি কুরিয়ার কর্তৃপক্ষ নিয়ে থাকে।"
+                }
+              ],
+              "type": "p"
+            },
+            {
+              "content": [
+                {
+                  "t": "স্যার / ম্যাম, আমাদের সিক্রেট ফেসপ্যাকের দাম মাত্র ৩৮০ টাকা। ২৫০ গ্রাম প্যাকেটটি দিয়ে প্রায় আড়াই থেকে তিন মাস ব্যবহার করতে পারবেন।"
+                }
+              ],
+              "type": "p"
+            },
+            {
+              "content": [
+                {
+                  "t": "আমাদের সিক্রেট ফেসপ্যাকটিতে মুলতানি মাটি, বেসন, চালের গুঁড়া ও আরও কিছু প্রাকৃতিক উপাদান রয়েছে। এর মান অনুযায়ী দাম সবার সাধ্যের মধ্যে রাখার চেষ্টা করেছি। একবার ব্যবহার করে দেখতে পারেন ইনশা আল্লাহ।"
+                }
+              ],
+              "type": "p"
+            }
+          ]
+        ]
+      },
+      {
+        "header": [
+          "বিষয়",
+          "বিস্তারিত"
+        ],
+        "kind": "table",
+        "rows": [
+          [
+            [
+              {
+                "content": [
+                  {
+                    "t": "প্রোডাক্ট"
+                  }
+                ],
+                "type": "p"
+              }
+            ],
+            [
+              {
+                "content": [
+                  {
+                    "t": "PKG Secret Facepack"
+                  }
+                ],
+                "type": "p"
+              }
+            ]
+          ],
+          [
+            [
+              {
+                "content": [
+                  {
+                    "t": "মূল্য"
+                  }
+                ],
+                "type": "p"
+              }
+            ],
+            [
+              {
+                "content": [
+                  {
+                    "t": "৩৮০ টাকা"
+                  }
+                ],
+                "type": "p"
+              }
+            ]
+          ],
+          [
+            [
+              {
+                "content": [
+                  {
+                    "t": "পরিমাণ"
+                  }
+                ],
+                "type": "p"
+              }
+            ],
+            [
+              {
+                "content": [
+                  {
+                    "t": "২৫০ গ্রাম"
+                  }
+                ],
+                "type": "p"
+              }
+            ]
+          ],
+          [
+            [
+              {
+                "content": [
+                  {
+                    "t": "ব্যবহারকাল"
+                  }
+                ],
+                "type": "p"
+              }
+            ],
+            [
+              {
+                "content": [
+                  {
+                    "t": "প্রায় ২.৫ থেকে ৩ মাস"
+                  }
+                ],
+                "type": "p"
+              }
+            ]
+          ],
+          [
+            [
+              {
+                "content": [
+                  {
+                    "t": "প্রধান উপাদান"
+                  }
+                ],
+                "type": "p"
+              }
+            ],
+            [
+              {
+                "content": [
+                  {
+                    "t": "মুলতানি মাটি, বেসন, চালের গুঁড়া"
+                  }
+                ],
+                "type": "p"
+              }
+            ]
+          ],
+          [
+            [
+              {
+                "content": [
+                  {
+                    "t": "ব্যবহার"
+                  }
+                ],
+                "type": "p"
+              }
+            ],
+            [
+              {
+                "content": [
+                  {
+                    "t": "পানি / কাঁচা দুধ / অ্যালোভেরা / মধুর সঙ্গে মিশিয়ে"
+                  }
+                ],
+                "type": "p"
+              }
+            ]
+          ],
+          [
+            [
+              {
+                "content": [
+                  {
+                    "t": "উপযোগিতা"
+                  }
+                ],
+                "type": "p"
+              }
+            ],
+            [
+              {
+                "content": [
+                  {
+                    "t": "ডালনেস, ব্ল্যাকহেড, হোয়াইটহেড, সানবার্ন ও ত্বকের যত্ন"
+                  }
+                ],
+                "type": "p"
+              }
+            ]
+          ]
+        ]
+      },
+      {
+        "items": [
+          {
+            "blocks": [
+              {
+                "content": [
+                  {
+                    "t": "কাস্টমারের স্কিনের সমস্যা বুঝে তারপর প্রোডাক্টের উপকারিতা ব্যাখ্যা করবেন। স্থায়ীভাবে দাগ দূর হবে বা নির্দিষ্ট দিনে ফলাফল নিশ্চিত হবে, এমন নিশ্চয়তা দেওয়া যাবে না। চোখের আশপাশের সংবেদনশীল স্থানে প্যাক ব্যবহার করতে বলবেন না।"
+                  }
+                ],
+                "type": "p"
+              }
+            ],
+            "label": "Training Note"
+          }
+        ],
+        "kind": "fields"
+      }
+    ],
+    "pageTitle": "Face Pack FAQ",
+    "slug": "face-pack-faq",
+    "title": "Face Pack FAQ",
+    "source": "https://sites.google.com/view/paikarighorfaq/home/face-pack-faq"
+  },
+  "pictures": [
+    {
+      "index": 1,
+      "name": "Secret Hair Pack",
+      "category": "Hair",
+      "imageType": "Single Product",
+      "imageName": "secret-hair-pack.jpeg",
+      "url": "/__l5e/assets-v1/2137b93a-7b27-425b-ab73-56c50f5ede0d/secret-hair-pack.jpeg",
+      "sha256": "36d9ac3550a784df579f41e3cb0ad35956001c51deb4fb988bed8ed5f6ce28e0"
+    },
+    {
+      "index": 2,
+      "name": "Secret Dandruff Pack",
+      "category": "Hair",
+      "imageType": "Single Product",
+      "imageName": "secret-dandruff-pack.jpeg",
+      "url": "/__l5e/assets-v1/3fc95a3b-00bc-4d6a-96ec-a129bc2f02ee/secret-dandruff-pack.jpeg",
+      "sha256": "8f90c5a39b83935ec82f1b0fb52cf8d204663d55aa181de68f107145c9b4e00e"
+    },
+    {
+      "index": 3,
+      "name": "Melasma Cream",
+      "category": "Face",
+      "imageType": "Single Product",
+      "imageName": "melasma-cream.jpeg",
+      "url": "/__l5e/assets-v1/2981e08c-9fca-4ac0-875f-2f4a59c84678/melasma-cream.jpeg",
+      "sha256": "e38c5f1d8aae499610cb7f10ea17c1cb84346534aa6d926c571b5688028eebbf"
+    },
+    {
+      "index": 4,
+      "name": "Night Cream",
+      "category": "Face",
+      "imageType": "Single Product",
+      "imageName": "night-cream.jpeg",
+      "url": "/__l5e/assets-v1/6e501e71-3917-4a07-b353-2d2ce657acb4/night-cream.jpeg",
+      "sha256": "2e7cddb48752a69d013dd60a4eeaace09251ff2ad53b2f87ec2202fc5187b15b"
+    },
+    {
+      "index": 5,
+      "name": "Secret Pore Minimizer Pack",
+      "category": "Face",
+      "imageType": "Single Product",
+      "imageName": "secret-pore-minimizer-pack.jpeg",
+      "url": "/__l5e/assets-v1/7d9e415c-b48e-455c-b03d-01227358b388/secret-pore-minimizer-pack.jpeg",
+      "sha256": "9f145bda1d305e6cd81c12f815113ffa8db139e97cfffe9e9fa64af0a8c11e8f"
+    },
+    {
+      "index": 6,
+      "name": "Secret Body Pack",
+      "category": "Body",
+      "imageType": "Single Product",
+      "imageName": "secret-body-pack.jpeg",
+      "url": "/__l5e/assets-v1/485e8932-e862-4b1e-88b0-6072db6ef66a/secret-body-pack.jpeg",
+      "sha256": "5f2039b794fa43803e8b9c80058f982beb474425ab26a5c32c0c0361930e3518"
+    },
+    {
+      "index": 7,
+      "name": "Secret Face Pack",
+      "category": "Face",
+      "imageType": "Single Product",
+      "imageName": "secret-face-pack.jpeg",
+      "url": "/__l5e/assets-v1/8658881a-df4e-4ac9-a241-8d3988031976/secret-face-pack.jpeg",
+      "sha256": "41484405984cbfc2fb785d6da66f7ed805a2cc6705671a0a1fd31a56964ab198"
+    },
+    {
+      "index": 8,
+      "name": "Acne Gel Cream",
+      "category": "Face",
+      "imageType": "Single Product",
+      "imageName": "acne-gel-cream.jpeg",
+      "url": "/__l5e/assets-v1/25443ad3-b239-41c4-961f-5585da658226/acne-gel-cream.jpeg",
+      "sha256": "e376bd2072d72b137fa71975762cf7bf238471ad2d1f106f29be81a56f0edd3e"
+    },
+    {
+      "index": 9,
+      "name": "Rice Water with Herbs Shampoo",
+      "category": "Hair",
+      "imageType": "Single Product",
+      "imageName": "rice-water-herbs-shampoo.jpeg",
+      "url": "/__l5e/assets-v1/f54da319-fc33-4d21-8f38-66a7a245738d/rice-water-herbs-shampoo.jpeg",
+      "sha256": "7a50c8716a78e0c6bf30c9f022de2cb5e082c17c0b95d3cacb29cdb9d8f5dc3c"
+    },
+    {
+      "index": 10,
+      "name": "Secret Hair Oil — Upright Box",
+      "category": "Hair",
+      "imageType": "Single Product",
+      "imageName": "secret-hair-oil-upright.jpeg",
+      "url": "/__l5e/assets-v1/d977a6c3-6db6-4377-90b3-1560d911dabb/secret-hair-oil-upright.jpeg",
+      "sha256": "df59c669280c32efedfa0448e307a5d093e97646a7d38bd928dece548889d124"
+    },
+    {
+      "index": 11,
+      "name": "Secret Lip Balm",
+      "category": "Lip & Maju",
+      "imageType": "Single Product",
+      "imageName": "secret-lip-balm.jpeg",
+      "url": "/__l5e/assets-v1/e2e37dbb-8da3-4990-a501-d26102a945d9/secret-lip-balm.jpeg",
+      "sha256": "ba8f7a3b54cae2b023bb747b47499758dbe7d54689cc64635b1a1e543f93afba"
+    },
+    {
+      "index": 12,
+      "name": "Secret Acne Pack",
+      "category": "Face",
+      "imageType": "Single Product",
+      "imageName": "secret-acne-pack.jpeg",
+      "url": "/__l5e/assets-v1/04bc0986-ba51-4c44-a6f9-a73c392a1d1d/secret-acne-pack.jpeg",
+      "sha256": "0ffee7007c1455cd84812b727ae40176c39c58a6c5beb3d9973daafb6fb61ca7"
+    },
+    {
+      "index": 13,
+      "name": "Melasma Remover Pack",
+      "category": "Face",
+      "imageType": "Single Product",
+      "imageName": "melasma-remover-pack.jpeg",
+      "url": "/__l5e/assets-v1/0bce83b4-be8c-46d5-ba63-18f676d42929/melasma-remover-pack.jpeg",
+      "sha256": "be857f76b87ae035b5e80ed477ac40f4d08ef874789cce656e0a5aaba90d5872"
+    },
+    {
+      "index": 14,
+      "name": "PKG Body Lotion",
+      "category": "Body",
+      "imageType": "Single Product",
+      "imageName": "pkg-body-lotion.jpeg",
+      "url": "/__l5e/assets-v1/facff74e-4c69-4598-98b1-4e3f1a9eeef7/pkg-body-lotion.jpeg",
+      "sha256": "e4529263869a6e2718ce97d72803d837c79255870eac5fc8d6ca1579a0b690c7"
+    },
+    {
+      "index": 15,
+      "name": "Secret Hair Oil — Flat Box",
+      "category": "Hair",
+      "imageType": "Single Product",
+      "imageName": "secret-hair-oil-flat-box.jpeg",
+      "url": "/__l5e/assets-v1/8090bf9b-4f96-475e-81ef-f091e7fd2453/secret-hair-oil-flat-box.jpeg",
+      "sha256": "79afed00285dd287e51cd411c9f7ba9c46cf22669c0bcafc4094782f2e68eec9"
+    },
+    {
+      "index": 16,
+      "name": "Acne Combo",
+      "category": "Face",
+      "imageType": "Combo",
+      "imageName": "acne-combo.jpeg",
+      "url": "/__l5e/assets-v1/5fd1b131-c641-41f2-8b1d-3481c086121e/acne-combo.jpeg",
+      "sha256": "9d004cce9dac5aaf1950af50472faf0def5cc17b5a2341045763d52f7cf5deb5"
+    },
+    {
+      "index": 17,
+      "name": "Body Pack & Body Lotion Combo",
+      "category": "Body",
+      "imageType": "Combo",
+      "imageName": "body-pack-body-lotion-combo.jpeg",
+      "url": "/__l5e/assets-v1/555e6fbe-6fec-4464-b986-995d41878a94/body-pack-body-lotion-combo.jpeg",
+      "sha256": "dd463224d555391508c5dfa6e8a0200a21e3795c25808ba16da337c232e886e6"
+    },
+    {
+      "index": 18,
+      "name": "Paikarighor Product Collection",
+      "category": "Collection",
+      "imageType": "Combo",
+      "imageName": "paikarighor-product-collection.jpeg",
+      "url": "/__l5e/assets-v1/b31d0c6a-f977-43c0-afbc-fe99652cdb4c/paikarighor-product-collection.jpeg",
+      "sha256": "5beaa59ec808585d0c2bd1c0b05ac19c859195563341db9821b57f694f135736"
+    },
+    {
+      "index": 19,
+      "name": "Pore Minimizer & Night Cream Combo",
+      "category": "Face",
+      "imageType": "Combo",
+      "imageName": "pore-minimizer-night-cream-combo.jpeg",
+      "url": "/__l5e/assets-v1/dd7e4342-1ab7-450c-b856-796786098a8c/pore-minimizer-night-cream-combo.jpeg",
+      "sha256": "945b450d5571d8ce1105295e4dfb936a8fe395e2195ce8d716091d3d0600db62"
+    },
+    {
+      "index": 20,
+      "name": "Face Pack & Night Cream Combo",
+      "category": "Face",
+      "imageType": "Combo",
+      "imageName": "face-pack-night-cream-combo.jpeg",
+      "url": "/__l5e/assets-v1/86472f4d-40c9-4e63-9f9e-18e510e01f5d/face-pack-night-cream-combo.jpeg",
+      "sha256": "4e435350d5a3697d4d8c9b69a500cda583003be87219f514bf22f044eb98a1ad"
+    },
+    {
+      "index": 21,
+      "name": "Dandruff Pack & Hair Oil Combo",
+      "category": "Hair",
+      "imageType": "Combo",
+      "imageName": "dandruff-pack-hair-oil-combo.jpeg",
+      "url": "/__l5e/assets-v1/ab320849-c19a-4a33-857d-64b35800921e/dandruff-pack-hair-oil-combo.jpeg",
+      "sha256": "785907500fed0c6c19e355a278177f89125a17c5e0e040f28cde2a6846cb04a2"
+    },
+    {
+      "index": 22,
+      "name": "Hair Pack & Hair Oil Combo",
+      "category": "Hair",
+      "imageType": "Combo",
+      "imageName": "hair-pack-hair-oil-combo.jpeg",
+      "url": "/__l5e/assets-v1/a503588a-2add-41f9-be0f-e3488d9a1bbd/hair-pack-hair-oil-combo.jpeg",
+      "sha256": "5b06eb918b243fc03a18b5b3ce8284eac810ef4ce70c41b0e039659d087c6002"
+    },
+    {
+      "index": 23,
+      "name": "Dandruff Pack & Shampoo Combo",
+      "category": "Hair",
+      "imageType": "Combo",
+      "imageName": "dandruff-pack-shampoo-combo.jpeg",
+      "url": "/__l5e/assets-v1/36bf7b55-614d-4c36-9efb-726df0e03493/dandruff-pack-shampoo-combo.jpeg",
+      "sha256": "ead3a2c33e58d14f5fa812eac0d6db71a47740e38505a74cee3868a6f7169c30"
+    },
+    {
+      "index": 24,
+      "name": "Hair Pack & Shampoo Combo",
+      "category": "Hair",
+      "imageType": "Combo",
+      "imageName": "hair-pack-shampoo-combo.jpeg",
+      "url": "/__l5e/assets-v1/6986dc83-9a6a-4528-aa1f-37d08c2a7134/hair-pack-shampoo-combo.jpeg",
+      "sha256": "d5cdcca222808beb002709c191b4cd2fe494c759a386b1191127934ce88ae925"
+    },
+    {
+      "index": 25,
+      "name": "Melasma Remover & Cream Combo",
+      "category": "Face",
+      "imageType": "Combo",
+      "imageName": "melasma-remover-cream-combo.jpeg",
+      "url": "/__l5e/assets-v1/64eea302-51d0-4835-be7b-3600222c3b31/melasma-remover-cream-combo.jpeg",
+      "sha256": "e04fb6a92700a450f04697c56e573934093baccd220be665ea8a4e72bba6d8d3"
+    }
+  ],
+  "galleryNodes": [
+    {
+      "columns": [
+        [
+          {
+            "src": "24-01",
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "b": 1,
+                "t": "সিক্রেট হেয়ার প্যাক"
+              }
+            ],
+            "type": "p"
+          }
+        ],
+        [
+          {
+            "src": "24-02",
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "b": 1,
+                "t": "সিক্রেট ফেইস প্যাক"
+              }
+            ],
+            "type": "p"
+          }
+        ],
+        [
+          {
+            "src": "24-03",
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "b": 1,
+                "t": "সিক্রেট একনি প্যাক"
+              }
+            ],
+            "type": "p"
+          }
+        ],
+        [
+          {
+            "src": "24-04",
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "b": 1,
+                "t": "সিক্রেট ডেন্ড্রাফ প্যাক"
+              }
+            ],
+            "type": "p"
+          }
+        ]
+      ],
+      "kind": "row"
+    },
+    {
+      "columns": [
+        [
+          {
+            "src": "24-05",
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "b": 1,
+                "t": "সিক্রেট পোর মিনিমাইজার প্যাক"
+              }
+            ],
+            "type": "p"
+          }
+        ],
+        [
+          {
+            "src": "24-06",
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "b": 1,
+                "t": "একনি জেল ক্রিম"
+              }
+            ],
+            "type": "p"
+          }
+        ],
+        [
+          {
+            "src": "24-07",
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "b": 1,
+                "t": "মেলাজমা রিমুভার প্যাক"
+              }
+            ],
+            "type": "p"
+          }
+        ],
+        [
+          {
+            "src": "24-08",
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "b": 1,
+                "t": "মেলাজমা ক্রিম"
+              }
+            ],
+            "type": "p"
+          }
+        ]
+      ],
+      "kind": "row"
+    },
+    {
+      "columns": [
+        [
+          {
+            "src": "24-09",
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "b": 1,
+                "t": "সিক্রেট লিপবাম"
+              }
+            ],
+            "type": "p"
+          }
+        ],
+        [
+          {
+            "src": "24-10",
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "b": 1,
+                "t": "সিক্রেট বডি প্যাক"
+              }
+            ],
+            "type": "p"
+          }
+        ],
+        [
+          {
+            "src": "24-11",
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "b": 1,
+                "t": "মাজুফল"
+              }
+            ],
+            "type": "p"
+          }
+        ],
+        [
+          {
+            "src": "24-12",
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "b": 1,
+                "t": "নাইট ক্রিম"
+              }
+            ],
+            "type": "p"
+          }
+        ]
+      ],
+      "kind": "row"
+    },
+    {
+      "columns": [
+        [
+          {
+            "src": "24-13",
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "b": 1,
+                "t": "PKG বডি লোশন"
+              }
+            ],
+            "type": "p"
+          }
+        ],
+        [
+          {
+            "src": "24-14",
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "b": 1,
+                "t": "সিক্রেট হেয়ার অয়েল"
+              }
+            ],
+            "type": "p"
+          }
+        ],
+        [
+          {
+            "src": "24-15",
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "b": 1,
+                "h": "/rice-water-herbs-shampoo",
+                "t": "রাইস ওয়াটার উইথ হার্বস শ্যাম্পু"
+              }
+            ],
+            "type": "p"
+          }
+        ]
+      ],
+      "kind": "row"
+    },
+    {
+      "kind": "row",
+      "columns": [
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/2137b93a-7b27-425b-ab73-56c50f5ede0d/secret-hair-pack.jpeg",
+            "category": "Hair",
+            "imageType": "Single Product",
+            "imageName": "secret-hair-pack.jpeg",
+            "sourceIndex": 1
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Secret Hair Pack",
+                "b": 1
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/3fc95a3b-00bc-4d6a-96ec-a129bc2f02ee/secret-dandruff-pack.jpeg",
+            "category": "Hair",
+            "imageType": "Single Product",
+            "imageName": "secret-dandruff-pack.jpeg",
+            "sourceIndex": 2
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Secret Dandruff Pack",
+                "b": 1
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/2981e08c-9fca-4ac0-875f-2f4a59c84678/melasma-cream.jpeg",
+            "category": "Face",
+            "imageType": "Single Product",
+            "imageName": "melasma-cream.jpeg",
+            "sourceIndex": 3
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Melasma Cream",
+                "b": 1
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/6e501e71-3917-4a07-b353-2d2ce657acb4/night-cream.jpeg",
+            "category": "Face",
+            "imageType": "Single Product",
+            "imageName": "night-cream.jpeg",
+            "sourceIndex": 4
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Night Cream",
+                "b": 1
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "kind": "row",
+      "columns": [
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/7d9e415c-b48e-455c-b03d-01227358b388/secret-pore-minimizer-pack.jpeg",
+            "category": "Face",
+            "imageType": "Single Product",
+            "imageName": "secret-pore-minimizer-pack.jpeg",
+            "sourceIndex": 5
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Secret Pore Minimizer Pack",
+                "b": 1
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/485e8932-e862-4b1e-88b0-6072db6ef66a/secret-body-pack.jpeg",
+            "category": "Body",
+            "imageType": "Single Product",
+            "imageName": "secret-body-pack.jpeg",
+            "sourceIndex": 6
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Secret Body Pack",
+                "b": 1
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/8658881a-df4e-4ac9-a241-8d3988031976/secret-face-pack.jpeg",
+            "category": "Face",
+            "imageType": "Single Product",
+            "imageName": "secret-face-pack.jpeg",
+            "sourceIndex": 7
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Secret Face Pack",
+                "b": 1
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/25443ad3-b239-41c4-961f-5585da658226/acne-gel-cream.jpeg",
+            "category": "Face",
+            "imageType": "Single Product",
+            "imageName": "acne-gel-cream.jpeg",
+            "sourceIndex": 8
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Acne Gel Cream",
+                "b": 1
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "kind": "row",
+      "columns": [
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/f54da319-fc33-4d21-8f38-66a7a245738d/rice-water-herbs-shampoo.jpeg",
+            "category": "Hair",
+            "imageType": "Single Product",
+            "imageName": "rice-water-herbs-shampoo.jpeg",
+            "sourceIndex": 9
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Rice Water with Herbs Shampoo",
+                "b": 1
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/d977a6c3-6db6-4377-90b3-1560d911dabb/secret-hair-oil-upright.jpeg",
+            "category": "Hair",
+            "imageType": "Single Product",
+            "imageName": "secret-hair-oil-upright.jpeg",
+            "sourceIndex": 10
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Secret Hair Oil — Upright Box",
+                "b": 1
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/e2e37dbb-8da3-4990-a501-d26102a945d9/secret-lip-balm.jpeg",
+            "category": "Lip & Maju",
+            "imageType": "Single Product",
+            "imageName": "secret-lip-balm.jpeg",
+            "sourceIndex": 11
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Secret Lip Balm",
+                "b": 1
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/04bc0986-ba51-4c44-a6f9-a73c392a1d1d/secret-acne-pack.jpeg",
+            "category": "Face",
+            "imageType": "Single Product",
+            "imageName": "secret-acne-pack.jpeg",
+            "sourceIndex": 12
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Secret Acne Pack",
+                "b": 1
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "kind": "row",
+      "columns": [
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/0bce83b4-be8c-46d5-ba63-18f676d42929/melasma-remover-pack.jpeg",
+            "category": "Face",
+            "imageType": "Single Product",
+            "imageName": "melasma-remover-pack.jpeg",
+            "sourceIndex": 13
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Melasma Remover Pack",
+                "b": 1
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/facff74e-4c69-4598-98b1-4e3f1a9eeef7/pkg-body-lotion.jpeg",
+            "category": "Body",
+            "imageType": "Single Product",
+            "imageName": "pkg-body-lotion.jpeg",
+            "sourceIndex": 14
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "PKG Body Lotion",
+                "b": 1
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/8090bf9b-4f96-475e-81ef-f091e7fd2453/secret-hair-oil-flat-box.jpeg",
+            "category": "Hair",
+            "imageType": "Single Product",
+            "imageName": "secret-hair-oil-flat-box.jpeg",
+            "sourceIndex": 15
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Secret Hair Oil — Flat Box",
+                "b": 1
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/5fd1b131-c641-41f2-8b1d-3481c086121e/acne-combo.jpeg",
+            "category": "Face",
+            "imageType": "Combo",
+            "imageName": "acne-combo.jpeg",
+            "sourceIndex": 16
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Acne Combo",
+                "b": 1
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "kind": "row",
+      "columns": [
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/555e6fbe-6fec-4464-b986-995d41878a94/body-pack-body-lotion-combo.jpeg",
+            "category": "Body",
+            "imageType": "Combo",
+            "imageName": "body-pack-body-lotion-combo.jpeg",
+            "sourceIndex": 17
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Body Pack & Body Lotion Combo",
+                "b": 1
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/b31d0c6a-f977-43c0-afbc-fe99652cdb4c/paikarighor-product-collection.jpeg",
+            "category": "Collection",
+            "imageType": "Combo",
+            "imageName": "paikarighor-product-collection.jpeg",
+            "sourceIndex": 18
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Paikarighor Product Collection",
+                "b": 1
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/dd7e4342-1ab7-450c-b856-796786098a8c/pore-minimizer-night-cream-combo.jpeg",
+            "category": "Face",
+            "imageType": "Combo",
+            "imageName": "pore-minimizer-night-cream-combo.jpeg",
+            "sourceIndex": 19
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Pore Minimizer & Night Cream Combo",
+                "b": 1
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/86472f4d-40c9-4e63-9f9e-18e510e01f5d/face-pack-night-cream-combo.jpeg",
+            "category": "Face",
+            "imageType": "Combo",
+            "imageName": "face-pack-night-cream-combo.jpeg",
+            "sourceIndex": 20
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Face Pack & Night Cream Combo",
+                "b": 1
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "kind": "row",
+      "columns": [
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/ab320849-c19a-4a33-857d-64b35800921e/dandruff-pack-hair-oil-combo.jpeg",
+            "category": "Hair",
+            "imageType": "Combo",
+            "imageName": "dandruff-pack-hair-oil-combo.jpeg",
+            "sourceIndex": 21
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Dandruff Pack & Hair Oil Combo",
+                "b": 1
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/a503588a-2add-41f9-be0f-e3488d9a1bbd/hair-pack-hair-oil-combo.jpeg",
+            "category": "Hair",
+            "imageType": "Combo",
+            "imageName": "hair-pack-hair-oil-combo.jpeg",
+            "sourceIndex": 22
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Hair Pack & Hair Oil Combo",
+                "b": 1
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/36bf7b55-614d-4c36-9efb-726df0e03493/dandruff-pack-shampoo-combo.jpeg",
+            "category": "Hair",
+            "imageType": "Combo",
+            "imageName": "dandruff-pack-shampoo-combo.jpeg",
+            "sourceIndex": 23
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Dandruff Pack & Shampoo Combo",
+                "b": 1
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/6986dc83-9a6a-4528-aa1f-37d08c2a7134/hair-pack-shampoo-combo.jpeg",
+            "category": "Hair",
+            "imageType": "Combo",
+            "imageName": "hair-pack-shampoo-combo.jpeg",
+            "sourceIndex": 24
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Hair Pack & Shampoo Combo",
+                "b": 1
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "kind": "row",
+      "columns": [
+        [
+          {
+            "type": "image",
+            "src": "/__l5e/assets-v1/64eea302-51d0-4835-be7b-3600222c3b31/melasma-remover-cream-combo.jpeg",
+            "category": "Face",
+            "imageType": "Combo",
+            "imageName": "melasma-remover-cream-combo.jpeg",
+            "sourceIndex": 25
+          },
+          {
+            "type": "p",
+            "content": [
+              {
+                "t": "Melasma Remover & Cream Combo",
+                "b": 1
+              }
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

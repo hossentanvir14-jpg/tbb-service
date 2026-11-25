@@ -18,7 +18,7 @@ export type ParaFormat = { align?: Align; lh?: number; sa?: number; ind?: number
 export type Block =
   | ({ type: "p" | "h1" | "h2" | "h3"; content: Segment[] } & ParaFormat)
   | ({ type: "li"; content: Segment[]; list: "ul" | "ol"; level: number } & Omit<ParaFormat, "ind">)
-  | { type: "image"; src: string }
+  | { type: "image"; src: string; category?: string; imageType?: "Single Product" | "Combo"; imageName?: string; sourceIndex?: number }
   | { type: "button"; label: string; href: string };
 /** Pinned section: shown first with the campaign-style highlight, on its own page or on Home. */
 export type Pin = { where: "page" | "home"; priority: number; title?: string; cta?: string; href?: string };

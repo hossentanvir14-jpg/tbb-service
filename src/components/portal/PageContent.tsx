@@ -15,6 +15,11 @@ import { ConfirmDelete } from "@/components/cms/BlockEditor";
 import { PinDialog, PinnedSlab } from "@/components/cms/PinControls";
 import { moveNode, withPin } from "@/lib/pages";
 import { questionAnswerBlocks } from "@/lib/cms-patch";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { FaqSections } from "./FaqSections";
+import { ProductPictureGallery } from "./ProductPictureGallery";
+import { faqMatches, faqSections } from "@/lib/faq";
 
 /** Where a node lives in the site document, for on-page editing. */
 export type Loc = { path: CmsPath; scope: string; title: string };
@@ -53,6 +58,12 @@ function Row({ node, copyable, loc, onAddImages, product = false }: { node: Extr
           )}
         >
           <Blocks blocks={c} copyable={copyable} addImages={!gallery} edit={loc && { path: [...loc.path, "columns", i], scope: loc.scope, label: loc.title }} />
+          {gallery && c[0]?.type === "image" && c[0].category !== undefined && <p className="text-xs text-muted-foreground">
+            {loc ? <InlineText path={[...loc.path, "columns", i, 0, "category"]} value={c[0].category} scope={loc.scope} label="Picture category" /> : c[0].category} · {c[0].imageType}
+          </p>}
+          {gallery && c[0]?.type === "image" && c[0].imageName !== undefined && <p className="break-all text-xs text-muted-foreground">
+            {loc ? <InlineText path={[...loc.path, "columns", i, 0, "imageName"]} value={c[0].imageName} scope={loc.scope} label="Image name" /> : c[0].imageName}
+          </p>}
         </div>
       ))}
       {gallery && onAddImages && <AddImagesCard folder="Gallery images" className="h-full" onAdd={onAddImages} />}
@@ -296,6 +307,8 @@ function AddSectionBar({ page, pageIndex }: { page: SitePage; pageIndex: number 
 }
 
 export function PageContent({ page }: { page: SitePage }) {
+  const [faqQuery, setFaqQuery] = useState("");
+  const [expanded, setExpanded] = useState(true);
   const site = useCmsBundle().site as unknown as { pages: SitePage[] };
   const pageIndex = site.pages.findIndex((p) => p.slug === page.slug);
   const original = page.nodes;
@@ -315,7 +328,7 @@ export function PageContent({ page }: { page: SitePage }) {
   const nodes = page.nodes.filter((n) => !ingredients.includes(n as Extract<PageNode, { kind: "row" }>));
   const galleries = nodes.filter((n): n is Extract<PageNode, { kind: "row" }> => n.kind === "row" && isGalleryColumn(n));
   const lastGallery = galleries[galleries.length - 1];
-  const { patch } = useEditMode();
+  const { patch, active } = useEditMode();
   // A row holds at most 4 pictures: fill the last gallery row, then continue in new rows right after it.
   const addToGallery = async (imgs: { url: string; name: string }[]) => {
     const at = lastGallery ? original.indexOf(lastGallery) : -1;
@@ -328,12 +341,23 @@ export function PageContent({ page }: { page: SitePage }) {
   );
   return (
     <div className="space-y-6">
+      {page.kind === "faq" && !active && <div className="flex flex-wrap items-center gap-2">
+        <Input aria-label="Search FAQ" placeholder="Search questions and answers…" className="min-w-48 flex-1" value={faqQuery} onChange={(e) => setFaqQuery(e.target.value)} />
+        <Button variant="outline" size="sm" onClick={() => setExpanded((v) => !v)}>{expanded ? "Collapse all" : "Expand all"}</Button>
+        {faqQuery && <Button variant="ghost" size="sm" onClick={() => setFaqQuery("")}>Clear</Button>}
+      </div>}
       {pinned.map((n, i) => shell(n, (
         <PinnedSlab title={n.pin!.title || page.title} cta={n.pin!.cta ? { label: n.pin!.cta, href: n.pin!.href || `/${page.slug}` } : undefined}>
           <NodeView node={n} loc={locOf(n)} copyable={copyable} product={isFaqProductRow(stored, n)} />
         </PinnedSlab>
       ), `pin${i}`))}
-      {nodes.map((n, i) => shell(n, <NodeView node={n} loc={locOf(n)} copyable={copyable} onAddImages={n === lastGallery ? addToGallery : undefined} product={isFaqProductRow(stored, n)} />, i))}
+      {page.kind === "gallery" && !active ? <ProductPictureGallery nodes={nodes} locOf={locOf} /> : nodes.map((n, i) => {
+        if (page.kind === "faq" && !active && n.kind === "row" && n.columns.some((c) => faqSections(c).sections.length > 0)) {
+          return <div key={i} className="space-y-4">{n.columns.map((blocks, j) => <FaqSections key={j} blocks={blocks} query={faqQuery} expanded={expanded} />)}</div>;
+        }
+        return shell(n, <NodeView node={n} loc={locOf(n)} copyable={copyable} onAddImages={n === lastGallery ? addToGallery : undefined} product={isFaqProductRow(stored, n)} />, i);
+      })}
+      {page.kind === "faq" && faqQuery && !nodes.some((n) => n.kind === "row" && n.columns.some((c) => faqSections(c).sections.some((s) => faqMatches([s.question, ...s.answers], faqQuery)))) && <p className="text-center text-muted-foreground">No matching questions.</p>}
       {ingredients.length > 0 && <IngredientSlab rows={ingredients} locOf={locOf} wrap={shell} />}
       {page.kind === "gallery" && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><AddProductCard /></div>}
       <AddSectionBar page={page} pageIndex={pageIndex} />

@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "showPopup": true,
+  "showPopup": false,
   "showShortcut": true,
   "startDate": "",
   "endDate": "",

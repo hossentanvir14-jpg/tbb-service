@@ -1,10 +1,10 @@
 # Roadmap
 
 ## Face FAQ and November picture import
-- [ ] Update the existing Face Pack FAQ from Google Sites and the supplied wording without creating a duplicate page or product table.
-- [ ] Identify and import all 15 single-product pictures and 10 combo pictures into the existing gallery with editable names, categories and types.
-- [ ] Disable referral auto-popup while preserving campaign and admin setting.
-- [ ] Verify FAQ search/copy/collapse, gallery images, admin editing and desktop/mobile views; check reported hook error.
+- [x] Updated the existing Face Pack FAQ: 15 customer questions plus example prompts; supplied revised answers take precedence over conflicting source promises. Existing table/training note/photos retained, no new table/page.
+- [x] Imported 15 single-product and 10 combo pictures unchanged into the existing gallery; 15 original pictures retained. Unique captions/image names, categories, type filters and admin name/category editing.
+- [x] Disabled referral auto-popup in published CMS and fallback; campaign/shortcut/tracking and admin re-enable setting retained.
+- [x] FAQ search/collapse/copy, all 25 images, admin category save/read-back/restore, desktop/phone/current viewport verified; reported hook error absent, latest build OK, 204 tests passed. Temporary category test history/admin role removed.
 
 ## Paikarighor branding
 - [x] Browser tab icon = PKG logo. Renaming to "Paikarighor Admin Portal" was undone at user request: original "PKG Service Portal" name, titles, header and logos restored.

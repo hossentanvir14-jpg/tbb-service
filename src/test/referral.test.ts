@@ -53,6 +53,12 @@ describe("referral rewards", () => {
 });
 
 describe("campaign visibility", () => {
+  it("keeps the campaign enabled without an automatic popup for new or returning visitors", () => {
+    expect(DEFAULT_REFERRAL.enabled).toBe(true);
+    expect(DEFAULT_REFERRAL.showShortcut).toBe(true);
+    expect(shouldShowPopup(DEFAULT_REFERRAL, null, "2026-11-25")).toBe(false);
+    expect(shouldShowPopup(DEFAULT_REFERRAL, "2026-11-24", "2026-11-25")).toBe(false);
+  });
   it("respects on/off and start/end dates", () => {
     expect(isCampaignLive({ enabled: true, startDate: "", endDate: "" }, "2026-11-22")).toBe(true);
     expect(isCampaignLive({ enabled: false, startDate: "", endDate: "" }, "2026-11-22")).toBe(false);
