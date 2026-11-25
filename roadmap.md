@@ -1,7 +1,12 @@
 # Roadmap
 
+## Exact Face Pack source replacement
+- [x] Replaced 15 old customer Q&A and added product details/table/training note with all 50 exact source paragraphs: 14 customer Q&A and 5 example questions. Existing photo, URL and shared Acne FAQ controls retained; previous content saved in history.
+- [x] Verified all already-imported 15 singles/10 combos load on desktop/phone; no duplicates, all other pages/gallery/referral data unchanged and popup disabled.
+- [x] Published text matches source character for character; desktop/phone search, question/answer/Q&A clipboard, individual/all expand-collapse and navigation verified; 207 tests pass, latest build OK, reported hook error absent.
+
 ## Face FAQ and November picture import
-- [x] Updated the existing Face Pack FAQ: 15 customer questions plus example prompts; supplied revised answers take precedence over conflicting source promises. Existing table/training note/photos retained, no new table/page.
+- [x] Earlier 15-question Face FAQ import superseded by the exact-source replacement above; Google Sites is now the sole Face FAQ text source.
 - [x] Imported 15 single-product and 10 combo pictures unchanged into the existing gallery; 15 original pictures retained. Unique captions/image names, categories, type filters and admin name/category editing.
 - [x] Disabled referral auto-popup in published CMS and fallback; campaign/shortcut/tracking and admin re-enable setting retained.
 - [x] FAQ search/collapse/copy, all 25 images, admin category save/read-back/restore, desktop/phone/current viewport verified; reported hook error absent, latest build OK, 204 tests passed. Temporary category test history/admin role removed.
