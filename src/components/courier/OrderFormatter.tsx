@@ -3,24 +3,20 @@ import { Calculator, Copy, Loader2, RotateCcw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { generateOrder } from "@/lib/order-format.functions";
-import type { FormatResult } from "@/lib/order-format";
+import { generateOrderText, type FormatResult } from "@/lib/order-format";
 
 export function OrderFormatter() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [out, setOut] = useState<FormatResult | null>(null);
 
-  async function run() {
+  function run() {
     if (!input.trim()) return;
     setBusy(true);
     try {
-      setOut(await generateOrder({ data: { text: input } }));
-    } catch (e) {
-      const msg = e instanceof Error && /payment|credit/i.test(e.message)
-        ? "The AI service is out of credits right now. Please ask the workspace owner to add credits."
-        : "Could not generate the order. Please try again.";
-      toast.error(msg);
+      setOut(generateOrderText(input));
+    } catch {
+      toast.error("Could not read these order details. Please check and try again.");
     } finally {
       setBusy(false);
     }
@@ -31,7 +27,7 @@ export function OrderFormatter() {
       <div className="flex flex-wrap items-center gap-3">
         <Calculator className="size-7 text-primary" />
         <h2 className="font-display text-2xl font-bold">AI Order Formatter & Calculator</h2>
-        <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-xs font-semibold text-primary">AI</span>
+        <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-xs font-semibold text-primary">Instant</span>
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         <div className="space-y-3">

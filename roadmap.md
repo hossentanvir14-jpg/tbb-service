@@ -163,4 +163,4 @@
 
 ## AI Order Formatter & Calculator
 - [x] Slab below Courier Zone Checker, fixed prices/zones/totals in code, tests
-- [ ] Live AI check — blocked: workspace AI credits exhausted
+- [x] Switched to local Nuport text parser (no AI credits); verified with brief test case

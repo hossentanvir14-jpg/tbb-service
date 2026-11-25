@@ -14,3 +14,7 @@
 # Nuport
 
 - Nuport Order Tracker is a section of the Delivery Partner Check page (`NuportTracker.tsx`; old `/nuport-order-tracker` URL only redirects there, no menu item). Nuport is called only from `src/lib/nuport.functions.ts` (authenticated, active portal role, raw `Authorization: <NUPORT_API_KEY>`, per-employee rate limit); one input auto-detects invoice/order number (exact `/orders/{invoice}`) or BD phone (`/customers/{phone}/orders`, every cursor page, orders filtered to that customer, incomplete lists flagged). `src/lib/nuport.ts` normalizes input, whitelists fields and maps real status codes to badge colours; recent searches live in `nuport_recent_searches` (own rows only, last 10). Visitors get only `publicNuportLookup`: order number plus the order's own phone, same answer for missing order or wrong phone, status fields only (`toPublicOrder`), limits per hashed IP and per order logged in service-role-only `nuport_public_lookups`. "View Order in Nuport" (employees) links `app.nuport.io/sales-orders/{order id}`, the pattern Nuport's own app uses. Why: key never reaches the browser, results never mix customers, visitors can't read private data or probe phones.
+
+# Order Formatter
+
+- The Order Formatter (`OrderFormatter.tsx`) parses pasted Nuport/plain text locally in `src/lib/order-format.ts` with no AI call; official prices, product aliases and zone charges live there, and a Nuport Delivery Fee overrides the zone charge. Why: user requires no AI credits and deterministic totals.
