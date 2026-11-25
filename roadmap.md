@@ -1,5 +1,10 @@
 # Roadmap
 
+## Face FAQ minimal-copy UI correction
+- [x] Removed Face FAQ footer copy buttons and reused original individual-line icons; hidden until hover or touch/keyboard focus, exact individual text copied.
+- [x] Both Face FAQ images use equal responsive square frames with contain fitting (272×272 desktop/current, 169×169 phone); content and other FAQ presentation unchanged.
+- [x] Desktop/phone/current-size clipboard, icon reveal/hide, search, collapse and equal uncropped image frames verified; Acne controls unchanged, 207 tests pass, build OK, quoted hook error absent.
+
 ## Original Face FAQ embedded images
 - [x] Imported both original Google Sites images unchanged into permanent project assets and published them in their original opening row, indoor then outdoor; all 50 paragraphs and all other CMS data unchanged, prior row saved in history.
 - [x] Verified both served files are byte-identical to source downloads (1280×1089 and 1263×1303), uncropped at original aspect ratios, before the first question on desktop/390px phone/695×495 preview; no browser errors, 24 relevant checks pass, latest build OK and quoted hook error absent.

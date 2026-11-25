@@ -340,7 +340,7 @@ export function PageContent({ page }: { page: SitePage }) {
     <SectionShell key={key} page={page} pageIndex={pageIndex} nodeIndex={original.indexOf(n)} node={n} count={original.length}>{child}</SectionShell>
   );
   return (
-    <div className="space-y-6">
+    <div className={cn("space-y-6", page.slug === "face-pack-faq" && "[&_[data-image-block]]:aspect-square [&_[data-image-block]>img]:h-full [&_[data-image-block]>img]:w-full [&_[data-image-block]>img]:object-contain [&_[data-image-block]>img]:hover:scale-100 [&_[data-img]]:aspect-square [&_[data-img]>img]:h-full [&_[data-img]>img]:w-full [&_[data-img]>img]:object-contain")}>
       {page.kind === "faq" && !active && <div className="flex flex-wrap items-center gap-2">
         <Input aria-label="Search FAQ" placeholder="Search questions and answers…" className="min-w-48 flex-1" value={faqQuery} onChange={(e) => setFaqQuery(e.target.value)} />
         <Button variant="outline" size="sm" onClick={() => setExpanded((v) => !v)}>{expanded ? "Collapse all" : "Expand all"}</Button>
@@ -353,7 +353,7 @@ export function PageContent({ page }: { page: SitePage }) {
       ), `pin${i}`))}
       {page.kind === "gallery" && !active ? <ProductPictureGallery nodes={nodes} locOf={locOf} /> : nodes.map((n, i) => {
         if (page.kind === "faq" && !active && n.kind === "row" && n.columns.some((c) => faqSections(c).sections.length > 0)) {
-          return <div key={i} className="space-y-4">{n.columns.map((blocks, j) => <FaqSections key={j} blocks={blocks} query={faqQuery} expanded={expanded} />)}</div>;
+          return <div key={i} className="space-y-4">{n.columns.map((blocks, j) => <FaqSections key={j} blocks={blocks} query={faqQuery} expanded={expanded} lineCopy={page.slug === "face-pack-faq"} />)}</div>;
         }
         return shell(n, <NodeView node={n} loc={locOf(n)} copyable={copyable} onAddImages={n === lastGallery ? addToGallery : undefined} product={isFaqProductRow(stored, n)} />, i);
       })}

@@ -12,6 +12,7 @@ import { useSiteContent } from "@/components/cms/CmsProvider";
 import { useEditMode, type BlockListEdit } from "@/components/cms/EditMode";
 import { InlineBlocks } from "@/components/cms/InlineEdit";
 import { LinkColumn } from "@/components/cms/LinkControls";
+import { Button } from "@/components/ui/button";
 
 const TONE_CLASS: Record<Tone, string> = {
   red: "text-tone-red",
@@ -86,21 +87,26 @@ export function Inline({ segments }: { segments: Segment[] }) {
   );
 }
 
-function CopyButton({ text }: { text: string }) {
+function CopyButton({ text, touchCopy = false }: { text: string; touchCopy?: boolean }) {
   const [done, setDone] = useState(false);
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="icon"
       aria-label="Copy text"
-      onClick={() => {
-        void navigator.clipboard?.writeText(text.trim());
-        setDone(true);
-        setTimeout(() => setDone(false), 1400);
+      title="Copy text"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text.trim());
+          setDone(true);
+          setTimeout(() => setDone(false), 1400);
+        } catch { setDone(false); }
       }}
-      className="absolute -right-1 top-0.5 hidden rounded-md border border-border bg-card p-1 text-muted-foreground shadow-card transition-colors hover:text-primary group-hover/line:block focus-visible:block"
+      className={cn("absolute -right-1 top-0.5 hidden size-6 rounded-md border border-border bg-card p-1 text-muted-foreground shadow-card transition-colors hover:text-primary group-hover/line:block focus-visible:block", touchCopy && "group-focus-within/line:block")}
     >
       {done ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-    </button>
+    </Button>
   );
 }
 
@@ -130,7 +136,7 @@ export function ResourceButton({ label, href }: { label: string; href: string })
 }
 
 /** Renders a column of original blocks; consecutive list items become one list. */
-export function Blocks({ blocks, copyable = false, edit, addImages = true }: { blocks: Block[]; copyable?: boolean; edit?: BlockListEdit | undefined; /** Show "+ Add New Image" under sections that already have pictures. */ addImages?: boolean }) {
+export function Blocks({ blocks, copyable = false, edit, addImages = true, touchCopy = false }: { blocks: Block[]; copyable?: boolean; edit?: BlockListEdit | undefined; /** Show "+ Add New Image" under sections that already have pictures. */ addImages?: boolean; /** Focus a line to reveal its existing copy icon on touch devices. */ touchCopy?: boolean }) {
   const { active } = useEditMode();
   const { imageUrl } = useSiteContent();
   const fonts = fontsUsed(blocks).join(",");
@@ -171,9 +177,9 @@ export function Blocks({ blocks, copyable = false, edit, addImages = true }: { b
           )}
         >
           {items.map((it, k) => (
-            <li key={k} style={{ marginInlineStart: `${(it.level - 1) * 1.25}rem`, ...blockStyle(it) }} className="group/line relative pe-6">
+            <li key={k} tabIndex={touchCopy && copyable ? 0 : undefined} style={{ marginInlineStart: `${(it.level - 1) * 1.25}rem`, ...blockStyle(it) }} className="group/line relative pe-6">
               <Inline segments={it.content} />
-              {copyable && <CopyButton text={segmentsText(it.content)} />}
+              {copyable && <CopyButton text={segmentsText(it.content)} touchCopy={touchCopy} />}
             </li>
           ))}
         </Tag>,
@@ -196,9 +202,9 @@ export function Blocks({ blocks, copyable = false, edit, addImages = true }: { b
       );
     else
       out.push(
-        <p key={i} style={blockStyle(b)} className="group/line relative whitespace-pre-line pe-6">
+        <p key={i} tabIndex={touchCopy && copyable ? 0 : undefined} style={blockStyle(b)} className="group/line relative whitespace-pre-line pe-6">
           <Inline segments={b.content} />
-          {copyable && <CopyButton text={segmentsText(b.content)} />}
+          {copyable && <CopyButton text={segmentsText(b.content)} touchCopy={touchCopy} />}
         </p>,
       );
     i++;
