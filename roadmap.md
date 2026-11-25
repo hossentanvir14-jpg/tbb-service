@@ -160,3 +160,7 @@
 - [x] Section order: Delivery Partner Check → Nuport Order Check → Bulk Verification
 - [x] Visitor order check (order number + matching phone, status only, rate-limited)
 - [x] View Order in Nuport button for employees
+
+## AI Order Formatter & Calculator
+- [x] Slab below Courier Zone Checker, fixed prices/zones/totals in code, tests
+- [ ] Live AI check — blocked: workspace AI credits exhausted
