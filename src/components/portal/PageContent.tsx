@@ -17,7 +17,6 @@ import { moveNode, withPin } from "@/lib/pages";
 import { questionAnswerBlocks } from "@/lib/cms-patch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FaqSections } from "./FaqSections";
 import { ProductPictureGallery } from "./ProductPictureGallery";
 import { faqMatches, faqSections } from "@/lib/faq";
 
@@ -308,7 +307,6 @@ function AddSectionBar({ page, pageIndex }: { page: SitePage; pageIndex: number 
 
 export function PageContent({ page }: { page: SitePage }) {
   const [faqQuery, setFaqQuery] = useState("");
-  const [expanded, setExpanded] = useState(true);
   const site = useCmsBundle().site as unknown as { pages: SitePage[] };
   const pageIndex = site.pages.findIndex((p) => p.slug === page.slug);
   const original = page.nodes;
@@ -343,7 +341,6 @@ export function PageContent({ page }: { page: SitePage }) {
     <div className={cn("space-y-6", page.slug === "face-pack-faq" && "[&_[data-image-block]]:aspect-square [&_[data-image-block]>img]:h-full [&_[data-image-block]>img]:w-full [&_[data-image-block]>img]:object-contain [&_[data-image-block]>img]:hover:scale-100 [&_[data-img]]:aspect-square [&_[data-img]>img]:h-full [&_[data-img]>img]:w-full [&_[data-img]>img]:object-contain")}>
       {page.kind === "faq" && !active && <div className="flex flex-wrap items-center gap-2">
         <Input aria-label="Search FAQ" placeholder="Search questions and answers…" className="min-w-48 flex-1" value={faqQuery} onChange={(e) => setFaqQuery(e.target.value)} />
-        {page.slug !== "face-pack-faq" && <Button variant="outline" size="sm" onClick={() => setExpanded((v) => !v)}>{expanded ? "Collapse all" : "Expand all"}</Button>}
         {faqQuery && <Button variant="ghost" size="sm" onClick={() => setFaqQuery("")}>Clear</Button>}
       </div>}
       {pinned.map((n, i) => shell(n, (
@@ -352,8 +349,11 @@ export function PageContent({ page }: { page: SitePage }) {
         </PinnedSlab>
       ), `pin${i}`))}
       {page.kind === "gallery" && !active ? <ProductPictureGallery nodes={nodes} locOf={locOf} /> : nodes.map((n, i) => {
-        if (page.kind === "faq" && !active && n.kind === "row" && n.columns.some((c) => faqSections(c).sections.length > 0)) {
-          return <div key={i} className="space-y-4">{n.columns.map((blocks, j) => <FaqSections key={j} blocks={blocks} query={faqQuery} expanded={expanded} doc={page.slug === "face-pack-faq"} />)}</div>;
+        // FAQ pages render exactly like the Return Parcel Adjustment Guideline (master): one sheet per row, line copy.
+        // Searching only narrows the lines shown inside that same sheet.
+        if (page.kind === "faq" && !active && faqQuery.trim() && n.kind === "row" && n.columns.some((c) => faqSections(c).sections.length > 0)) {
+          const columns = n.columns.map((c) => { const { prelude, sections } = faqSections(c); return [...(faqMatches(prelude, faqQuery) ? prelude : []), ...sections.filter((s) => faqMatches([s.question, ...s.answers], faqQuery)).flatMap((s) => [s.question, ...s.answers])]; }).filter((c) => c.length > 0);
+          return columns.length ? <NodeView key={i} node={{ ...n, columns }} copyable={copyable} /> : null;
         }
         return shell(n, <NodeView node={n} loc={locOf(n)} copyable={copyable} onAddImages={n === lastGallery ? addToGallery : undefined} product={isFaqProductRow(stored, n)} />, i);
       })}
