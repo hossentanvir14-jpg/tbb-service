@@ -343,7 +343,7 @@ export function PageContent({ page }: { page: SitePage }) {
     <div className={cn("space-y-6", page.slug === "face-pack-faq" && "[&_[data-image-block]]:aspect-square [&_[data-image-block]>img]:h-full [&_[data-image-block]>img]:w-full [&_[data-image-block]>img]:object-contain [&_[data-image-block]>img]:hover:scale-100 [&_[data-img]]:aspect-square [&_[data-img]>img]:h-full [&_[data-img]>img]:w-full [&_[data-img]>img]:object-contain")}>
       {page.kind === "faq" && !active && <div className="flex flex-wrap items-center gap-2">
         <Input aria-label="Search FAQ" placeholder="Search questions and answers…" className="min-w-48 flex-1" value={faqQuery} onChange={(e) => setFaqQuery(e.target.value)} />
-        <Button variant="outline" size="sm" onClick={() => setExpanded((v) => !v)}>{expanded ? "Collapse all" : "Expand all"}</Button>
+        {page.slug !== "face-pack-faq" && <Button variant="outline" size="sm" onClick={() => setExpanded((v) => !v)}>{expanded ? "Collapse all" : "Expand all"}</Button>}
         {faqQuery && <Button variant="ghost" size="sm" onClick={() => setFaqQuery("")}>Clear</Button>}
       </div>}
       {pinned.map((n, i) => shell(n, (
