@@ -380,6 +380,15 @@ const listPos = (name: string) => {
   return i < 0 ? ORDER_PRODUCTS.length : i;
 };
 
+const BENGALI = /[\u0980-\u09FF]/;
+/** Nuport name for the order copy: leading "PKG" removed; Bengali names become the standard English name (null = no English match). */
+export function nuportDisplayName(raw: string): string | null {
+  const n = raw.trim().replace(/^PKG(?:[\s\-_:]+|(?=[A-Z][a-z]))/, "").trim() || raw.trim();
+  if (!BENGALI.test(n)) return n;
+  const m = mapProduct(n);
+  return m && "product" in m ? m.product : m && "gift" in m && m.gift !== "Gift Item" ? m.gift : null;
+}
+
 /** Nuport order: names exactly as Nuport stores them, every amount exactly as Nuport reports it. */
 function formatNuportOrder(p: Parsed, f: NuportFinance): FormatResult {
   const issues: string[] = [];
@@ -395,8 +404,12 @@ function formatNuportOrder(p: Parsed, f: NuportFinance): FormatResult {
   // Paid items in official list order (stable for unknown names), gifts last; names never rewritten.
   const paid = f.items.filter((i) => !i.gift).map((i, k) => ({ ...i, k })).sort((a, b) => listPos(a.name) - listPos(b.name) || a.k - b.k);
   const gifts = f.items.filter((i) => i.gift);
-  const label = (i: { name: string; qty: number }) => (i.qty > 1 ? `${i.name} × ${i.qty}` : i.name);
-  const listed = [...paid, ...gifts].map(label);
+  const label = (i: { name: string; qty: number }) => {
+    const shown = nuportDisplayName(i.name);
+    if (shown === null) { issues.push(`Please confirm the product "${i.name}" — no standard English name was found for it.`); return ""; }
+    return i.qty > 1 ? `${shown} × ${i.qty}` : shown;
+  };
+  const listed = [...paid, ...gifts].map(label).filter(Boolean);
   lines.push(listed.length ? `Product list: ${listed.join(", ")}` : "Missing: Product List");
 
   const missing: string[] = [];

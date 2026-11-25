@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatOrder, parsedFromNuport } from "@/lib/order-format";
+import { formatOrder, nuportDisplayName, parsedFromNuport } from "@/lib/order-format";
 
 const item = (name: string, sku: string, price: string, quantity = 1) => ({ quantity, price, discountAmount: "0", product: { name, sku } });
 const raw = (over: Record<string, unknown> = {}) => ({
@@ -20,7 +20,7 @@ describe("Nuport order -> order copy (Nuport is the only source of names and amo
     const r = formatOrder(parsedFromNuport(raw()));
     expect(r.text).toContain("Order ID#100018612");
     expect(r.text).toContain("Phone: 01712345678");
-    expect(r.text).toContain("Product list: সিক্রেট হেয়ারপ্যাক, সিক্রেট হেয়ারঅয়েল - 100 ml, Gift Facepack");
+    expect(r.text).toContain("Product list: Secret Hairpack, Secret Hair Oil 100 ml, Gift Facepack");
     expect(r.text).toContain("(390 + 800 – discount 179 TK)\nDelivery Charge Free\nTotal: 1011 TK");
     expect(r.total).toBe(1011);
   });
@@ -46,5 +46,20 @@ describe("Nuport order -> order copy (Nuport is the only source of names and amo
     const r = formatOrder(parsedFromNuport(raw({ totalDueAmount: null })));
     expect(r.total).toBeNull();
     expect(r.issues.join(" ")).toContain("Total Receivable");
+  });
+  it("Bengali names become standard English names", () => {
+    const names = ["সিক্রেট ফেসপ্যাক", "সিক্রেট হেয়ারপ্যাক", "সিক্রেট একনিপ্যাক", "সিক্রেট ড্যানড্রাফপ্যাক", "সিক্রেট বডিপ্যাক"];
+    expect(names.map(nuportDisplayName)).toEqual(["Secret Facepack", "Secret Hairpack", "Secret Acnepack", "Secret Dandruffpack", "Secret Bodypack"]);
+  });
+  it("PKG is removed only at the start of a name", () => {
+    expect(nuportDisplayName("PKG Rice Water with Herbs Shampoo")).toBe("Rice Water with Herbs Shampoo");
+    expect(nuportDisplayName("PKG Melasma Remover Pack")).toBe("Melasma Remover Pack");
+    expect(nuportDisplayName("PKG Acne Gel Cream")).toBe("Acne Gel Cream");
+    expect(nuportDisplayName("Hair Oil PKG Edition")).toBe("Hair Oil PKG Edition");
+  });
+  it("an unknown Bengali name is never shown and blocks the total", () => {
+    const r = formatOrder(parsedFromNuport(raw({ salesOrderItems: [item("অজানা পণ্য", "X", "100")] })));
+    expect(r.text).not.toMatch(/[\u0980-\u09FF]/);
+    expect(r.total).toBeNull();
   });
 });
