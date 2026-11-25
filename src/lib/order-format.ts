@@ -248,22 +248,29 @@ export const formatName = (s: string) =>
   s.trim().replace(/^(mrs|mr|ms|md|dr)\.\s*/i, (m, t: string) => `${t}. `).replace(/\s+/g, " ")
     .replace(/(^|\s)([a-z])/g, (_m, a: string, b: string) => a + b.toUpperCase());
 
+/** "100 gm hairpack gift" -> "Gift Hairpack" (listed, never priced). */
+function giftName(raw: string): string {
+  const rest = raw.replace(/gift|গিফট|free|ফ্রি|100\s*(gm|g\b|গ্রাম)/gi, " ").trim();
+  const m = rest ? mapProduct(rest) : null;
+  return m && "product" in m ? `Gift ${m.product.replace(/^Secret /, "")}` : "Gift";
+}
+
 export type FormatResult = { text: string; total: number | null; issues: string[] };
 
 export function formatOrder(p: Parsed): FormatResult {
   const issues: string[] = [];
   const lines: string[] = [];
   const id = p.orderId.replace(/^\s*order\s*id\s*#?\s*/i, "").trim();
-  lines.push(id ? `Order ID#${id}` : "Missing: Order ID");
+  lines.push(id ? `Order id#${id}` : "Missing: Order ID");
   const name = p.name.trim(), phone = p.phone.trim();
   const address = p.address.replace(/\s*\n\s*/g, ", ").replace(/\s+/g, " ").trim();
-  lines.push(name ? formatName(name) : "Missing: Customer Name");
-  lines.push(phone || "Missing: Phone");
-  lines.push(address ? cap(address) : "Missing: Address");
+  lines.push(name ? `Customer Name: ${formatName(name)}` : "Missing: Customer Name");
+  lines.push(phone ? `Phone: ${phone}` : "Missing: Phone");
+  lines.push(address ? `Full address: ${cap(address)}` : "Missing: Address");
 
   const items = ORDER_PRODUCTS.map((o) => ({ ...o, qty: p.products.filter((x) => x.name === o.name).reduce((a, x) => a + Math.max(1, Math.floor(x.qty)), 0) })).filter((o) => o.qty);
-  const listed = [...items.map((o) => (o.qty > 1 ? `${o.name} × ${o.qty}` : o.name)), ...p.gifts.map((g) => `${cap(g)} (Free Gift)`)];
-  lines.push(listed.length ? listed.join(" + ") : "Missing: Product List");
+  const listed = [...items.map((o) => (o.qty > 1 ? `${o.name} × ${o.qty}` : o.name)), ...p.gifts.map(giftName)];
+  lines.push(listed.length ? `Product list: ${listed.join(", ")}` : "Missing: Product List");
   for (const u of p.unclear) issues.push(`Please confirm the product "${u}" — it could not be matched to the official price list.`);
 
   let charge: number | null = p.deliveryFee;
@@ -277,8 +284,8 @@ export function formatOrder(p: Parsed): FormatResult {
 
   const discount = Math.max(0, Math.round(p.discount || 0));
   const total = items.reduce((a, o) => a + o.price * o.qty, 0) + charge - discount;
-  lines.push(`${items.map((o) => (o.qty > 1 ? `${o.price} × ${o.qty}` : `${o.price}`)).join(" + ")} + delivery cost ${charge} tk${discount ? ` - discount ${discount} tk` : ""}`);
-  lines.push(`Total: ${total} tk`);
+  lines.push(`(${items.map((o) => (o.qty > 1 ? `${o.price} × ${o.qty}` : `${o.price}`)).join(" + ")} + delivery cost ${charge} TK${discount ? ` – discount ${discount} TK` : ""})`);
+  lines.push(`Total: ${total} TK`);
   return { text: lines.join("\n"), total, issues };
 }
 
