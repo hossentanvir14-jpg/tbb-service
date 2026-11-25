@@ -205,6 +205,9 @@ export function phoneMatchesOrder(raw: unknown, phone: string): boolean {
 export const PUBLIC_PER_MINUTE = 5;
 export const PUBLIC_PER_HOUR = 20;
 export const PUBLIC_FAILS_PER_ORDER_HOUR = 5;
+/** Automatic Order Copy Creator limits per connection (an office may share one connection). */
+export const FORMATTER_PER_MINUTE = 20;
+export const FORMATTER_PER_HOUR = 300;
 
 export const RECENT_LIMIT = 10;
 /** Nuport's largest page size for customer orders. */

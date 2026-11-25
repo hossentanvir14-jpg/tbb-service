@@ -17,4 +17,4 @@
 
 # Order Formatter
 
-- Order Formatter takes only a Nuport Order ID and fetches it via `nuportOrderForFormatter` (same NUPORT_API_KEY server-side connection as the tracker); `parsedFromNuport` maps API fields, then `formatOrder` applies official prices (in `order-format.ts`), gifts unpriced, Nuport fee above zero overriding zone charge. Why: no guessing, no AI credits.
+- Automatic Order Copy Creator (formerly Order Formatter) takes only a Nuport Order ID and fetches it via public `nuportOrderForFormatter` (no sign-in; same server-side NUPORT_API_KEY; only hashed-IP `fmt:` counters in `nuport_public_lookups` rate-limit scraping); `parsedFromNuport` maps API fields, then `formatOrder` applies official prices (in `order-format.ts`), gifts unpriced, Nuport fee above zero overriding zone charge. Why: no guessing, no AI credits.

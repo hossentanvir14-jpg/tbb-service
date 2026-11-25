@@ -324,7 +324,7 @@ export function formatOrder(p: Parsed): FormatResult {
   lines.push(id ? `Order id#${id}` : "Missing: Order ID");
   const name = p.name.trim(), phone = p.phone.trim();
   const address = districtLast(p.address.replace(/\s*\n\s*/g, ", ").replace(/\s+/g, " ").trim());
-  lines.push(name ? `Customer Name: ${formatName(name)}` : "Missing: Customer Name");
+  lines.push(name ? `Name: ${formatName(name)}` : "Missing: Name");
   lines.push(phone ? `Phone: ${phone}` : "Missing: Phone");
   lines.push(address ? `Full address: ${cap(address)}` : "Missing: Address");
 

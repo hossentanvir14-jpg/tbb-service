@@ -24,7 +24,7 @@ export function OrderFormatter() {
       else setOut(formatOrder(r.parsed));
     } catch (e) {
       const m = e instanceof Error ? e.message : "";
-      setError(/unauthor|sign|token|jwt/i.test(m) ? "Please sign in with your portal account to load orders from Nuport." : m || "Could not load this order. Please try again.");
+      setError(m || "Could not load this order. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -34,7 +34,7 @@ export function OrderFormatter() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <Calculator className="size-7 text-primary" />
-        <h2 className="font-display text-2xl font-bold">AI Order Formatter & Calculator</h2>
+        <h2 className="font-display text-2xl font-bold">Automatic Order Copy Creator</h2>
         <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-xs font-semibold text-primary">Instant</span>
       </div>
       <div className="grid gap-6 md:grid-cols-2">
@@ -50,7 +50,7 @@ export function OrderFormatter() {
           />
           <div className="flex gap-2">
             <Button onClick={run} disabled={busy || !input.trim()} className="flex-1 transition hover:-translate-y-0.5">
-              {busy ? <Loader2 className="animate-spin" /> : <Sparkles />} Generate Order
+              {busy ? <Loader2 className="animate-spin" /> : <Sparkles />} Generate Order Copy
             </Button>
             <Button variant="outline" onClick={() => { setInput(""); setOut(null); setError(null); }}>
               <RotateCcw /> Clear

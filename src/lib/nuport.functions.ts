@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { parsedFromNuport, type Parsed } from "./order-format";
 import { callerIp } from "./bulk-admin.server";
 import {
-  normalizeOrderQuery, normalizePhone, phoneMatchesOrder, PUBLIC_FAILS_PER_ORDER_HOUR, PUBLIC_PER_HOUR, PUBLIC_PER_MINUTE,
+  normalizeOrderQuery, normalizePhone, phoneMatchesOrder, FORMATTER_PER_HOUR, FORMATTER_PER_MINUTE, PUBLIC_FAILS_PER_ORDER_HOUR, PUBLIC_PER_HOUR, PUBLIC_PER_MINUTE,
   toPublicOrder, type PublicNuportOrder,
   belongsToCustomer, detectQuery, looksLikePhone, mapNuportOrder, matchesQuery, MAX_PAGES, PAGE_LIMIT, RECENT_LIMIT,
   SEARCHES_PER_MINUTE, sortNewestFirst, summarizeOrders, type CustomerSummary, type NuportOrder,
@@ -187,8 +187,8 @@ export const publicNuportLookup = createServerFn({ method: "POST" })
     const minuteAgo = new Date(Date.now() - 60_000).toISOString();
     const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
     const [perMin, perHour, orderFails] = await Promise.all([
-      supabaseAdmin.from("nuport_public_lookups").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("looked_up_at", minuteAgo),
-      supabaseAdmin.from("nuport_public_lookups").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("looked_up_at", hourAgo),
+      supabaseAdmin.from("nuport_public_lookups").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).not("invoice", "like", "fmt:%").gte("looked_up_at", minuteAgo),
+      supabaseAdmin.from("nuport_public_lookups").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).not("invoice", "like", "fmt:%").gte("looked_up_at", hourAgo),
       supabaseAdmin.from("nuport_public_lookups").select("id", { count: "exact", head: true }).eq("invoice", invoice).eq("ok", false).gte("looked_up_at", hourAgo),
     ]);
     if (perMin.error || perHour.error || orderFails.error) throw new Error("Order check is unavailable right now. Please try again shortly.");
@@ -216,19 +216,36 @@ export const publicNuportLookup = createServerFn({ method: "POST" })
     return { kind: "order", order: toPublicOrder(mapNuportOrder(raw, invoice)) };
   });
 
-/** Order Formatter: fetch one order by its ID with the same Nuport connection; returns only formatter fields. */
-export const nuportOrderForFormatter = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+/** Automatic Order Copy Creator: open to everyone on Delivery Partner Check (no sign-in), like the Courier Zone Checker.
+ *  Only anonymous per-connection counters (hashed IP, `fmt:` rows) limit bulk scraping of customer details. */
+export const nuportOrderForFormatter = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ order: z.string().max(60) }).parse(d))
-  .handler(async ({ context, data }): Promise<{ found: false } | { found: true; parsed: Parsed }> => {
-    await requireEmployee(context);
+  .handler(async ({ data }): Promise<{ found: false } | { found: true; parsed: Parsed }> => {
     const invoice = normalizeOrderQuery(data.order);
     if (!invoice || normalizePhone(data.order)) throw new Error("Please enter a valid Nuport Order ID, e.g. 100018612 or PKG-100018612.");
-    await checkRate(context);
-    const res = await nuportGet(`/orders/${encodeURIComponent(invoice)}`, apiKey());
-    if (res.status === 404) return { found: false };
+    const key = apiKey();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const ipHash = await hashIp(callerIp(), key);
+    const t = supabaseAdmin.from("nuport_public_lookups");
+    const minuteAgo = new Date(Date.now() - 60_000).toISOString();
+    const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
+    const [perMin, perHour] = await Promise.all([
+      t.select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).like("invoice", "fmt:%").gte("looked_up_at", minuteAgo),
+      t.select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).like("invoice", "fmt:%").gte("looked_up_at", hourAgo),
+    ]);
+    if (perMin.error || perHour.error) throw new Error("Order copy is unavailable right now. Please try again shortly.");
+    if ((perMin.count ?? 0) >= FORMATTER_PER_MINUTE || (perHour.count ?? 0) >= FORMATTER_PER_HOUR)
+      throw new Error("Too many orders loaded in a short time. Please wait a few minutes and try again.");
+    const log = (ok: boolean) => supabaseAdmin.from("nuport_public_lookups").insert({ ip_hash: ipHash, invoice: `fmt:${invoice}`, ok }).then(({ error }) => {
+      if (error) console.warn("Could not count formatter lookup", error.message);
+    });
+    const res = await nuportGet(`/orders/${encodeURIComponent(invoice)}`, key).catch((e: Error) => {
+      throw new Error(/key|Super Admin/i.test(e.message) ? "Order copy is unavailable right now. Please try again later." : e.message);
+    });
+    if (res.status === 404) { await log(false); return { found: false }; }
     if (!res.ok) { console.error("Nuport formatter lookup failed", res.status); throw new Error("Nuport couldn't load this order right now. Please try again."); }
     const raw = await res.json().catch(() => null);
-    if (!matchesQuery(raw, invoice)) return { found: false };
-    await remember(context, invoice, true, "Order formatted");
+    if (!matchesQuery(raw, invoice)) { await log(false); return { found: false }; }
+    await log(true);
     return { found: true, parsed: parsedFromNuport(raw) };
   });
