@@ -17,5 +17,4 @@
 
 # Order Formatter
 
-- The Order Formatter (`OrderFormatter.tsx`) parses pasted Nuport/plain text locally in `src/lib/order-format.ts` with no AI call; official prices, product aliases and zone charges live there, a Nuport Delivery Fee above zero overrides the zone charge, known SKU codes win over product names, and gifts are listed but never priced. Why: user requires no AI credits and deterministic totals.
-- Order Formatter takes only a Nuport Order ID and fetches it via `nuportOrderForFormatter` (same NUPORT_API_KEY server-side connection as the tracker); `parsedFromNuport` maps API fields, then the unchanged `formatOrder` rules apply. Why: no guessing, no AI credits.
+- Order Formatter takes only a Nuport Order ID and fetches it via `nuportOrderForFormatter` (same NUPORT_API_KEY server-side connection as the tracker); `parsedFromNuport` maps API fields, then `formatOrder` applies official prices (in `order-format.ts`), gifts unpriced, Nuport fee above zero overriding zone charge. Why: no guessing, no AI credits.
