@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import imported from "@/content/november-picture-import.json";
 import { faqSections } from "@/lib/faq";
 import type { Block } from "@/lib/site";
+import indoor from "@/assets/site/face-pack-faq/indoor.png.asset.json";
+import outdoor from "@/assets/site/face-pack-faq/outdoor.png.asset.json";
 
 describe("exact-source Face Pack FAQ model", () => {
   const row = imported.facePage.nodes[1];
@@ -19,10 +21,12 @@ describe("exact-source Face Pack FAQ model", () => {
     expect(restored).toHaveLength(50);
     for (const [index, block] of restored.entries()) expect(block).toBe(blocks?.[index]);
   });
-  it("keeps a product picture and source FAQ only, without old product table or notes", () => {
+  it("keeps both original source images in opening-row order without substitutes", () => {
     expect(imported.facePage.nodes).toHaveLength(2);
     expect(imported.facePage.nodes.every((n) => n.kind === "row")).toBe(true);
     const first = imported.facePage.nodes[0];
     expect(first && "columns" in first ? first.columns[0]?.[0]?.type : undefined).toBe("image");
+    const images = first && "columns" in first ? first.columns.flat() : [];
+    expect(images).toEqual([{ type: "image", src: indoor.url }, { type: "image", src: outdoor.url }]);
   });
 });

@@ -1,5 +1,9 @@
 # Roadmap
 
+## Original Face FAQ embedded images
+- [x] Imported both original Google Sites images unchanged into permanent project assets and published them in their original opening row, indoor then outdoor; all 50 paragraphs and all other CMS data unchanged, prior row saved in history.
+- [x] Verified both served files are byte-identical to source downloads (1280×1089 and 1263×1303), uncropped at original aspect ratios, before the first question on desktop/390px phone/695×495 preview; no browser errors, 24 relevant checks pass, latest build OK and quoted hook error absent.
+
 ## Exact Face Pack source replacement
 - [x] Replaced 15 old customer Q&A and added product details/table/training note with all 50 exact source paragraphs: 14 customer Q&A and 5 example questions. Existing photo, URL and shared Acne FAQ controls retained; previous content saved in history.
 - [x] Verified all already-imported 15 singles/10 combos load on desktop/phone; no duplicates, all other pages/gallery/referral data unchanged and popup disabled.

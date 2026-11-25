@@ -7,8 +7,14 @@
         "columns": [
           [
             {
-              "src": "24-02",
-              "type": "image"
+              "type": "image",
+              "src": "/__l5e/assets-v1/49550dda-3d31-453b-9408-c18f474c1561/face-pack-original-indoor.png"
+            }
+          ],
+          [
+            {
+              "type": "image",
+              "src": "/__l5e/assets-v1/883261a8-392c-419a-9a6e-27497948f6fa/face-pack-original-outdoor.png"
             }
           ]
         ],
