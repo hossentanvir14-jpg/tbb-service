@@ -7,7 +7,15 @@ import type { Block } from "@/lib/site";
 
 export function FaqSections({ blocks, query, expanded, lineCopy = true, doc = false }: { blocks: Block[]; query: string; expanded: boolean; lineCopy?: boolean; doc?: boolean }) {
   const { prelude, sections } = faqSections(blocks);
-  return <div className={doc ? "space-y-6" : "space-y-4"}>
+  if (doc) {
+    // One continuous document: a single content container, no per-question wrapper (like the Google Sites FAQ).
+    const flow = [
+      ...(prelude.length > 0 && (!query || faqMatches(prelude, query)) ? prelude : []),
+      ...sections.filter((s) => faqMatches([s.question, ...s.answers], query)).flatMap((s) => [s.question, ...s.answers]),
+    ];
+    return <div data-faq-document><Blocks blocks={flow} copyable touchCopy={lineCopy} /></div>;
+  }
+  return <div className="space-y-4">
     {prelude.length > 0 && (!query || faqMatches(prelude, query)) && <div className={undefined}><Blocks blocks={prelude} copyable touchCopy={lineCopy} /></div>}
     {sections.filter((s) => faqMatches([s.question, ...s.answers], query)).map((s, i) => <FaqEntry key={i} {...s} expanded={expanded} searching={!!query.trim()} lineCopy={lineCopy} doc={doc} />)}
   </div>;
