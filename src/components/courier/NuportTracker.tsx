@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { AlertCircle, ChevronDown, ExternalLink, History, Loader2, Lock, PackageSearch, RotateCcw, Search, ShieldCheck, Trash2, UserRound, X } from "lucide-react";
+import { AlertCircle, ChevronDown, ExternalLink, Loader2, Lock, PackageSearch, RotateCcw, Search, ShieldCheck, UserRound, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { clearNuportSearches, deleteNuportSearch, lookupNuportOrder, publicNuportLookup, recentNuportSearches, type LookupResult, type PublicLookupResult } from "@/lib/nuport.functions";
+import { lookupNuportOrder, publicNuportLookup, type LookupResult, type PublicLookupResult } from "@/lib/nuport.functions";
 import { deliveryTone, detectQuery, looksLikePhone, maskPhone, normalizeOrderQuery, normalizePhone, orderTone, type NuportOrder, type PublicNuportOrder, type StatusTone } from "@/lib/nuport";
 import { cn } from "@/lib/utils";
 
@@ -155,7 +155,7 @@ function Summary({ r }: { r: Extract<LookupResult, { kind: "customer" }> }) {
   );
 }
 
-function useSignedIn() {
+export function useSignedIn() {
   const [state, setState] = useState<boolean | null>(null);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setState(!!data.session));
@@ -166,37 +166,25 @@ function useSignedIn() {
 }
 
 export function NuportTracker() {
-  const signedIn = useSignedIn();
   return (
     <section id={NUPORT_SECTION_ID} aria-labelledby="nuport-title" className="scroll-mt-24 space-y-4">
       <div className="flex items-start gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary"><PackageSearch className="size-6" /></span>
         <div>
           <h2 id="nuport-title" className="font-display text-2xl font-bold">Nuport Order Check</h2>
-          <p className="text-muted-foreground">{signedIn === false ? "Check your order status and delivery progress live from Nuport." : "Search customer orders and track real-time order status directly from Nuport."}</p>
+          <p className="text-muted-foreground">Search customer orders and track real-time order status directly from Nuport.</p>
         </div>
       </div>
-      {signedIn === null ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Loading…</p>
-      ) : signedIn ? <TrackerBody /> : <PublicCheck />}
+      <TrackerBody />
     </section>
   );
 }
 
 function TrackerBody() {
-  const qc = useQueryClient();
   const lookupFn = useServerFn(lookupNuportOrder);
-  const recentFn = useServerFn(recentNuportSearches);
-  const clearFn = useServerFn(clearNuportSearches);
-  const deleteFn = useServerFn(deleteNuportSearch);
   const [query, setQuery] = useState("");
   const [inputError, setInputError] = useState<string | null>(null);
-  const refreshRecent = () => void qc.invalidateQueries({ queryKey: ["nuport", "recent"] });
-
-  const recent = useQuery({ queryKey: ["nuport", "recent"], queryFn: () => recentFn(), retry: false, refetchOnWindowFocus: false });
-  const lookup = useMutation<LookupResult, Error, string>({ mutationFn: (q) => lookupFn({ data: { query: q } }), onSettled: refreshRecent });
-  const clear = useMutation({ mutationFn: () => clearFn(), onSuccess: refreshRecent });
-  const remove = useMutation({ mutationFn: (id: string) => deleteFn({ data: { id } }), onSuccess: refreshRecent });
+  const lookup = useMutation<LookupResult, Error, string>({ mutationFn: (q) => lookupFn({ data: { query: q } }) });
 
   function search(q: string) {
     if (lookup.isPending) return;
@@ -212,18 +200,7 @@ function TrackerBody() {
   }
   const onSubmit = (e: FormEvent) => { e.preventDefault(); search(query); };
   const reset = () => { setQuery(""); setInputError(null); lookup.reset(); };
-  const accessError = recent.error instanceof Error && /access/i.test(recent.error.message) ? recent.error.message : null;
   const r = lookup.data;
-
-  if (accessError) {
-    // Signed in without an active portal role: same safe visitor check as everyone else.
-    return (
-      <div className="space-y-4">
-        <div role="alert" className="flex items-start gap-3 rounded-2xl border border-destructive/30 p-4 text-destructive"><AlertCircle className="mt-0.5 size-5 shrink-0" />{accessError} You can still check an order with its mobile number below.</div>
-        <PublicCheck />
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-4">
@@ -271,39 +248,6 @@ function TrackerBody() {
         </div>
       )}
 
-      <div className="rounded-2xl border border-border bg-background/60 p-4">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <h3 className="flex items-center gap-2 font-semibold"><History className="size-4 text-primary" /> Your recent searches</h3>
-          {!!recent.data?.length && (
-            <Button variant="ghost" size="sm" onClick={() => clear.mutate()} disabled={clear.isPending}><Trash2 className="size-4" /> Clear all</Button>
-          )}
-        </div>
-        {recent.isLoading ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Loading…</p>
-        ) : recent.error ? (
-          <p className="text-sm text-destructive">Couldn't load your recent searches.</p>
-        ) : !recent.data?.length ? (
-          <p className="text-sm text-muted-foreground">Orders and phone numbers you search for will appear here.</p>
-        ) : (
-          <ul className="divide-y divide-border">
-            {recent.data.map((h) => {
-              const phone = normalizePhone(h.query);
-              return (
-                <li key={h.id} className="flex items-center gap-1">
-                  <button type="button" onClick={() => search(h.query)} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-primary-soft/60">
-                    <span className="flex-1 truncate font-medium">{phone ? maskPhone(phone) : h.query}</span>
-                    <span className={cn("text-sm", h.found ? "text-primary" : "text-muted-foreground")}>{h.found ? (h.status ?? "Found") : "Not found"}</span>
-                    <span className="hidden text-xs text-muted-foreground sm:inline">{when(h.searched_at)}</span>
-                  </button>
-                  <Button variant="ghost" size="icon" className="size-8 shrink-0" aria-label={`Remove ${phone ? maskPhone(phone) : h.query} from recent searches`} onClick={() => remove.mutate(h.id)} disabled={remove.isPending}>
-                    <X className="size-4" />
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
     </div>
   );
 }
@@ -324,7 +268,7 @@ const PUBLIC_FIELDS: [string, (o: PublicNuportOrder) => ReactNode][] = [
 ];
 
 /** Visitors: order number + the order's phone number, status and delivery progress only. */
-function PublicCheck() {
+export function PublicCheck() {
   const lookupFn = useServerFn(publicNuportLookup);
   const [order, setOrder] = useState("");
   const [phone, setPhone] = useState("");

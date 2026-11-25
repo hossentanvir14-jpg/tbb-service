@@ -64,18 +64,37 @@ export type LookupResult =
   | { kind: "customer"; phone: string; customerName: string | null; orders: NuportOrder[]; summary: CustomerSummary; complete: boolean }
   | { kind: "not_found"; query: string; searchType: "invoice" | "phone" };
 
-export const lookupNuportOrder = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+/** Anonymous per-connection counter (hashed IP, `prefix:` rows) — limits bulk scraping, records no person. */
+async function checkOpenRate(prefix: string, key: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const ipHash = await hashIp(callerIp(), key);
+  const t = () => supabaseAdmin.from("nuport_public_lookups").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).like("invoice", `${prefix}:%`);
+  const [perMin, perHour] = await Promise.all([
+    t().gte("looked_up_at", new Date(Date.now() - 60_000).toISOString()),
+    t().gte("looked_up_at", new Date(Date.now() - 3_600_000).toISOString()),
+  ]);
+  if (perMin.error || perHour.error) throw new Error("Nuport check is unavailable right now. Please try again shortly.");
+  if ((perMin.count ?? 0) >= FORMATTER_PER_MINUTE || (perHour.count ?? 0) >= FORMATTER_PER_HOUR)
+    throw new Error("Too many searches in a short time. Please wait a few minutes and try again.");
+  return (ref: string, ok: boolean) => supabaseAdmin.from("nuport_public_lookups").insert({ ip_hash: ipHash, invoice: `${prefix}:${ref}`, ok }).then(({ error }) => {
+    if (error) console.warn("Could not count lookup", error.message);
+  });
+}
+
+/** Nuport Order Check: open to everyone on Delivery Partner Check (no sign-in, no search history). */
+export const lookupNuportOrder = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ query: z.string().max(60) }).parse(d))
-  .handler(async ({ context, data }): Promise<LookupResult> => {
-    await requireEmployee(context);
+  .handler(async ({ data }): Promise<LookupResult> => {
     const q = detectQuery(data.query);
     if (!q) {
       throw new Error(looksLikePhone(data.query)
         ? "Please enter a valid Bangladesh mobile number, e.g. 01712345678 or +8801712345678."
         : "Please enter a valid Invoice Number, Order Number or customer phone number.");
     }
-    await checkRate(context);
     const key = apiKey();
+    const count = await checkOpenRate("trk", key);
+    const remember = (_c: unknown, ref: string, found: boolean, _s: unknown) => count(ref, found);
+    const context = null;
 
     if (q.kind === "invoice") {
       const res = await nuportGet(`/orders/${encodeURIComponent(q.invoice)}`, key);
@@ -187,8 +206,8 @@ export const publicNuportLookup = createServerFn({ method: "POST" })
     const minuteAgo = new Date(Date.now() - 60_000).toISOString();
     const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
     const [perMin, perHour, orderFails] = await Promise.all([
-      supabaseAdmin.from("nuport_public_lookups").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).not("invoice", "like", "fmt:%").gte("looked_up_at", minuteAgo),
-      supabaseAdmin.from("nuport_public_lookups").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).not("invoice", "like", "fmt:%").gte("looked_up_at", hourAgo),
+      supabaseAdmin.from("nuport_public_lookups").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).not("invoice", "like", "%:%").gte("looked_up_at", minuteAgo),
+      supabaseAdmin.from("nuport_public_lookups").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).not("invoice", "like", "%:%").gte("looked_up_at", hourAgo),
       supabaseAdmin.from("nuport_public_lookups").select("id", { count: "exact", head: true }).eq("invoice", invoice).eq("ok", false).gte("looked_up_at", hourAgo),
     ]);
     if (perMin.error || perHour.error || orderFails.error) throw new Error("Order check is unavailable right now. Please try again shortly.");

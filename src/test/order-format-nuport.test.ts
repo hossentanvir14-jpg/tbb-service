@@ -16,7 +16,7 @@ const raw = (over: Record<string, unknown> = {}) => ({
 describe("Nuport order -> formatter", () => {
   it("uses Nuport fields, excludes gifts from the price and applies the discount", () => {
     const r = formatOrder(parsedFromNuport(raw()));
-    expect(r.text).toContain("Order id#100018612");
+    expect(r.text).toContain("Order ID#100018612");
     expect(r.text).toContain("Phone: 01712345678");
     expect(r.text).toContain("Gift Facepack");
     expect(r.total).toBe(390 * 2 + 800 + 70 - 179);
