@@ -1,5 +1,6 @@
-/** Conservative bilingual vocabulary: never infer missing administrative locations. */
-export type AddressLanguage = "english" | "bangla" | "auto";
+import Sanscript from "@indic-transliteration/sanscript";
+
+/** Conservative English vocabulary: never infer missing administrative locations. */
 
 export const DISTRICT_PAIRS = `Bagerhat|বাগেরহাট
 Bandarban|বান্দরবান
@@ -115,7 +116,7 @@ Behind|পেছনে|পিছনে
 Beside|পাশে
 Opposite|বিপরীতে
 Mor|মোড়|মোড়
-Thekei Product Nibe|থেকেই প্রোডাক্ট নিবে
+Will Collect The Product From Here|থেকেই প্রোডাক্ট নিবে
 Will Collect The Product From|থেকে পণ্য নিবে
 Please Call|ফোন করুন
 Gate|গেট
@@ -140,7 +141,7 @@ export function normalizeAddressDigits(text: string): string {
   return text.replace(/[০-৯]/g, (digit) => String("০১২৩৪৫৬৭৮৯".indexOf(digit)));
 }
 
-/** Translate only known words/phrases; keep unclear names intact and report them. */
+/** Translate known words/phrases; the caller flags unknown phonetic spellings. */
 export function addressToEnglish(input: string): string {
   let text = normalizeAddressDigits(input.normalize("NFC"));
   const replacements: [string, string][] = [];
@@ -153,12 +154,18 @@ export function addressToEnglish(input: string): string {
   return text;
 }
 
-export function addressToBangla(input: string): string {
-  let text = input.replace(/\bsador\b/gi, "সদর");
-  for (const [english, bangla] of [...DISTRICT_PAIRS, ...VOCABULARY].sort((a, b) => (b[0]?.length ?? 0) - (a[0]?.length ?? 0))) {
-    if (english && bangla) text = text.replace(boundary(english), bangla);
-  }
-  return text.replace(/\d/g, (digit) => "০১২৩৪৫৬৭৮৯"[Number(digit)] ?? digit);
+/** Script conversion only, not a claim to know an unfamiliar name or instruction's meaning. */
+export function transliterateUnknownAddressText(input: string): { text: string; uncertain: string[] } {
+  const uncertain: string[] = [];
+  const text = input.replace(/[\u0980-\u09FF]+/gu, (word) => {
+    const latin = Sanscript.t(word, "bengali", "iast")
+      .replace(/[śṣ]/g, "sh")
+      .replace(/c/g, "ch")
+      .normalize("NFD").replace(/\p{M}/gu, "");
+    uncertain.push(titleAddress(latin));
+    return latin;
+  });
+  return { text, uncertain: [...new Set(uncertain)] };
 }
 
 export function titleAddress(text: string): string {

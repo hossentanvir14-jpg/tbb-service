@@ -1,5 +1,9 @@
 # Roadmap
 
+## English-only Auto Address Formatter
+- [x] Remove all language controls and Bangla/Auto output paths; keep English output for Bangla, English and mixed input, preserving original input and existing cleanup. Unknown Bangla uses local phonetic transliteration with a verification notice, never an invented location or claimed translation.
+- [x] Coordinate formatter surfaces, borders, corners and spacing; browser verified English output, original input, clipboard/Copy All/Clear, desktop/390px/695px and dark theme; 272 tests pass, latest build OK and reported hook error absent. Order Copy Creator and all other portal features unchanged.
+
 ## Strict Nuport Customer Address source
 - [x] Remove administrative address merging/fallback from the order copy only; retain existing formatting and all product/financial rules.
 - [x] 71 relevant tests pass, including conflicting/incomplete/missing Customer Address; real Nuport order 100018612 generates and copies correctly with products, discount and 1011 TK total unchanged. No browser errors, latest build OK, reported mobile-helper error absent.

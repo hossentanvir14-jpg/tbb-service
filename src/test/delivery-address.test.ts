@@ -5,12 +5,11 @@ describe("Standalone Bangladesh delivery formatter", () => {
   it("defaults to English with known Bangla spellings and digits", () => {
     expect(format("বাড়ি ১২, রোড ৫, মিরপুর ১০, পল্লবী, ঢাকা").text).toBe("House 12, Road 5, Mirpur 10, Pallabi, Dhaka");
   });
-  it("converts English addresses to Bangla", () => {
-    expect(format("house 12, road 5, mirpur 10, dhaka", "bangla").text).toBe("বাড়ি ১২, রোড ৫, মিরপুর ১০, ঢাকা");
+  it("English input always remains properly capitalized English", () => {
+    expect(format("house 12, road 5, mirpur 10, dhaka").text).toBe("House 12, Road 5, Mirpur 10, Dhaka");
   });
-  it("auto detects Bangla and normalizes mixed input to Bangla", () => {
-    expect(format("house 12, রোড ৫, mirpur 10, ঢাকা", "auto").text).toBe("বাড়ি ১২, রোড ৫, মিরপুর ১০, ঢাকা");
-    expect(format("house 12, dhaka", "auto").text).toBe("House 12, Dhaka");
+  it("mixed input always becomes English, with English numerals", () => {
+    expect(format("house 12, রোড ৫, mirpur 10, ঢাকা").text).toBe("House 12, Road 5, Mirpur 10, Dhaka");
   });
   it("normalizes capitalization without changing Sador spelling", () => {
     expect(format("kishoreganj sador").text).toBe("Kishoreganj Sador");
@@ -37,9 +36,9 @@ describe("Standalone Bangladesh delivery formatter", () => {
     expect(format("kishoreganj sador thekei product nibe,,kishoreganj sador,,kishoreganj").text)
       .toBe("Kishoreganj Sador Thekei Product Nibe, Kishoreganj Sador, Kishoreganj");
   });
-  it("translates the supplied collection instruction in Bangla", () => {
-    expect(format("kishoreganj sador thekei product nibe,,kishoreganj sador,,kishoreganj", "bangla").text)
-      .toBe("কিশোরগঞ্জ সদর থেকেই প্রোডাক্ট নিবে, কিশোরগঞ্জ সদর, কিশোরগঞ্জ");
+  it("converts known Bangla instructions to English without losing their location references", () => {
+    expect(format("কিশোরগঞ্জ সদর থেকেই প্রোডাক্ট নিবে, কিশোরগঞ্জ সদর, কিশোরগঞ্জ").text)
+      .toBe("Kishoreganj Sadar Will Collect The Product From Here, Kishoreganj Sadar, Kishoreganj");
   });
   it("preserves landmarks, postal codes and standard abbreviations", () => {
     expect(format("Near By Mirpur Jame Mosque, House 12/A, Post Office: Mirpur (1216), Dhaka, Sonali Bank PLC").text)
@@ -47,10 +46,11 @@ describe("Standalone Bangladesh delivery formatter", () => {
   });
   it("does not fabricate incomplete or unclear location names", () => {
     const result = format("অচেনাস্থান, House 8");
-    expect(result.text).toBe("House 8, অচেনাস্থান");
+    expect(result.text).toBe("House 8, Achenasthana");
     expect(result.issues).toHaveLength(2);
-    expect(format("Zyx Place", "bangla").text).toBe("Zyx Place");
-    expect(format("Zyx Place", "bangla").issues).toHaveLength(2);
+    expect(result.issues[1]).toContain("transliterated, not translated");
+    expect(format("Zyx Place").text).toBe("Zyx Place");
+    expect(format("Zyx Place").issues).toHaveLength(1);
   });
   it("formats multiple addresses independently and preserves originals", () => {
     const rows = formatDeliveryAddresses("বাড়ি ১২, ঢাকা\n\nhouse 5, sylhet");

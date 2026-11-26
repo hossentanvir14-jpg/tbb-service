@@ -1,4 +1,4 @@
-import { addressToBangla, addressToEnglish, DISTRICT_PAIRS, titleAddress, type AddressLanguage } from "@/lib/address-language";
+import { addressToEnglish, DISTRICT_PAIRS, titleAddress, transliterateUnknownAddressText } from "@/lib/address-language";
 import type { AddressResult } from "@/lib/address-format";
 
 type Part = { text: string; rank: number; index: number };
@@ -53,10 +53,10 @@ function partsFor(text: string): Part[] {
 }
 
 /** Standalone UI pipeline. The legacy order-copy formatter is deliberately unchanged. */
-export function formatDeliveryAddress(input: string, language: AddressLanguage = "english"): AddressResult {
+export function formatDeliveryAddress(input: string): AddressResult {
   if (!input.trim()) return { text: "", issues: ["Please paste an address."] };
-  const target = language === "auto" ? (/[\u0980-\u09FF]/u.test(input) ? "bangla" : "english") : language;
-  const english = addressToEnglish(input);
+  const converted = transliterateUnknownAddressText(addressToEnglish(input));
+  const english = converted.text;
   const unique = new Map<string, Part>();
   for (const part of partsFor(english)) {
     const previous = unique.get(key(part.text));
@@ -65,14 +65,13 @@ export function formatDeliveryAddress(input: string, language: AddressLanguage =
   }
   const parts = [...unique.values()].sort((a, b) => a.rank - b.rank || a.index - b.index);
   const formatted = titleAddress(parts.map((part) => part.text).join(", "));
-  const text = target === "bangla" ? addressToBangla(formatted) : formatted;
+  const text = formatted;
   const issues: string[] = [];
   if (!parts.some((part) => part.rank === 6 || districts.has(key(part.text)))) issues.push("District not found — please verify the address.");
-  const unknown = target === "english" ? text.match(/[\u0980-\u09FF]+/gu) : text.match(/[A-Za-z]+(?:\s+[A-Za-z]+)*/g);
-  if (unknown?.length) issues.push(`Please verify untranslated names or instructions: ${[...new Set(unknown)].join(", ")}. Original wording retained.`);
+  if (converted.uncertain.length) issues.push(`Please verify phonetic spellings or instructions: ${converted.uncertain.join(", ")}. These words were transliterated, not translated; the original address is shown above.`);
   return { text, issues };
 }
 
-export function formatDeliveryAddresses(input: string, language: AddressLanguage = "english") {
-  return input.split(/\n/).map((line) => line.trim()).filter(Boolean).map((original) => ({ original, result: formatDeliveryAddress(original, language) }));
+export function formatDeliveryAddresses(input: string) {
+  return input.split(/\n/).map((line) => line.trim()).filter(Boolean).map((original) => ({ original, result: formatDeliveryAddress(original) }));
 }

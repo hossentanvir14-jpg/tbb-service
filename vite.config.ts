@@ -20,6 +20,7 @@ export default defineConfig({
     // re-optimize mid-session, which can load two React copies and blank the preview.
     optimizeDeps: {
       include: [
+        "@indic-transliteration/sanscript",
         "@radix-ui/react-dialog",
         "@radix-ui/react-alert-dialog",
         "@radix-ui/react-label",
