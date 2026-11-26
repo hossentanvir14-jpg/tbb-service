@@ -1,46 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { basketValue, EXPORT_COLUMNS, LOB, matchEid, METRICS, periodRange, summarize, type AgentMetrics } from "@/lib/agent-performance";
+import { countOrders, dhakaBounds, mapColumns, matchEid, parseImportRows, parseOrderDate, periodRange } from "@/lib/agent-performance";
 
-const row = (approved: number | null, upsaleAmount: number | null): AgentMetrics => ({ assigned: null, approved, hold: null, pending: null, cancelled: null, upsellCount: null, upsaleAmount });
-
-describe("Up-Sell Agent Performance rules", () => {
-  it("dashboard covers the Up-Sell LOB only", () => {
-    expect(LOB).toBe("Up-Sell");
-  });
-  it("Basket Value brief example: ৳40,000 / 65 approved = ৳615.38", () => {
-    expect(basketValue(40000, 65)!.toFixed(2)).toBe("615.38");
-  });
-  it("Basket Value is N/A when Approved Count is zero or missing", () => {
-    expect(basketValue(5000, 0)).toBeNull();
-    expect(basketValue(5000, null)).toBeNull();
-    expect(basketValue(null, 4)).toBeNull();
-  });
-  it("Average Basket Value = total upsale / total approved, not an average of agents' values", () => {
-    // Agent A: 1000/1 = 1000, Agent B: 9000/9 = 1000 → same; use unequal: A 3000/1 = 3000, B 1000/4 = 250 → average of values 1625, correct 4000/5 = 800.
-    expect(summarize([row(1, 3000), row(4, 1000)]).basketValue).toBe(800);
-  });
-  it("no chat metrics and no iDesk fields remain", () => {
-    const labels = [...METRICS.map((m) => m.label), ...EXPORT_COLUMNS.map((c) => c.label)].join(" ");
-    for (const banned of ["AHT", "FRT", "Chat", "Missed", "Conversion"]) expect(labels).not.toContain(banned);
-  });
-  it("Excel export has exactly the ten Up-Sell columns", () => {
-    expect(EXPORT_COLUMNS.map((c) => c.label)).toEqual(["Agent Name", "Employee ID", "Assigned Calls", "Approved Calls", "Hold Calls", "Pending Calls", "Cancelled Calls", "Upsell Count", "Upsale Amount", "Basket Value"]);
-  });
-  it("EID search matches exactly, never partially", () => {
-    const users = [{ internalId: "1951", name: "A" }, { internalId: "19510", name: "B" }];
-    expect(matchEid(users, "1951")).toEqual({ kind: "found", name: "A", eid: "1951" });
+describe("Non-Voice Order Check Report", () => {
+  it("matches EID exactly on internalId and returns Nuport id as author", () => {
+    const users = [{ id: "u1", internalId: "1951", name: "1951,Sabbir" }, { id: "u2", internalId: "19510", name: "X" }];
+    expect(matchEid(users, "1951")).toEqual({ kind: "found", name: "Sabbir", eid: "1951", userId: "u1" });
     expect(matchEid(users, "195").kind).toBe("none");
   });
-  it("Same EID on two different people is reported, not guessed", () => {
-    expect(matchEid([{ internalId: "7", name: "A" }, { internalId: "7", name: "B" }], "7")).toEqual({ kind: "duplicate", count: 2 });
+  it("counts unique orders and maps the four statuses; COMPLETED only in total", () => {
+    const c = countOrders([{ invoice: "A", status: "PENDING" }, { invoice: "A", status: "APPROVED" }, { invoice: "B", status: "ON_HOLD" }, { invoice: "C", status: "CANCELLED" }, { invoice: "D", status: "COMPLETED" }]);
+    expect(c).toEqual({ total: 4, approved: 1, hold: 1, cancelled: 1, pending: 0 });
   });
-  it("drops a leading 'EID,' from Nuport names", () => {
-    expect(matchEid([{ internalId: "1951", name: "1951,Sabbir Islam" }], "1951")).toEqual({ kind: "found", name: "Sabbir Islam", eid: "1951" });
+  it("re-imported invoice keeps one row with the latest status", () => {
+    const { columns } = mapColumns(["Invoice Number", "Employee ID", "createdAt", "status"]);
+    const r = parseImportRows([{ "Invoice Number": "1", "Employee ID": "1951", createdAt: "2026-11-26", status: "PENDING" }, { "Invoice Number": "1", "Employee ID": "1951", createdAt: "2026-11-26", status: "APPROVED" }], columns);
+    expect(r.rows).toHaveLength(1);
+    expect(r.rows[0]!.status).toBe("APPROVED");
   });
-  it("Daily is today, Weekly covers 7 days, Monthly starts on the 1st (Dhaka time)", () => {
-    const now = new Date("2026-11-26T07:00:00Z");
-    expect(periodRange("daily", now)).toEqual({ kind: "daily", from: "2026-11-26", to: "2026-11-26" });
-    expect(periodRange("weekly", now)).toEqual({ kind: "weekly", from: "2026-11-20", to: "2026-11-26" });
-    expect(periodRange("monthly", now)).toEqual({ kind: "monthly", from: "2026-11-01", to: "2026-11-26" });
+  it("names missing required columns", () => {
+    expect(mapColumns(["Invoice Number", "status"]).missing).toEqual(["Employee ID or Nuport Author ID", "Order Created Date (createdAt)"]);
+  });
+  it("uses Dhaka time for periods and bounds", () => {
+    const now = new Date("2026-11-26T20:00:00Z"); // 27 Nov 02:00 in Dhaka (Friday)
+    expect(periodRange("today", now)).toMatchObject({ from: "2026-11-27", to: "2026-11-27" });
+    expect(periodRange("yesterday", now)).toMatchObject({ from: "2026-11-26", to: "2026-11-26" });
+    expect(periodRange("week", now).from).toBe("2026-11-21");
+    expect(periodRange("month", now).from).toBe("2026-11-01");
+    expect(dhakaBounds("2026-11-27", "2026-11-27")).toEqual({ start: "2026-11-26T18:00:00.000Z", end: "2026-11-27T18:00:00.000Z" });
+    expect(parseOrderDate("2026-11-27 01:00")).toBe("2026-11-26T19:00:00.000Z");
   });
 });

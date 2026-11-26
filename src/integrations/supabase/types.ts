@@ -324,6 +324,83 @@ export type Database = {
           },
         ]
       }
+      nonvoice_order_imports: {
+        Row: {
+          created_at: string
+          file_name: string
+          id: string
+          inserted: number
+          rows_total: number
+          skipped: number
+          updated: number
+          uploaded_by: string
+          uploader_email: string | null
+        }
+        Insert: {
+          created_at?: string
+          file_name: string
+          id?: string
+          inserted?: number
+          rows_total?: number
+          skipped?: number
+          updated?: number
+          uploaded_by: string
+          uploader_email?: string | null
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          id?: string
+          inserted?: number
+          rows_total?: number
+          skipped?: number
+          updated?: number
+          uploaded_by?: string
+          uploader_email?: string | null
+        }
+        Relationships: []
+      }
+      nonvoice_orders: {
+        Row: {
+          author_eid: string | null
+          author_id: string
+          import_id: string | null
+          invoice: string
+          order_created_at: string
+          status: string
+          sub_status: string | null
+          updated_at: string
+        }
+        Insert: {
+          author_eid?: string | null
+          author_id: string
+          import_id?: string | null
+          invoice: string
+          order_created_at: string
+          status: string
+          sub_status?: string | null
+          updated_at?: string
+        }
+        Update: {
+          author_eid?: string | null
+          author_id?: string
+          import_id?: string | null
+          invoice?: string
+          order_created_at?: string
+          status?: string
+          sub_status?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nonvoice_orders_import_id_fkey"
+            columns: ["import_id"]
+            isOneToOne: false
+            referencedRelation: "nonvoice_order_imports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       nuport_public_lookups: {
         Row: {
           id: string
