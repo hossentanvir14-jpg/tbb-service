@@ -48,11 +48,11 @@ function CourierCheckPage() {
         <div className="rounded-2xl border border-primary/20 bg-card/80 p-5 shadow-card backdrop-blur transition hover:shadow-lg md:p-7">
           <OrderFormatter />
         </div>
+        <AddressFormatter />
         <div className="rounded-2xl border border-border bg-card p-5 shadow-card md:p-7">
           <CourierZoneChecker />
         </div>
         {/* Nuport Order Check (NuportTracker) hidden from this page at user request; component kept. */}
-        <AddressFormatter />
         <div className="rounded-2xl border border-border bg-card p-5 shadow-card md:p-7">
           <BulkAdminGate />
         </div>

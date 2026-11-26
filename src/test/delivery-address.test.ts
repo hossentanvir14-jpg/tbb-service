@@ -32,13 +32,15 @@ describe("Standalone Bangladesh delivery formatter", () => {
   it("removes duplicate districts and thanas across languages", () => {
     expect(format("ঢাকা, District: Dhaka, থানা: পল্লবী, Pallabi, মিরপুর ১০, mirpur 10").text).toBe("Mirpur 10, Pallabi, Dhaka");
   });
-  it("preserves instructions separately from repeated place references in English", () => {
-    expect(format("kishoreganj sador thekei product nibe,,kishoreganj sador,,kishoreganj").text)
-      .toBe("Kishoreganj Sador Thekei Product Nibe, Kishoreganj Sador, Kishoreganj");
+  it("moves Banglish pickup instructions to the Additional Note, keeping the places in the address", () => {
+    const r = format("kishoreganj sador thekei product nibe,,kishoreganj sador,,kishoreganj");
+    expect(r.text).toBe("Kishoreganj Sador, Kishoreganj");
+    expect(r.notes).toEqual(["Customer Will Collect the Product from Kishoreganj Sador"]);
   });
-  it("converts known Bangla instructions to English without losing their location references", () => {
-    expect(format("কিশোরগঞ্জ সদর থেকেই প্রোডাক্ট নিবে, কিশোরগঞ্জ সদর, কিশোরগঞ্জ").text)
-      .toBe("Kishoreganj Sadar Will Collect The Product From Here, Kishoreganj Sadar, Kishoreganj");
+  it("translates Bangla pickup instructions into the Additional Note", () => {
+    const r = format("কিশোরগঞ্জ সদর থেকেই প্রোডাক্ট নিবে, কিশোরগঞ্জ সদর, কিশোরগঞ্জ");
+    expect(r.text).toBe("Kishoreganj Sadar, Kishoreganj");
+    expect(r.notes).toEqual(["Customer Will Collect the Product from Kishoreganj Sadar"]);
   });
   it("preserves landmarks, postal codes and standard abbreviations", () => {
     expect(format("Near By Mirpur Jame Mosque, House 12/A, Post Office: Mirpur (1216), Dhaka, Sonali Bank PLC").text)

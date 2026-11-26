@@ -1,5 +1,8 @@
 # Roadmap
 
+## Address formatter: Additional Note, sections, Enter key, position
+- [x] Delivery instructions translated into a separate Additional Note; four sections with own Copy/Edit; darker section bars; Enter formats, Shift+Enter new line; formatter moved to 2nd place on Delivery Partner Check. 322 tests pass, browser-verified.
+
 ## Address formatter: meaning, districts, names, phones, editing
 - [x] Bangla/Banglish directions and admin labels, improved Bengali phonetics, unique thana→district fill-in, Mr./Ms. titles, Bangla phone digits, Edit/Save/Cancel, per-line hover copy, shared heading bars; 304 tests pass, desktop/phone browser checks done.
 

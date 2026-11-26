@@ -1,6 +1,10 @@
 import { addressToEnglish, DISTRICT_PAIRS, titleAddress, transliterateUnknownAddressText } from "@/lib/address-language";
 import type { AddressResult } from "@/lib/address-format";
 import { lookupAdminArea } from "@/lib/bangladesh-admin";
+import { splitDeliveryNotes } from "@/lib/delivery-note";
+
+/** Address plus the delivery instructions taken out of it (Additional Note). */
+export type DeliveryAddressResult = AddressResult & { notes: string[] };
 
 type Part = { text: string; rank: number; index: number };
 const key = (s: string) => s.toLowerCase().replace(/[\s\p{P}]/gu, "");
@@ -56,10 +60,13 @@ function partsFor(text: string): Part[] {
 }
 
 /** Standalone UI pipeline. The legacy order-copy formatter is deliberately unchanged. */
-export function formatDeliveryAddress(input: string): AddressResult {
-  if (!input.trim()) return { text: "", issues: ["Please paste an address."] };
+export function formatDeliveryAddress(input: string): DeliveryAddressResult {
+  if (!input.trim()) return { text: "", issues: ["Please paste an address."], notes: [] };
+  // Delivery instructions are never address parts: they go to the Additional Note.
+  const split = splitDeliveryNotes(input.replace(/ঃ/g, ":"));
+  if (!split.address.trim()) return { text: "", issues: ["No address found — please add the delivery address.", ...split.issues], notes: split.notes };
   // "ঃ" (visarga) is typed as a colon in labels such as "জেলাঃ".
-  const converted = transliterateUnknownAddressText(addressToEnglish(input.replace(/ঃ/g, ":")));
+  const converted = transliterateUnknownAddressText(addressToEnglish(split.address));
   const english = converted.text;
   const unique = new Map<string, Part>();
   for (const part of partsFor(english)) {
@@ -79,7 +86,7 @@ export function formatDeliveryAddress(input: string): AddressResult {
   const parts = [...unique.values()].sort((a, b) => a.rank - b.rank || a.index - b.index);
   const text = titleAddress(parts.map((part) => part.text).join(", "));
   if (converted.uncertain.length) issues.push(`Please verify phonetic spellings or instructions: ${converted.uncertain.join(", ")}. These words were transliterated, not translated; the original address is shown above.`);
-  return { text, issues };
+  return { text, issues: [...issues, ...split.issues], notes: split.notes };
 }
 
 /** Adds a district only when every recognised thana/area agrees on exactly one. */
@@ -98,5 +105,15 @@ function inferDistrict(parts: Part[]): { district: string; from: string } | null
 }
 
 export function formatDeliveryAddresses(input: string) {
-  return input.split(/\n/).map((line) => line.trim()).filter(Boolean).map((original) => ({ original, result: formatDeliveryAddress(original) }));
+  const rows: { original: string; result: DeliveryAddressResult }[] = [];
+  for (const original of input.split(/\n/).map((line) => line.trim()).filter(Boolean)) {
+    const result = formatDeliveryAddress(original);
+    const previous = rows[rows.length - 1];
+    // A line holding only an instruction belongs to the address above it.
+    if (!result.text && result.notes.length && previous) {
+      previous.original += `\n${original}`;
+      previous.result = { ...previous.result, notes: [...new Set([...previous.result.notes, ...result.notes])], issues: [...previous.result.issues, ...result.issues.filter((i) => !i.startsWith("No address found"))] };
+    } else rows.push({ original, result });
+  }
+  return rows;
 }
