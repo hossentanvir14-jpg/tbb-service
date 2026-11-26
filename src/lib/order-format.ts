@@ -450,14 +450,14 @@ export function nuportFee(charge: number | null, free: unknown): number | null {
 export function parsedFromNuport(raw: unknown): Parsed {
   const o = ob(raw) ?? {};
   const dist = ob(o["distributor"]), loc = ob(o["location"]);
-  const parts: string[] = [];
-  for (const v of [st(loc?.["address"]) || st(loc?.["label"]), st(loc?.["thana"]), st(loc?.["upazila"]), st(loc?.["district"])])
-    if (v && !parts.some((x) => x.toLowerCase().includes(v.toLowerCase()))) parts.push(v);
+  // Nuport Customer Address only. Administrative Area fields and location.label
+  // must never append to, complete, or replace an incomplete customer address.
+  const customerAddress = loc?.["address"];
   const p: Parsed = {
     orderId: st(o["shortId"]) || st(o["internalId"]).replace(/^PKG-/i, ""),
     name: st(dist?.["name"]) || st(loc?.["contactPerson"]),
     phone: st(dist?.["phone"]) || st(loc?.["phone"]),
-    address: parts.join(", "),
+    address: typeof customerAddress === "string" ? customerAddress.trim() : "",
     products: [], gifts: [], unclear: [],
     deliveryFee: amt(o["deliveryCharge"]) > 0 ? amt(o["deliveryCharge"]) : null,
     deliveryFree: amt(o["deliveryCharge"]) === 0 && (o["isDeliveryFree"] === true || st(o["deliveryCharge"]) !== ""),

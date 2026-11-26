@@ -1,5 +1,9 @@
 # Roadmap
 
+## Strict Nuport Customer Address source
+- [x] Remove administrative address merging/fallback from the order copy only; retain existing formatting and all product/financial rules.
+- [x] 71 relevant tests pass, including conflicting/incomplete/missing Customer Address; real Nuport order 100018612 generates and copies correctly with products, discount and 1011 TK total unchanged. No browser errors, latest build OK, reported mobile-helper error absent.
+
 ## Address formatter language update
 - [x] Add English (default), Bangla and Auto Detect to the existing formatter only, with local translation, cleanup and conservative verification for unknown text.
 - [x] 265 tests pass, including language conversion, arrangement, instructions, postal codes, duplicates, multiple addresses and unchanged order-copy behavior. Browser verified English/Bangla/Auto Detect, individual/all clipboard, Clear and desktop/390px/695px layouts; no runtime errors, latest build OK, quoted hook error absent.

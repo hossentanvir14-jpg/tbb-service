@@ -16,6 +16,41 @@ const raw = (over: Record<string, unknown> = {}) => ({
 });
 
 describe("Nuport order -> order copy (Nuport is the only source of names and amounts)", () => {
+  it("uses Customer Address only, without appending any Administrative Area field", () => {
+    const parsed = parsedFromNuport(raw({ location: {
+      address: "House 5, Road 2, Mirpur", label: "Administrative Location",
+      thana: "Pallabi", upazila: "Savar", district: "Dhaka", division: "Dhaka Division", postOffice: "Uttara",
+      administrativeArea: "Gazipur",
+    }, administrativeArea: "Narayanganj" }));
+    expect(parsed.address).toBe("House 5, Road 2, Mirpur");
+    expect(formatOrder(parsed).text.split("\n").find((line) => line.startsWith("Full address:")))
+      .toBe("Full address: House 5, Road 2, Mirpur");
+    expect(formatOrder(parsed).total).toBe(1011);
+  });
+  it("does not fill incomplete Customer Address from administrative details", () => {
+    const parsed = parsedFromNuport(raw({ location: { address: "Near Kalibari Mosque", thana: "Sadar", district: "Sylhet" } }));
+    expect(parsed.address).toBe("Near Kalibari Mosque");
+    expect(formatOrder(parsed).text).toContain("Full address: Near Kalibari Mosque\n");
+  });
+  it.each([undefined, null, "", "   "])("never falls back when Customer Address is %s", (address) => {
+    const parsed = parsedFromNuport(raw({ location: { address, label: "Fallback Label", thana: "Mirpur", district: "Dhaka" },
+      distributor: { name: "test customer", phone: "+8801712345678", address: "Another Address" } }));
+    expect(parsed.address).toBe("");
+    const result = formatOrder(parsed);
+    expect(result.text).toContain("Missing: Address");
+    expect(result.text).not.toContain("Fallback Label");
+    expect(result.total).toBeNull();
+  });
+  it("cleans only Customer Address while preserving its own landmarks and district", () => {
+    const parsed = parsedFromNuport(raw({ location: {
+      address: "Binajuri   Bus Stand,, Ghior, Manikganj District, Manikganj",
+      district: "Dhaka", thana: "Pallabi",
+    } }));
+    const result = formatOrder(parsed);
+    expect(result.text).toContain("Full address: Binajuri Bus Stand, Ghior, Manikganj\n");
+    expect(result.text).toContain("Product list: Secret Hairpack, Secret Hair Oil 100 ml, Gift Facepack");
+    expect(result.text).toContain("(390 + 800 – discount 179 TK) Delivery Charge Free\nTotal: 1011 TK");
+  });
   it("real order 100018612: Nuport names, free delivery, Nuport receivable as total", () => {
     const r = formatOrder(parsedFromNuport(raw()));
     expect(r.text).toContain("Order ID#100018612");

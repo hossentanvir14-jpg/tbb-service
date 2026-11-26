@@ -19,6 +19,8 @@
 
 # Order Formatter
 
+- Nuport order-copy address reads only `location.address` (Customer Address); never use `location.label`, Administrative Area or its thana/upazila/district fields, even when the address is missing. Existing cleanup runs only on that string. Why: customer-provided address is the sole permitted source.
+
 - Automatic Order Copy Creator (formerly Order Formatter) takes only a Nuport Order ID and fetches it via public `nuportOrderForFormatter` (no sign-in; same server-side NUPORT_API_KEY; only hashed-IP `fmt:` counters in `nuport_public_lookups` rate-limit scraping); `parsedFromNuport` keeps `product.name` (SKU never decides the list; shown via `nuportDisplayName`: leading PKG removed, Bengali → standard English name or confirm error; gift = name says Gift/Free/গিফট/ফ্রি) and Nuport's exact item prices, deliveryCharge, discountAmount, distributorAdvancePayment and totalDueAmount; `formatNuportOrder` only displays them (Total = totalDueAmount, fee 0 or isDeliveryFree = "Delivery Charge Free", Free flag with a charge = error, missing field = error, no total). Price list/zone logic serves pasted text only. Why: no guessing, no AI credits.
 
 # Agent Performance Dashboard
