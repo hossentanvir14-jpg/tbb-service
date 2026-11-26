@@ -23,8 +23,7 @@ import {
   Stethoscope,
   Tags,
   Truck,
-  Wallet,
-} from "lucide-react";
+  Wallet, BarChart3 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import heroImage from "@/assets/herbal-hero.jpg";
@@ -497,6 +496,19 @@ function Index() {
               </LinkScope>
             ) : <PortalCard label={home.upSellBreakPortal.label} href={home.upSellBreakPortal.href} wide glass="emerald" />}
           </div>
+          <Link
+            to="/agent-performance"
+            className="group mt-4 flex items-center justify-between gap-4 overflow-hidden rounded-3xl border border-primary/15 bg-card p-6 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift active:scale-[0.99]"
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary"><BarChart3 className="size-5" /></span>
+              <span className="min-w-0">
+                <span className="block font-display text-2xl font-semibold">Agent Performance Dashboard</span>
+                <span className="block text-sm text-muted-foreground">Non-Voice · Up-Sell · Push-Sell · Search by Employee ID</span>
+              </span>
+            </span>
+            <ArrowUpRight className="size-6 shrink-0 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+          </Link>
         </section>
 
         <section className="rounded-3xl bg-sidebar p-5 text-sidebar-foreground shadow-lift md:p-8">

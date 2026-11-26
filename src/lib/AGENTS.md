@@ -18,3 +18,7 @@
 # Order Formatter
 
 - Automatic Order Copy Creator (formerly Order Formatter) takes only a Nuport Order ID and fetches it via public `nuportOrderForFormatter` (no sign-in; same server-side NUPORT_API_KEY; only hashed-IP `fmt:` counters in `nuport_public_lookups` rate-limit scraping); `parsedFromNuport` keeps `product.name` (SKU never decides the list; shown via `nuportDisplayName`: leading PKG removed, Bengali → standard English name or confirm error; gift = name says Gift/Free/গিফট/ফ্রি) and Nuport's exact item prices, deliveryCharge, discountAmount, distributorAdvancePayment and totalDueAmount; `formatNuportOrder` only displays them (Total = totalDueAmount, fee 0 or isDeliveryFree = "Delivery Charge Free", Free flag with a charge = error, missing field = error, no total). Price list/zone logic serves pasted text only. Why: no guessing, no AI credits.
+
+# Agent Performance Dashboard
+
+- `/agent-performance` (home card under Up-Sell Break Portal): metric lists, per-LOB sources, export columns and Basket Value live in `src/lib/agent-performance.ts`; server calls in `agent-performance.functions.ts` (Nuport `/users` exact-EID match returning name + EID only, hashed-IP `eid:`/`xlp:` counters in `nuport_public_lookups`, export password only in `AGENT_EXPORT_PASSWORD`). Unavailable metrics show N/A and export rows stay empty until a source supplies them. Why: never show fabricated performance numbers or leak the password.

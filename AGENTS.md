@@ -40,6 +40,7 @@ use the editor.
 - Image placements use the CMS assets document keyed by original filename stem; original CDN pointers remain the fallback, and new private uploads are served publicly only when referenced by published content. Why: preserves existing images and keeps unpublished uploads private.
 - `src/test/site-content.test.ts` guards page count/order, internal links, contact numbers and photos. Why: catches accidental content loss.
 - UI libraries used by the shell and pages (Radix dialog/slot, cva, clsx, tailwind-merge, lucide, sonner, xlsx) are listed in `vite.optimizeDeps.include`. Why: late discovery triggers a mid-session re-optimize that loads two React copies and blanks the preview.
+- Facewash training: own route + `src/content/anti-acne-facewash.ts`, linked from CMS Face group. Why: quiz needs custom UI.
 - Push-Sell Break Portal is only an external link card (new tab); never embed or rebuild it here. Why: it is a separate live app.
 - Acne Free Consultancy renders the independent CMS consultancy document, imported word for word from the source JSON. Why: retains the original call journey while allowing controlled edits.
 - Product pages wrap every row after the product fields in the ingredient explanation slab (`PageContent.tsx`). Why: those rows are always the ingredient explanations.

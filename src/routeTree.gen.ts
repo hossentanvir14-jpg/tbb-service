@@ -14,10 +14,12 @@ import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AcceptInviteRouteImport } from './routes/accept-invite'
 import { Route as AcneFreeConsultancyRouteImport } from './routes/acne-free-consultancy'
+import { Route as AgentPerformanceRouteImport } from './routes/agent-performance'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DeliveryChargesRouteImport } from './routes/delivery-charges'
 import { Route as DeliveryCourierCheckRouteImport } from './routes/delivery-courier-check'
 import { Route as NuportOrderTrackerRouteImport } from './routes/nuport-order-tracker'
+import { Route as PkgAntiAcneFacewashRouteImport } from './routes/pkg-anti-acne-facewash'
 import { Route as PushSellOfferCampaignRouteImport } from './routes/push-sell-offer-campaign'
 import { Route as PushSellOffersRouteImport } from './routes/push-sell-offers'
 import { Route as ReferralCampaignRouteImport } from './routes/referral-campaign'
@@ -50,6 +52,11 @@ const AcneFreeConsultancyRoute = AcneFreeConsultancyRouteImport.update({
   path: '/acne-free-consultancy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AgentPerformanceRoute = AgentPerformanceRouteImport.update({
+  id: '/agent-performance',
+  path: '/agent-performance',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -68,6 +75,11 @@ const DeliveryCourierCheckRoute = DeliveryCourierCheckRouteImport.update({
 const NuportOrderTrackerRoute = NuportOrderTrackerRouteImport.update({
   id: '/nuport-order-tracker',
   path: '/nuport-order-tracker',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PkgAntiAcneFacewashRoute = PkgAntiAcneFacewashRouteImport.update({
+  id: '/pkg-anti-acne-facewash',
+  path: '/pkg-anti-acne-facewash',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PushSellOfferCampaignRoute = PushSellOfferCampaignRouteImport.update({
@@ -111,10 +123,12 @@ export interface FileRoutesByFullPath {
   '/$slug': typeof SlugRoute
   '/accept-invite': typeof AcceptInviteRoute
   '/acne-free-consultancy': typeof AcneFreeConsultancyRoute
+  '/agent-performance': typeof AgentPerformanceRoute
   '/auth': typeof AuthRoute
   '/delivery-charges': typeof DeliveryChargesRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
   '/nuport-order-tracker': typeof NuportOrderTrackerRoute
+  '/pkg-anti-acne-facewash': typeof PkgAntiAcneFacewashRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
   '/push-sell-offers': typeof PushSellOffersRoute
   '/referral-campaign': typeof ReferralCampaignRoute
@@ -128,10 +142,12 @@ export interface FileRoutesByTo {
   '/$slug': typeof SlugRoute
   '/accept-invite': typeof AcceptInviteRoute
   '/acne-free-consultancy': typeof AcneFreeConsultancyRoute
+  '/agent-performance': typeof AgentPerformanceRoute
   '/auth': typeof AuthRoute
   '/delivery-charges': typeof DeliveryChargesRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
   '/nuport-order-tracker': typeof NuportOrderTrackerRoute
+  '/pkg-anti-acne-facewash': typeof PkgAntiAcneFacewashRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
   '/push-sell-offers': typeof PushSellOffersRoute
   '/referral-campaign': typeof ReferralCampaignRoute
@@ -147,10 +163,12 @@ export interface FileRoutesById {
   '/$slug': typeof SlugRoute
   '/accept-invite': typeof AcceptInviteRoute
   '/acne-free-consultancy': typeof AcneFreeConsultancyRoute
+  '/agent-performance': typeof AgentPerformanceRoute
   '/auth': typeof AuthRoute
   '/delivery-charges': typeof DeliveryChargesRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
   '/nuport-order-tracker': typeof NuportOrderTrackerRoute
+  '/pkg-anti-acne-facewash': typeof PkgAntiAcneFacewashRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
   '/push-sell-offers': typeof PushSellOffersRoute
   '/referral-campaign': typeof ReferralCampaignRoute
@@ -166,10 +184,12 @@ export interface FileRouteTypes {
     | '/$slug'
     | '/accept-invite'
     | '/acne-free-consultancy'
+    | '/agent-performance'
     | '/auth'
     | '/delivery-charges'
     | '/delivery-courier-check'
     | '/nuport-order-tracker'
+    | '/pkg-anti-acne-facewash'
     | '/push-sell-offer-campaign'
     | '/push-sell-offers'
     | '/referral-campaign'
@@ -183,10 +203,12 @@ export interface FileRouteTypes {
     | '/$slug'
     | '/accept-invite'
     | '/acne-free-consultancy'
+    | '/agent-performance'
     | '/auth'
     | '/delivery-charges'
     | '/delivery-courier-check'
     | '/nuport-order-tracker'
+    | '/pkg-anti-acne-facewash'
     | '/push-sell-offer-campaign'
     | '/push-sell-offers'
     | '/referral-campaign'
@@ -201,10 +223,12 @@ export interface FileRouteTypes {
     | '/$slug'
     | '/accept-invite'
     | '/acne-free-consultancy'
+    | '/agent-performance'
     | '/auth'
     | '/delivery-charges'
     | '/delivery-courier-check'
     | '/nuport-order-tracker'
+    | '/pkg-anti-acne-facewash'
     | '/push-sell-offer-campaign'
     | '/push-sell-offers'
     | '/referral-campaign'
@@ -220,10 +244,12 @@ export interface RootRouteChildren {
   SlugRoute: typeof SlugRoute
   AcceptInviteRoute: typeof AcceptInviteRoute
   AcneFreeConsultancyRoute: typeof AcneFreeConsultancyRoute
+  AgentPerformanceRoute: typeof AgentPerformanceRoute
   AuthRoute: typeof AuthRoute
   DeliveryChargesRoute: typeof DeliveryChargesRoute
   DeliveryCourierCheckRoute: typeof DeliveryCourierCheckRoute
   NuportOrderTrackerRoute: typeof NuportOrderTrackerRoute
+  PkgAntiAcneFacewashRoute: typeof PkgAntiAcneFacewashRoute
   PushSellOfferCampaignRoute: typeof PushSellOfferCampaignRoute
   PushSellOffersRoute: typeof PushSellOffersRoute
   ReferralCampaignRoute: typeof ReferralCampaignRoute
@@ -269,6 +295,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AcneFreeConsultancyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/agent-performance': {
+      id: '/agent-performance'
+      path: '/agent-performance'
+      fullPath: '/agent-performance'
+      preLoaderRoute: typeof AgentPerformanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -295,6 +328,13 @@ declare module '@tanstack/react-router' {
       path: '/nuport-order-tracker'
       fullPath: '/nuport-order-tracker'
       preLoaderRoute: typeof NuportOrderTrackerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pkg-anti-acne-facewash': {
+      id: '/pkg-anti-acne-facewash'
+      path: '/pkg-anti-acne-facewash'
+      fullPath: '/pkg-anti-acne-facewash'
+      preLoaderRoute: typeof PkgAntiAcneFacewashRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/push-sell-offer-campaign': {
@@ -366,10 +406,12 @@ const rootRouteChildren: RootRouteChildren = {
   SlugRoute: SlugRoute,
   AcceptInviteRoute: AcceptInviteRoute,
   AcneFreeConsultancyRoute: AcneFreeConsultancyRoute,
+  AgentPerformanceRoute: AgentPerformanceRoute,
   AuthRoute: AuthRoute,
   DeliveryChargesRoute: DeliveryChargesRoute,
   DeliveryCourierCheckRoute: DeliveryCourierCheckRoute,
   NuportOrderTrackerRoute: NuportOrderTrackerRoute,
+  PkgAntiAcneFacewashRoute: PkgAntiAcneFacewashRoute,
   PushSellOfferCampaignRoute: PushSellOfferCampaignRoute,
   PushSellOffersRoute: PushSellOffersRoute,
   ReferralCampaignRoute: ReferralCampaignRoute,

@@ -164,3 +164,12 @@
 ## AI Order Formatter & Calculator
 - [x] Slab below Courier Zone Checker, fixed prices/zones/totals in code, tests
 - [x] Switched to local Nuport text parser (no AI credits); verified with brief test case
+
+## Facewash training + Agent Performance Dashboard
+- [x] PKG Anti Acne Facewash training under Face (ingredients, scripts with copy, 8-question quiz)
+- [x] Agent Performance Dashboard below Up-Sell Break Portal: EID search (Nuport), filters, summaries, password export
+- [ ] iDesk 360 metrics — blocked: saved token refused (401); needs iDesk 360 API documentation
+- [ ] Quality Audit Report — blocked: source not provided
+- [ ] Agent LOB assignment — blocked: Nuport has no LOB field; user to choose source
+- [ ] Nuport chat/FRT/AHT/order-by-agent/upsale metrics — blocked: not in Nuport's API
+- [ ] Average Performance formula — pending confirmation
