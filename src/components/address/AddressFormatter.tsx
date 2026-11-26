@@ -3,20 +3,27 @@ import { Copy, Eraser, MapPin, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { formatAddress, type AddressResult } from "@/lib/address-format";
+import type { AddressResult } from "@/lib/address-format";
+import { formatDeliveryAddresses } from "@/lib/delivery-address";
+import type { AddressLanguage } from "@/lib/address-language";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 /** Open to everyone: formats each pasted line as its own address. */
 export function AddressFormatter() {
   const [input, setInput] = useState("");
+  const [language, setLanguage] = useState<AddressLanguage>("english");
   const [rows, setRows] = useState<{ original: string; result: AddressResult }[]>([]);
 
   function run() {
-    const lines = input.split(/\n\s*\n|\n/).map((l) => l.trim()).filter(Boolean);
-    setRows(lines.map((original) => ({ original, result: formatAddress(original) })));
+    setRows(formatDeliveryAddresses(input, language));
   }
   async function copy(text: string) {
-    await navigator.clipboard.writeText(text);
-    toast.success("Address copied");
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success("Address copied");
+    } catch {
+      toast.error("Could not copy the address. Please try again.");
+    }
   }
   const all = rows.map((r) => r.result.text).filter(Boolean).join("\n");
 
@@ -27,10 +34,24 @@ export function AddressFormatter() {
           <span className="grid size-10 place-items-center rounded-xl bg-primary-foreground/10"><MapPin className="size-5 text-gold" /></span>
           Auto Address Formatter
         </h2>
-        <p className="mt-1 text-sm text-sidebar-muted">House → Road → Area → Post Office → Thana → District → Division</p>
       </div>
       <div className="grid gap-6 p-5 md:grid-cols-2 md:p-7">
         <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label id="address-output-language" className="text-sm font-semibold">Output Language</label>
+            <Select value={language} onValueChange={(value) => {
+              if (value !== "english" && value !== "bangla" && value !== "auto") return;
+              setLanguage(value);
+              setRows([]);
+            }}>
+              <SelectTrigger aria-labelledby="address-output-language" className="w-40"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="english">English</SelectItem>
+                <SelectItem value="bangla">Bangla</SelectItem>
+                <SelectItem value="auto">Auto Detect</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
           <textarea
             aria-label="Address to format"
             value={input}
@@ -39,7 +60,6 @@ export function AddressFormatter() {
             placeholder="Paste any unformatted delivery address here..."
             className="w-full rounded-xl border border-input bg-background/70 p-4 text-base shadow-inner transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
-          <p className="text-xs text-muted-foreground">One address per line to format several at once.</p>
           <div className="flex gap-2">
             <Button onClick={run} disabled={!input.trim()} className="flex-1 transition hover:-translate-y-0.5"><Wand2 /> Format Address</Button>
             <Button variant="outline" onClick={() => { setInput(""); setRows([]); }}><Eraser /> Clear</Button>
@@ -52,7 +72,7 @@ export function AddressFormatter() {
             </div>
           )}
           {rows.map((r, i) => (
-            <div key={i} className="animate-rise rounded-xl border border-border bg-background/80 p-4">
+            <div key={i} className="break-words rounded-xl border border-border bg-background/80 p-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Original</p>
               <p className="mt-1 text-sm text-muted-foreground">{r.original}</p>
               <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-primary">Formatted</p>

@@ -1,0 +1,167 @@
+/** Conservative bilingual vocabulary: never infer missing administrative locations. */
+export type AddressLanguage = "english" | "bangla" | "auto";
+
+export const DISTRICT_PAIRS = `Bagerhat|বাগেরহাট
+Bandarban|বান্দরবান
+Barguna|বরগুনা
+Barishal|বরিশাল
+Bhola|ভোলা
+Bogura|বগুড়া
+Brahmanbaria|ব্রাহ্মণবাড়িয়া
+Chandpur|চাঁদপুর
+Chapainawabganj|চাঁপাইনবাবগঞ্জ
+Chattogram|চট্টগ্রাম
+Chuadanga|চুয়াডাঙ্গা
+Cox's Bazar|কক্সবাজার
+Cumilla|কুমিল্লা
+Dhaka|ঢাকা
+Dinajpur|দিনাজপুর
+Faridpur|ফরিদপুর
+Feni|ফেনী
+Gaibandha|গাইবান্ধা
+Gazipur|গাজীপুর
+Gopalganj|গোপালগঞ্জ
+Habiganj|হবিগঞ্জ
+Jamalpur|জামালপুর
+Jashore|যশোর
+Jhalokati|ঝালকাঠি
+Jhenaidah|ঝিনাইদহ
+Joypurhat|জয়পুরহাট
+Khagrachhari|খাগড়াছড়ি
+Khulna|খুলনা
+Kishoreganj|কিশোরগঞ্জ
+Kurigram|কুড়িগ্রাম
+Kushtia|কুষ্টিয়া
+Lakshmipur|লক্ষ্মীপুর
+Lalmonirhat|লালমনিরহাট
+Madaripur|মাদারীপুর
+Magura|মাগুরা
+Manikganj|মানিকগঞ্জ
+Meherpur|মেহেরপুর
+Moulvibazar|মৌলভীবাজার
+Munshiganj|মুন্সীগঞ্জ
+Mymensingh|ময়মনসিংহ
+Naogaon|নওগাঁ
+Narail|নড়াইল
+Narayanganj|নারায়ণগঞ্জ
+Narsingdi|নরসিংদী
+Natore|নাটোর
+Netrokona|নেত্রকোনা
+Nilphamari|নীলফামারী
+Noakhali|নোয়াখালী
+Pabna|পাবনা
+Panchagarh|পঞ্চগড়
+Patuakhali|পটুয়াখালী
+Pirojpur|পিরোজপুর
+Rajbari|রাজবাড়ী
+Rajshahi|রাজশাহী
+Rangamati|রাঙ্গামাটি
+Rangpur|রংপুর
+Satkhira|সাতক্ষীরা
+Shariatpur|শরীয়তপুর
+Sherpur|শেরপুর
+Sirajganj|সিরাজগঞ্জ
+Sunamganj|সুনামগঞ্জ
+Sylhet|সিলেট
+Tangail|টাঙ্গাইল
+Thakurgaon|ঠাকুরগাঁও`.split("\n").map((line) => line.split("|"));
+
+const VOCABULARY = `House|বাড়ি|বাড়ি|বাসা
+Flat|ফ্ল্যাট
+Road|রোড|সড়ক
+Lane|লেন
+Holding|হোল্ডিং
+Village|গ্রাম
+Area|এলাকা
+Para|পাড়া|পাড়া
+Mohalla|মহল্লা
+Post Office|ডাকঘর|পোস্ট অফিস
+Thana|থানা
+Upazila|উপজেলা
+District|জেলা
+Division|বিভাগ
+Mirpur|মিরপুর
+Pallabi|পল্লবী
+Sonargaon|সোনারগাঁও
+Sadar|সদর|sador
+Bangladesh|বাংলাদেশ
+Uttara|উত্তরা
+Dhanmondi|ধানমন্ডি
+Gulshan|গুলশান
+Banani|বনানী
+Mohammadpur|মোহাম্মদপুর
+Savar|সাভার
+Ashulia|আশুলিয়া
+Keraniganj|কেরানীগঞ্জ
+Tongi|টঙ্গী
+Daulatkhan|দৌলতখান
+Ghior|ঘিওর
+Kalibari|কালীবাড়ি
+Uttar|উত্তর
+Dakshin|দক্ষিণ
+Purba|পূর্ব
+Paschim|পশ্চিম
+Mosque|মসজিদ
+Jame Mosque|জামে মসজিদ
+Market|বাজার|মার্কেট
+School|স্কুল|বিদ্যালয়
+Hospital|হাসপাতাল
+Bus Stand|বাস স্ট্যান্ড|বাসস্ট্যান্ড
+Fire Service|ফায়ার সার্ভিস|ফায়ার সার্ভিস
+Building|ভবন|বিল্ডিং
+Near|কাছে|নিকটে
+In Front Of|সামনে
+Behind|পেছনে|পিছনে
+Beside|পাশে
+Opposite|বিপরীতে
+Mor|মোড়|মোড়
+Thekei Product Nibe|থেকেই প্রোডাক্ট নিবে
+Will Collect The Product From|থেকে পণ্য নিবে
+Please Call|ফোন করুন
+Gate|গেট
+Floor|তলা
+Block|ব্লক
+Sector|সেক্টর`.split("\n").map((line) => line.split("|"));
+
+const ALIASES = `Barisal|Barishal
+Bogra|Bogura
+Chittagong|Chattogram
+Comilla|Cumilla
+Jessore|Jashore
+Chapai Nawabganj|Chapainawabganj
+Coxsbazar|Cox's Bazar
+Narayangonj|Narayanganj
+Munshigonj|Munshiganj`.split("\n").map((line) => line.split("|"));
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const boundary = (s: string) => new RegExp(`(?<![\\p{L}\\p{M}])${escape(s)}(?![\\p{L}\\p{M}])`, "giu");
+
+export function normalizeAddressDigits(text: string): string {
+  return text.replace(/[০-৯]/g, (digit) => String("০১২৩৪৫৬৭৮৯".indexOf(digit)));
+}
+
+/** Translate only known words/phrases; keep unclear names intact and report them. */
+export function addressToEnglish(input: string): string {
+  let text = normalizeAddressDigits(input.normalize("NFC"));
+  const replacements: [string, string][] = [];
+  for (const [english, ...variants] of [...DISTRICT_PAIRS, ...VOCABULARY]) {
+    if (!english) continue;
+    for (const variant of variants) if (/[\u0980-\u09FF]/u.test(variant)) replacements.push([variant, english]);
+  }
+  for (const [alias, canonical] of ALIASES) if (alias && canonical) replacements.push([alias, canonical]);
+  for (const [from, to] of replacements.sort((a, b) => b[0].length - a[0].length)) text = text.replace(boundary(from), to);
+  return text;
+}
+
+export function addressToBangla(input: string): string {
+  let text = input.replace(/\bsador\b/gi, "সদর");
+  for (const [english, bangla] of [...DISTRICT_PAIRS, ...VOCABULARY].sort((a, b) => (b[0]?.length ?? 0) - (a[0]?.length ?? 0))) {
+    if (english && bangla) text = text.replace(boundary(english), bangla);
+  }
+  return text.replace(/\d/g, (digit) => "০১২৩৪৫৬৭৮৯"[Number(digit)] ?? digit);
+}
+
+export function titleAddress(text: string): string {
+  const abbreviations = new Set(["PO", "PS", "RD", "H", "R", "PLC", "BD", "DC"]);
+  return text.replace(/[A-Za-z]+/g, (word) => abbreviations.has(word.toUpperCase()) ? word.toUpperCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
+}

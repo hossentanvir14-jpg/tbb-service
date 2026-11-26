@@ -1,5 +1,9 @@
 # Roadmap
 
+## Address formatter language update
+- [x] Add English (default), Bangla and Auto Detect to the existing formatter only, with local translation, cleanup and conservative verification for unknown text.
+- [x] 265 tests pass, including language conversion, arrangement, instructions, postal codes, duplicates, multiple addresses and unchanged order-copy behavior. Browser verified English/Bangla/Auto Detect, individual/all clipboard, Clear and desktop/390px/695px layouts; no runtime errors, latest build OK, quoted hook error absent.
+
 ## Face FAQ minimal-copy UI correction
 - [x] Removed Face FAQ footer copy buttons and reused original individual-line icons; hidden until hover or touch/keyboard focus, exact individual text copied.
 - [x] Both Face FAQ images use equal responsive square frames with contain fitting (272×272 desktop/current, 169×169 phone); content and other FAQ presentation unchanged.
