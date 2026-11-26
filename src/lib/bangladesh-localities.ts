@@ -64,7 +64,8 @@ Zinjira|জিঞ্জিরা
 Hemayetpur|হেমায়েতপুর|হেমায়েতপুর
 Baipail|বাইপাইল
 Sreenagar|শ্রীনগর
-Louhajang|লৌহজং
+Louhajang|লৌহজং|লোহজং
+Munshiganj|মুন্সীগঞ্জ|মুন্সিগঞ্জ
 Sirajdikhan|সিরাজদিখান
 Tongibari|টঙ্গীবাড়ী|টঙ্গীবাড়ী
 Naria|নড়িয়া|নড়িয়া

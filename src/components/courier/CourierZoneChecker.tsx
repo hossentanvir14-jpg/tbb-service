@@ -85,10 +85,10 @@ export function CourierZoneChecker() {
 
   return (
     <section className="space-y-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <Truck className="size-7 text-primary" />
+      <div className="slab-heading">
+        <Truck className="size-7 shrink-0 text-primary" />
         <h2 className="font-display text-2xl font-bold">Courier Zone Checker — Hian or Pathao</h2>
-        <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-xs font-semibold text-primary">AI</span>
+        <span className="rounded-full border border-primary/30 bg-card px-2.5 py-0.5 text-xs font-semibold text-primary">AI</span>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">

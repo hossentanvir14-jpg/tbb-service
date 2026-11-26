@@ -1,5 +1,6 @@
 import { addressToEnglish, DISTRICT_PAIRS, titleAddress, transliterateUnknownAddressText } from "@/lib/address-language";
 import type { AddressResult } from "@/lib/address-format";
+import { lookupAdminArea } from "@/lib/bangladesh-admin";
 
 type Part = { text: string; rank: number; index: number };
 const key = (s: string) => s.toLowerCase().replace(/[\s\p{P}]/gu, "");
@@ -48,6 +49,8 @@ function partsFor(text: string): Part[] {
     }
     // Remove adjacent repeated words, not meaningful partial phrases.
     text = text.replace(/\b([A-Za-z]+)(?:\s+\1\b)+/gi, "$1");
+    // Official upazilas / metropolitan thanas sit in the Thana position.
+    if (rank === 2 && lookupAdminArea(text)?.thana) rank = 5;
     return { text: text.trim(), rank, index };
   }).filter((part) => part.text);
 }
@@ -55,7 +58,8 @@ function partsFor(text: string): Part[] {
 /** Standalone UI pipeline. The legacy order-copy formatter is deliberately unchanged. */
 export function formatDeliveryAddress(input: string): AddressResult {
   if (!input.trim()) return { text: "", issues: ["Please paste an address."] };
-  const converted = transliterateUnknownAddressText(addressToEnglish(input));
+  // "ঃ" (visarga) is typed as a colon in labels such as "জেলাঃ".
+  const converted = transliterateUnknownAddressText(addressToEnglish(input.replace(/ঃ/g, ":")));
   const english = converted.text;
   const unique = new Map<string, Part>();
   for (const part of partsFor(english)) {
@@ -63,13 +67,34 @@ export function formatDeliveryAddress(input: string): AddressResult {
     if (!previous) unique.set(key(part.text), part);
     else if (part.rank > previous.rank) unique.set(key(part.text), { ...part, index: previous.index });
   }
-  const parts = [...unique.values()].sort((a, b) => a.rank - b.rank || a.index - b.index);
-  const formatted = titleAddress(parts.map((part) => part.text).join(", "));
-  const text = formatted;
   const issues: string[] = [];
-  if (!parts.some((part) => part.rank === 6 || districts.has(key(part.text)))) issues.push("District not found — please verify the address.");
+  const hasDistrict = [...unique.values()].some((part) => part.rank === 6 || districts.has(key(part.text)));
+  if (!hasDistrict) {
+    const added = inferDistrict([...unique.values()]);
+    if (added) {
+      unique.set(key(added.district), { text: added.district, rank: 6, index: Number.MAX_SAFE_INTEGER });
+      issues.push(`District added automatically: ${added.district} (identified from ${titleAddress(added.from)}).`);
+    } else issues.push("District not found — please verify the address.");
+  }
+  const parts = [...unique.values()].sort((a, b) => a.rank - b.rank || a.index - b.index);
+  const text = titleAddress(parts.map((part) => part.text).join(", "));
   if (converted.uncertain.length) issues.push(`Please verify phonetic spellings or instructions: ${converted.uncertain.join(", ")}. These words were transliterated, not translated; the original address is shown above.`);
   return { text, issues };
+}
+
+/** Adds a district only when every recognised thana/area agrees on exactly one. */
+function inferDistrict(parts: Part[]): { district: string; from: string } | null {
+  let candidates: string[] | undefined;
+  const from: string[] = [];
+  for (const part of parts) {
+    const hit = lookupAdminArea(part.text);
+    if (!hit) continue;
+    from.push(part.text);
+    const previous: string[] = candidates ?? hit.districts;
+    candidates = previous.filter((d) => hit.districts.includes(d));
+  }
+  const district = candidates?.length === 1 ? candidates[0] : undefined;
+  return district ? { district, from: from.join(", ") } : null;
 }
 
 export function formatDeliveryAddresses(input: string) {

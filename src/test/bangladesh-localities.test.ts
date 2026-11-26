@@ -19,7 +19,8 @@ describe("Verified Bangladesh locality spellings", () => {
   ])("formats %s as %s in the actual engine", (bangla, english) => {
     expect(addressToEnglish(bangla)).toBe(english);
     expect(transliterateUnknownAddressText(bangla)).toEqual({ text: english, uncertain: [] });
-    expect(formatDeliveryAddress(bangla).text).toBe(english);
+    // A uniquely identified thana/area may now gain its district (e.g. "Savar, Dhaka").
+    expect(formatDeliveryAddress(bangla).text.split(", ")[0]).toBe(english);
   });
   it("prioritizes whole locality names over generic directions and market translations", () => {
     expect(formatDeliveryAddress("গাবতলী বাজার, পূর্ব বসুন্ধরা, ঢাকা").text)

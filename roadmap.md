@@ -1,5 +1,8 @@
 # Roadmap
 
+## Address formatter: meaning, districts, names, phones, editing
+- [x] Bangla/Banglish directions and admin labels, improved Bengali phonetics, unique thana→district fill-in, Mr./Ms. titles, Bangla phone digits, Edit/Save/Cancel, per-line hover copy, shared heading bars; 304 tests pass, desktop/phone browser checks done.
+
 ## Locality spellings and unified address formatter
 - [x] Added an expandable Bangladesh locality dictionary before generic vocabulary, corrected Bengali phonetic fallback, and verified all 12 required spellings through the actual engine and page; other tools unchanged.
 - [x] Shared theme-derived surface tokens cover all formatter panels and controls; desktop/390px/695px, original input, English output, individual/all clipboard and Clear verified; 289 tests pass, latest build OK, reported hook error absent.
