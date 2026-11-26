@@ -87,7 +87,7 @@ function SectionTitle({ icon: Icon, children, light }: { icon: typeof Trophy; ch
 /** Featured Basket Value card — the RewardCard "featured" style from Refer & Earn. */
 function BasketCard({ value, upsale, approved }: { value: number | null; upsale: number | null; approved: number | null }) {
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-gold/50 bg-gold-soft/50 p-6 shadow-card md:p-8">
+    <div className="relative overflow-hidden rounded-3xl border border-gold/50 bg-gold-soft p-6 text-foreground shadow-card md:p-8">
       <ShoppingBasket aria-hidden className="absolute -end-6 -top-6 size-36 text-primary/[0.06]" />
       <p className="text-xs font-semibold uppercase tracking-wider text-gold">Primary performance indicator</p>
       <h3 className="mt-1 font-display text-xl font-semibold text-foreground">{BASKET.label}</h3>
@@ -162,7 +162,7 @@ function AgentPerformancePage() {
             <span id="summary">Dashboard Summary</span>
             <span className="block font-sans text-sm font-normal text-muted-foreground">{period.period.from === period.period.to ? `Today · ${period.period.to}` : `${period.period.from} → ${period.period.to}`}</span>
           </SectionTitle>
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,20rem)_1fr]">
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] [&>*]:min-w-0">
             <BasketCard value={summary.basketValue} upsale={summary.upsaleAmount} approved={summary.approved} />
             <MetricCarousel label="Summary metrics">
               {STATUS.map((m) => <MetricCard key={m.key} m={{ ...m, label: m.summaryLabel }} value={summary[m.key]} />)}
@@ -231,13 +231,13 @@ function AgentProfile({ res, period }: { res: AgentLookup; period: Period }) {
     <>
       <div className="mb-6 flex flex-wrap items-center gap-4">
         <span className="grid size-14 place-items-center rounded-2xl bg-sidebar-highlight/15 text-sidebar-highlight"><UserRound className="size-7" /></span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[12rem] flex-1">
           <h2 id="agent-title" className="font-display text-2xl font-bold md:text-3xl">{res.name}</h2>
           <p className="text-sidebar-foreground">EID {res.eid} · LOB: {res.lob}</p>
         </div>
         <span className="rounded-full border border-sidebar-highlight/40 bg-sidebar-highlight/10 px-3 py-1 text-sm font-semibold capitalize text-sidebar-highlight">{period.kind} · {range}</span>
       </div>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,20rem)_1fr]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] [&>*]:min-w-0">
         <BasketCard value={basket} upsale={m.upsaleAmount} approved={m.approved} />
         <MetricCarousel label={`${res.name} performance`} light>
           {STATUS.map((x) => <MetricCard key={x.key} m={period.kind === "daily" ? { ...x, label: `Today's ${x.label}` } : x} value={m[x.key as keyof typeof m]} light />)}
