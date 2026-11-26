@@ -52,6 +52,34 @@ describe("Customer name titles", () => {
 });
 
 describe("Name, address and phone entry", () => {
+  it("uses the strict sequence for the supplied compact Bangla example", () => {
+    const e = parseCustomerEntry("তানভির, ঢাকা খিলক্ষেত, ডুমনী রোড ১১১ বাসা ৫ ০১৯২৯৯২৯২৯৯");
+    expect(e?.name).toMatchObject({ title: "Mr.", name: "Tanvir" });
+    expect(e?.address?.text).toBe("House 5, Road 111, Dumni, Khilkhet, Dhaka");
+    expect(e?.phone).toBe("01929929299");
+  });
+  it("separates a reviewed leading name without inventing a surname", () => {
+    const e = parseCustomerEntry("সাদিয়া ঢাকা খিলক্ষেত ডুমনী রোড ১১১ বাসা ৫ ০১৯২৯৯২৯২৯৯");
+    expect(e?.name).toMatchObject({ title: "Ms.", name: "Sadia" });
+    expect(e?.address?.text).toBe("House 5, Road 111, Dumni, Khilkhet, Dhaka");
+    expect(e?.phone).toBe("01929929299");
+  });
+  it("orders numbered fields while keeping a provided district", () => {
+    const e = parseCustomerEntry("Name: Tanvir\nAddress: Bogura, Shibganj, Village Notun Para Road 7 House 12/3\nPhone: ০১৭১২৩৪৫৬৭৮");
+    expect(e?.address?.text).toBe("House 12/3, Road 7, Village Notun Para, Shibganj, Bogura");
+    expect(e?.phone).toBe("01712345678");
+  });
+  it("does not assume gender or a district for ambiguous details", () => {
+    const e = parseCustomerEntry("Name: Abc Xyz\nAddress: Road 7 House 5 Kaliganj\nPhone: ০১৯২৯৯২৯২৯৯");
+    expect(e?.name).toMatchObject({ title: "", name: "Abc Xyz" });
+    expect(e?.address?.text).toBe("House 5, Road 7, Kaliganj");
+    expect(e?.phone).toBe("01929929299");
+  });
+  it("adds a missing district only from a verified unique thana, not an area alone", () => {
+    expect(parseCustomerEntry("Name: Tanvir\nAddress: Dumni")?.address?.text).toBe("Dumni");
+    expect(parseCustomerEntry("Name: Tanvir\nAddress: Dumni, Khilkhet")?.address?.text).toBe("Dumni, Khilkhet, Dhaka");
+    expect(parseCustomerEntry("Name: Tanvir\nAddress: Kaliganj")?.address?.text).toBe("Kaliganj");
+  });
   it("example 1: labelled Bangla name, address and Bangla phone digits", () => {
     const e = parseCustomerEntry("নামঃ তানভীর হোসেন\nঠিকানাঃ ডুমনী, খিলক্ষেত ঢাকা।\n০১৮৩০১৮৯৯৯৯");
     expect(e?.name).toMatchObject({ title: "Mr.", name: "Tanvir Hossain" });

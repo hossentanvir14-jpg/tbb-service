@@ -5,6 +5,7 @@ import { isDeliveryInstruction, splitDeliveryNotes } from "@/lib/delivery-note";
 
 /** Address plus the delivery instructions taken out of it (Additional Note). */
 export type DeliveryAddressResult = AddressResult & { notes: string[] };
+type AddressOptions = { dropPostOfficeDistrict?: boolean; districtFromThanaOnly?: boolean };
 
 type Part = { text: string; rank: number; index: number };
 const key = (s: string) => s.toLowerCase().replace(/[\s\p{P}]/gu, "");
@@ -65,18 +66,18 @@ function partsFor(text: string): Part[] {
 }
 
 /** Standalone UI pipeline. The legacy order-copy formatter is deliberately unchanged. */
-export function formatDeliveryAddress(input: string): DeliveryAddressResult {
+export function formatDeliveryAddress(input: string, opts: AddressOptions = {}): DeliveryAddressResult {
   if (!input.trim()) return { text: "", issues: ["Please paste an address."], notes: [] };
   // Delivery instructions are never address parts: they go to the Additional Note.
   const split = splitDeliveryNotes(input.replace(/ঃ/g, ":"));
   if (!split.address.trim()) return { text: "", issues: ["No address found — please add the delivery address.", ...split.issues], notes: split.notes };
-  const core = formatAddressParts(split.address);
+  const core = formatAddressParts(split.address, opts);
   return { text: core.text, issues: [...core.issues, ...split.issues], notes: split.notes };
 }
 
 /** Translate, clean and reorder address parts (no note splitting). Shared by the
- * Auto Address Formatter and the Order Copy Creator. Never adds a district. */
-function formatAddressParts(address: string, opts: { dropPostOfficeDistrict?: boolean } = {}): AddressResult {
+ * Auto Address Formatter and the Order Copy Creator. District inference is verified. */
+function formatAddressParts(address: string, opts: AddressOptions = {}): AddressResult {
   // "ঃ" (visarga) is typed as a colon in labels such as "জেলাঃ".
   const converted = transliterateUnknownAddressText(addressToEnglish(address));
   const english = converted.text;
@@ -91,7 +92,7 @@ function formatAddressParts(address: string, opts: { dropPostOfficeDistrict?: bo
   // when every recognised thana/upazila/area agrees on exactly one district.
   const hasDistrict = [...unique.values()].some((part) => part.rank === 6 || districts.has(key(part.text)));
   if (!hasDistrict) {
-    const added = inferDistrict([...unique.values()]);
+    const added = inferDistrict([...unique.values()], opts.districtFromThanaOnly ?? false);
     if (added) {
       unique.set(key(added.district), { text: added.district, rank: 6, index: Number.MAX_SAFE_INTEGER });
       issues.push(`District added automatically: ${added.district} (identified from ${titleAddress(added.from)}).`);
@@ -120,12 +121,12 @@ export function formatOrderCopyAddress(input: string): string {
 }
 
 /** Adds a district only when every recognised thana/area agrees on exactly one. */
-function inferDistrict(parts: Part[]): { district: string; from: string } | null {
+function inferDistrict(parts: Part[], thanaOnly: boolean): { district: string; from: string } | null {
   let candidates: string[] | undefined;
   const from: string[] = [];
   for (const part of parts) {
     const hit = lookupAdminArea(part.text);
-    if (!hit) continue;
+    if (!hit || (thanaOnly && !hit.thana)) continue;
     from.push(part.text);
     const previous: string[] = candidates ?? hit.districts;
     candidates = previous.filter((d) => hit.districts.includes(d));
@@ -134,10 +135,10 @@ function inferDistrict(parts: Part[]): { district: string; from: string } | null
   return district ? { district, from: from.join(", ") } : null;
 }
 
-export function formatDeliveryAddresses(input: string) {
+export function formatDeliveryAddresses(input: string, opts: AddressOptions = {}) {
   const rows: { original: string; result: DeliveryAddressResult }[] = [];
   for (const original of input.split(/\n/).map((line) => line.trim()).filter(Boolean)) {
-    const result = formatDeliveryAddress(original);
+    const result = formatDeliveryAddress(original, opts);
     const previous = rows[rows.length - 1];
     // A line holding only an instruction belongs to the address above it.
     if (!result.text && result.notes.length && previous) {

@@ -1,4 +1,5 @@
-import { normalizeAddressDigits, transliterateBanglaWord } from "@/lib/address-language";
+import { addressToEnglish, DISTRICT_PAIRS, normalizeAddressDigits, transliterateBanglaWord } from "@/lib/address-language";
+import { ADMIN_AREAS } from "@/lib/bangladesh-admin";
 import { formatCustomerName, isKnownName, type FormattedName } from "@/lib/customer-name";
 import { formatDeliveryAddress, formatDeliveryAddresses, type DeliveryAddressResult } from "@/lib/delivery-address";
 import { isDeliveryInstruction, notesFromText } from "@/lib/delivery-note";
@@ -36,6 +37,41 @@ function labelOf(line: string): { field: Field; rest: string } | null {
 
 const trimPunct = (s: string) => s.replace(/^[\s,;।.:]+|[\s,;।.:]+$/gu, "");
 
+const locationNames = [...new Set([
+  ...DISTRICT_PAIRS.map(([english]) => english ?? ""),
+  ...ADMIN_AREAS.map((area) => area.english),
+])].filter(Boolean).sort((a, b) => b.length - a.length);
+const escapePattern = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const LOCATION = new RegExp(`(?<![\\p{L}\\d-])(?:${locationNames.map(escapePattern).join("|")})(?:[- ]\\d+[A-Za-z]?)?(?![\\p{L}\\d-])`, "giu");
+
+/** Compact customer input only: expose verified location and numbered-field
+ * boundaries before the existing ordering engine. Other delivery tools keep
+ * their original pipeline; landmarks are never broken into inferred places. */
+function separateCompactAddress(input: string): string {
+  return addressToEnglish(input).split(/[,;।\n]+/u).flatMap((chunk) => {
+    const numbered = chunk.replace(/\b(house|holding|flat|road|rd|lane)\s*[:#-]?\s*(\d+(?:[/-]\d+)?[A-Za-z]?)\b/gi, ", $1 $2, ");
+    return numbered.split(",").map((piece) => {
+      const text = piece.trim();
+      if (/\b(house|holding|flat|road|rd|lane|district|zilla|thana|upazila|division|post\s*office|near|beside|opposite|front|behind|school|bank|mosque|hospital)\b/i.test(text)) return text;
+      const matches = [...text.matchAll(LOCATION)];
+      // A lone embedded place in a landmark is not an address boundary.
+      if (matches.length < 2 && matches[0]?.index !== 0) return text;
+      return text.replace(LOCATION, (place) => `, ${place}, `);
+    });
+  }).join(", ").replace(/\s*,\s*(?:,\s*)*/g, ", ").replace(/^,\s*|,\s*$/g, "");
+}
+
+/** Reviewed leading names can be separated from a space-only address without
+ * treating an unknown word as part of the customer's name. */
+function leadingName(piece: string): { name: string; rest: string } | null {
+  const words = piece.split(/\s+/);
+  for (let count = Math.min(words.length, 5); count > 0; count--) {
+    const candidate = words.slice(0, count).join(" ");
+    if (isKnownName(candidate)) return { name: candidate, rest: words.slice(count).join(" ") };
+  }
+  return null;
+}
+
 /** Name, address and phone together (labelled or not) become one customer entry. */
 export function parseCustomerEntry(input: string): CustomerEntry | null {
   const lines = input.replace(LABEL_AHEAD, "\n").split(/\n/).map((l) => l.trim());
@@ -69,8 +105,11 @@ export function parseCustomerEntry(input: string): CustomerEntry | null {
     if (current === "name") { fields.name.push(pieces.join(" ")); continue; }
     const rest: string[] = [];
     for (const piece of pieces) {
-      if (!fields.name.length && !/\d/.test(piece) && isKnownName(piece.replace(/^(mr|mrs|ms|miss|dr)\.?\s+/i, ""))) {
-        fields.name.push(piece);
+      const prefix = !fields.name.length ? leadingName(piece.replace(/^(mr|mrs|ms|miss|dr)\.?\s+/i, "")) : null;
+      if (prefix) {
+        const explicitTitle = piece.match(/^(mr|mrs|ms|miss|dr)\.?\s+/i)?.[0] ?? "";
+        fields.name.push(explicitTitle + prefix.name);
+        if (prefix.rest) rest.push(prefix.rest);
         contact = true;
       } else rest.push(piece);
     }
@@ -85,7 +124,7 @@ export function parseCustomerEntry(input: string): CustomerEntry | null {
   if (name?.uncertainSpelling.length) notes.push(`Please verify the name spelling: ${name.uncertainSpelling.join(", ")} (transliterated).`);
   if (name && !name.title) notes.push("Title not detected — please choose Mr. or Ms.");
   if (fields.phone.length > 1) notes.push("More than one phone number was found; the first one is shown.");
-  const address = addressText ? formatDeliveryAddress(addressText) : null;
+  const address = addressText ? formatDeliveryAddress(separateCompactAddress(addressText), { districtFromThanaOnly: true }) : null;
   const labelled = notesFromText(fields.note.join("\n"));
   notes.push(...labelled.issues);
   const additionalNote = [...new Set([...(address?.notes ?? []), ...labelled.notes])];
@@ -102,5 +141,5 @@ export type FormatterRow =
 export function formatFormatterInput(input: string): FormatterRow[] {
   const entry = parseCustomerEntry(input);
   if (entry) return [{ kind: "contact", entry }];
-  return formatDeliveryAddresses(input).map((row) => ({ kind: "address" as const, ...row }));
+  return formatDeliveryAddresses(input.split("\n").map(separateCompactAddress).join("\n"), { districtFromThanaOnly: true }).map((row) => ({ kind: "address" as const, ...row }));
 }

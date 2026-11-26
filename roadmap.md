@@ -1,5 +1,9 @@
 # Roadmap
 
+## Strict Name, Address & Phone output
+- [x] Parse compact/reordered customer details into name → house → road → area → thana → district → phone, preserving digits and conservative titles/districts; standalone district inference requires a verified thana/upazila.
+- [x] Final details only, copy/edit and layout retained; exact acceptance output, clipboard, edit/save, Clear and desktop/695px/390px verified; 338 tests pass, build OK, quoted hook error absent.
+
 ## Address formatter: Additional Note, sections, Enter key, position
 - [x] Delivery instructions translated into a separate Additional Note; four sections with own Copy/Edit; darker section bars; Enter formats, Shift+Enter new line; formatter moved to 2nd place on Delivery Partner Check. 322 tests pass, browser-verified.
 
