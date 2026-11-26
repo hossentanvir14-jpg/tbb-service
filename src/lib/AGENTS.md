@@ -22,3 +22,4 @@
 # Agent Performance Dashboard
 
 - `/agent-performance` (home card under Up-Sell Break Portal): metric lists, per-LOB sources, export columns and Basket Value live in `src/lib/agent-performance.ts`; server calls in `agent-performance.functions.ts` (Nuport `/users` exact-EID match returning name + EID only, hashed-IP `eid:`/`xlp:` counters in `nuport_public_lookups`, export password only in `AGENT_EXPORT_PASSWORD`). Unavailable metrics show N/A and export rows stay empty until a source supplies them. Why: never show fabricated performance numbers or leak the password.
+- PKG Anti Acne Facewash training is its own route (`src/routes/pkg-anti-acne-facewash.tsx`, content `src/content/anti-acne-facewash.ts`), linked from the CMS Face product group. Why: its quiz and copy cards need UI the page renderer lacks.
