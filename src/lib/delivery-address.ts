@@ -1,7 +1,7 @@
 import { addressToEnglish, DISTRICT_PAIRS, titleAddress, transliterateUnknownAddressText } from "@/lib/address-language";
 import type { AddressResult } from "@/lib/address-format";
 import { lookupAdminArea } from "@/lib/bangladesh-admin";
-import { splitDeliveryNotes } from "@/lib/delivery-note";
+import { isDeliveryInstruction, splitDeliveryNotes } from "@/lib/delivery-note";
 
 /** Address plus the delivery instructions taken out of it (Additional Note). */
 export type DeliveryAddressResult = AddressResult & { notes: string[] };
@@ -68,8 +68,15 @@ export function formatDeliveryAddress(input: string): DeliveryAddressResult {
   // Delivery instructions are never address parts: they go to the Additional Note.
   const split = splitDeliveryNotes(input.replace(/ঃ/g, ":"));
   if (!split.address.trim()) return { text: "", issues: ["No address found — please add the delivery address.", ...split.issues], notes: split.notes };
+  const core = formatAddressParts(split.address);
+  return { text: core.text, issues: [...core.issues, ...split.issues], notes: split.notes };
+}
+
+/** Translate, clean and reorder address parts (no note splitting). Shared by the
+ * Auto Address Formatter and the Order Copy Creator. Never adds a district. */
+function formatAddressParts(address: string, opts: { dropPostOfficeDistrict?: boolean } = {}): AddressResult {
   // "ঃ" (visarga) is typed as a colon in labels such as "জেলাঃ".
-  const converted = transliterateUnknownAddressText(addressToEnglish(split.address));
+  const converted = transliterateUnknownAddressText(addressToEnglish(address));
   const english = converted.text;
   const unique = new Map<string, Part>();
   for (const part of partsFor(english)) {
@@ -81,11 +88,26 @@ export function formatDeliveryAddress(input: string): DeliveryAddressResult {
   // A district is never added: only a district the customer wrote is kept (placed last).
   const hasDistrict = [...unique.values()].some((part) => part.rank === 6 || districts.has(key(part.text)));
   if (!hasDistrict) issues.push("District not provided — left as given; please verify the address.");
+  if (opts.dropPostOfficeDistrict) {
+    // Order copy (unchanged behaviour): a post office named after a district already given is redundant.
+    const given = new Set([...unique.values()].filter((p) => p.rank === 6).map((p) => key(p.text)));
+    for (const [k, p] of unique) if (p.rank === 4 && given.has(key(p.text.replace(/\(?\s*\d{4}\s*\)?/g, "")))) unique.delete(k);
+  }
   const parts = [...unique.values()].sort((a, b) => a.rank - b.rank || a.index - b.index);
   const junk = /^[\s,;:\/\\\-–—_=~*!?#]+|[\s,;:\/\\\-–—_=~*!?#]+$/g;
   const text = titleAddress(parts.map((part) => part.text.replace(junk, "")).filter(Boolean).join(", "));
   if (converted.uncertain.length) issues.push(`Please verify phonetic spellings or instructions: ${converted.uncertain.join(", ")}. These words were transliterated, not translated; the original address is shown above.`);
-  return { text, issues: [...issues, ...split.issues], notes: split.notes };
+  return { text, issues };
+}
+
+/** Order-copy address: same cleanup as the Auto Address Formatter, but delivery
+ * instructions stay in the address (original wording, at the end) so nothing is lost. */
+export function formatOrderCopyAddress(input: string): string {
+  const pieces = input.replace(/ঃ/g, ":").split(/[,;।\n]+/u).map((p) => p.trim()).filter(Boolean);
+  const instructions = pieces.filter((p) => isDeliveryInstruction(p));
+  const address = pieces.filter((p) => !isDeliveryInstruction(p)).join(", ");
+  const text = address ? formatAddressParts(address, { dropPostOfficeDistrict: true }).text : "";
+  return [text, ...instructions].filter(Boolean).join(", ");
 }
 
 export function formatDeliveryAddresses(input: string) {

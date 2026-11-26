@@ -1,4 +1,4 @@
-import { formatAddress } from "@/lib/address-format";
+import { formatOrderCopyAddress } from "@/lib/delivery-address";
 /**
  * Order Formatter: parses pasted Nuport/plain order text locally (no AI),
  * maps products to the official price list and computes totals deterministically.
@@ -330,9 +330,10 @@ export function districtLast(address: string): string {
   return [...parts, d].join(", ");
 }
 
-/** Order-copy address: labels and repeated district/thana names removed. */
+/** Order-copy address: the Auto Address Formatter's cleanup (translation, symbol
+ * removal, area → thana → district order, never adds a district). */
 export function cleanAddress(a: string): string {
-  const t = formatAddress(a).text;
+  const t = formatOrderCopyAddress(a);
   return t || a.trim();
 }
 
