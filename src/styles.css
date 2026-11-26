@@ -348,3 +348,18 @@
 @media (prefers-reduced-motion: reduce) {
   .pinned-slab, .pinned-dot { animation: none !important; }
 }
+
+/* PKG Anti Acne Facewash training microsite */
+@utility fw-hero {
+  background:
+    radial-gradient(60% 80% at 85% 20%, color-mix(in oklab, var(--primary-soft) 35%, transparent), transparent 70%),
+    radial-gradient(50% 60% at 10% 100%, color-mix(in oklab, var(--tone-blue) 22%, transparent), transparent 70%),
+    linear-gradient(140deg, var(--sidebar) 0%, color-mix(in oklab, var(--sidebar) 70%, var(--primary)) 100%);
+}
+@utility fw-section {
+  background: linear-gradient(180deg, var(--card) 0%, color-mix(in oklab, var(--card) 92%, var(--primary-soft)) 100%);
+}
+@utility fw-glass {
+  background: color-mix(in oklab, var(--primary-foreground) 9%, transparent);
+  backdrop-filter: blur(8px);
+}

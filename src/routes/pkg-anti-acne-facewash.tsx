@@ -22,7 +22,7 @@ export const Route = createFileRoute("/pkg-anti-acne-facewash")({
   component: FacewashTraining,
 });
 
-const CARD = "rounded-3xl border border-primary/15 bg-card p-5 shadow-card md:p-7";
+const CARD = "fw-section rounded-[2rem] border border-primary/10 p-5 shadow-card md:p-9";
 
 const NAV = [
   ["overview", "Overview"], ["ingredients", "Ingredients"], ["actives", "Key Actives"], ["cleansing", "Cleansing"], ["ph", "pH"],
@@ -48,8 +48,8 @@ function CopyButton({ text, label = "Copy", big }: { text: string; label?: strin
 
 function H2({ id, icon: Icon, children }: { id: string; icon: typeof Leaf; children: ReactNode }) {
   return (
-    <h2 id={id} className="mb-5 flex scroll-mt-24 items-center gap-3 font-display text-2xl font-bold tracking-tight md:text-3xl">
-      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary"><Icon className="size-5" /></span>
+    <h2 id={id} className="mb-6 flex scroll-mt-24 items-center gap-4 border-b border-primary/10 pb-4 font-display text-2xl font-bold tracking-tight md:text-3xl">
+      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary to-gold text-primary-foreground shadow-card"><Icon className="size-5" /></span>
       <span className="min-w-0">{children}</span>
     </h2>
   );
@@ -81,25 +81,28 @@ function Steps({ items }: { items: string[] }) {
 function FacewashTraining() {
   return (
     <article className="pb-16">
-      <header className="bg-sidebar text-sidebar-foreground">
-        <div className="mx-auto max-w-6xl px-5 pb-10 pt-8 md:px-10 md:pb-14">
-          <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-sidebar-muted">
-            <Link to="/" className="hover:text-sidebar-highlight">Home</Link><ChevronRight className="size-3.5" />
-            <span>Face</span><ChevronRight className="size-3.5" />
-            <span className="text-sidebar-foreground">{T.FACEWASH_TITLE}</span>
-          </nav>
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-sidebar-highlight/40 bg-sidebar-highlight/10 px-3.5 py-1.5 text-sm font-semibold text-sidebar-highlight">
-            <GraduationCap className="size-4" /> Product Training · Face
-          </p>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight text-primary-foreground md:text-6xl">{T.FACEWASH_TITLE}</h1>
-          <p className="mt-4 max-w-3xl text-lg md:text-xl">{T.overview.purpose}</p>
-          <div className="mt-7 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
-            {[["Weight", T.overview.weight], ["pH", T.overview.ph], ["Salicylic Acid", "2% BHA"], ["Lactic Acid", "1% AHA"]].map(([k, v]) => (
-              <div key={k} className="rounded-2xl border border-sidebar-border bg-sidebar-accent/70 p-3">
-                <p className="text-xs text-sidebar-muted">{k}</p><p className="font-display text-xl font-bold text-primary-foreground">{v}</p>
-              </div>
-            ))}
+      <header className="fw-hero relative overflow-hidden text-sidebar-foreground">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 pb-12 pt-8 md:grid-cols-[1.4fr_1fr] md:px-10 md:pb-16">
+          <div className="min-w-0">
+            <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-sidebar-muted">
+              <Link to="/" className="hover:text-sidebar-highlight">Home</Link><ChevronRight className="size-3.5" />
+              <span>Face</span><ChevronRight className="size-3.5" />
+              <span className="text-sidebar-foreground">{T.FACEWASH_TITLE}</span>
+            </nav>
+            <p className="fw-glass mb-4 inline-flex items-center gap-2 rounded-full border border-sidebar-highlight/30 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-sidebar-highlight">
+              <GraduationCap className="size-4" /> Product Training · Face
+            </p>
+            <h1 className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-primary-foreground md:text-6xl">{T.FACEWASH_TITLE}</h1>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed md:text-xl">{T.overview.purpose}</p>
+            <div className="mt-8 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
+              {[["Weight", T.overview.weight], ["pH", T.overview.ph], ["Salicylic Acid", "2% BHA"], ["Lactic Acid", "1% AHA"]].map(([k, v]) => (
+                <div key={k} className="fw-glass rounded-2xl border border-primary-foreground/15 p-3.5">
+                  <p className="text-[0.7rem] uppercase tracking-wider text-sidebar-muted">{k}</p><p className="font-display text-xl font-bold text-primary-foreground">{v}</p>
+                </div>
+              ))}
+            </div>
           </div>
+          <ProductArt />
         </div>
       </header>
 
@@ -130,9 +133,10 @@ function FacewashTraining() {
           <p className="mb-4 text-sm text-muted-foreground">উল্লেখিত পরিমাণ (২% ও ১%) ছাড়া অন্য কোনো উপাদানের পরিমাণ দেওয়া নেই — অনুমান করে বলবেন না।</p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {T.ingredients.map((g, i) => (
-              <div key={g.name} className={cn("rounded-2xl border p-4", g.key ? "border-primary/40 bg-surface-green" : "border-border bg-background")}>
+              <div key={g.name} className={cn("group relative overflow-hidden rounded-2xl border p-5 transition-shadow hover:shadow-lift", g.key ? "border-primary/40 bg-surface-green" : "border-border bg-card")}>
+                <span aria-hidden className={cn("absolute inset-x-0 top-0 h-1", g.key ? "bg-gradient-to-r from-primary to-gold" : "bg-primary/15")} />
                 <div className="mb-2 flex items-start justify-between gap-2">
-                  <p className="font-display font-semibold leading-snug">{i + 1}. {g.name}</p>
+                  <p className="flex items-baseline gap-2 font-display font-semibold leading-snug"><span className="text-sm font-bold tabular-nums text-primary/60">{String(i + 1).padStart(2, "0")}</span>{g.name}</p>
                   {g.key && <Sparkles className="size-4 shrink-0 text-gold" aria-label="Key ingredient" />}
                 </div>
                 <p className="mb-2 inline-block rounded-full bg-primary-soft px-2 py-0.5 text-xs font-medium text-primary">{g.category}</p>
@@ -148,7 +152,7 @@ function FacewashTraining() {
           <H2 id="actives" icon={Sparkles}>Key Active Ingredients</H2>
           <div className="grid gap-4 md:grid-cols-2">
             {T.keyActives.map((a) => (
-              <div key={a.title} className="rounded-2xl border border-primary/25 bg-surface-green p-5">
+              <div key={a.title} className="rounded-3xl border border-primary/25 bg-gradient-to-br from-surface-green to-card p-6 shadow-card">
                 <p className="mb-3 font-display text-lg font-bold text-primary">{a.title}</p>
                 <Bullets items={a.points} />
                 {a.script && (
@@ -190,7 +194,7 @@ function FacewashTraining() {
           <ol className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-stretch">
             {T.howItWorks.map((t, i) => (
               <li key={t} className="flex items-center gap-2 md:flex-1 md:basis-[30%] lg:basis-0">
-                <span className="flex h-full flex-1 items-center gap-3 rounded-2xl bg-primary p-4 text-primary-foreground">
+                <span className="flex h-full flex-1 items-center gap-3 rounded-2xl bg-gradient-to-br from-primary to-gold p-4 shadow-card text-primary-foreground">
                   <span className="font-display text-2xl font-extrabold opacity-70">{i + 1}</span><span className="leading-snug">{t}</span>
                 </span>
                 {i < T.howItWorks.length - 1 && <ArrowRight className="hidden size-5 shrink-0 text-gold lg:block" />}
@@ -262,7 +266,7 @@ function FacewashTraining() {
           <Bullets items={T.safety} icon={<AlertTriangle className="mt-0.5 size-5 shrink-0 text-tone-amber" />} />
         </section>
 
-        <section className="rounded-3xl bg-sidebar p-5 text-sidebar-foreground shadow-lift md:p-8">
+        <section className="fw-hero rounded-[2rem] p-5 text-sidebar-foreground shadow-lift md:p-9">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 id="explanation" className="scroll-mt-24 font-display text-2xl font-bold text-primary-foreground md:text-3xl">Full Customer-Friendly Explanation</h2>
             <CopyButton text={T.fullExplanation} label="COPY FULL EXPLANATION" big />
@@ -278,7 +282,7 @@ function FacewashTraining() {
 
         <Quiz />
 
-        <section className="rounded-3xl bg-primary p-6 text-center text-primary-foreground shadow-lift md:p-10">
+        <section className="rounded-[2rem] bg-gradient-to-br from-primary to-gold p-6 text-center text-primary-foreground shadow-lift md:p-10">
           <p className="mb-4 text-sm font-semibold uppercase tracking-widest opacity-80">Final Training Message</p>
           <p className="flex flex-wrap items-center justify-center gap-2 font-display text-xl font-bold md:text-2xl">
             {T.finalMessage.map((m, i) => <span key={m} className="inline-flex items-center gap-2">{m}{i < T.finalMessage.length - 1 && <ArrowRight className="size-5 opacity-70" />}</span>)}
@@ -287,6 +291,31 @@ function FacewashTraining() {
         </section>
       </div>
     </article>
+  );
+}
+
+/** Decorative 2D product illustration (no text claims). */
+function ProductArt() {
+  return (
+    <div aria-hidden className="relative mx-auto hidden aspect-square w-full max-w-xs md:block">
+      <div className="absolute inset-6 rounded-full bg-primary-soft/20 blur-2xl" />
+      <svg viewBox="0 0 200 220" className="relative h-full w-full drop-shadow-2xl">
+        <defs>
+          <linearGradient id="fwTube" x1="0" x2="1"><stop offset="0" stopColor="var(--primary-soft)" /><stop offset="0.55" stopColor="var(--card)" /><stop offset="1" stopColor="var(--primary-soft)" /></linearGradient>
+          <linearGradient id="fwCap" x1="0" x2="1"><stop offset="0" stopColor="var(--primary)" /><stop offset="1" stopColor="var(--gold)" /></linearGradient>
+        </defs>
+        <ellipse cx="100" cy="208" rx="52" ry="7" fill="var(--sidebar)" opacity="0.5" />
+        <path d="M62 30 h76 l-8 150 h-60 z" fill="url(#fwTube)" />
+        <rect x="68" y="180" width="64" height="26" rx="6" fill="url(#fwCap)" />
+        <rect x="72" y="70" width="56" height="64" rx="10" fill="var(--primary)" opacity="0.9" />
+        <circle cx="100" cy="94" r="12" fill="none" stroke="var(--primary-foreground)" strokeWidth="2.5" />
+        <path d="M94 94 q6 -10 12 0 q-6 10 -12 0" fill="var(--primary-foreground)" />
+        <rect x="82" y="114" width="36" height="4" rx="2" fill="var(--primary-foreground)" opacity="0.7" />
+        <rect x="88" y="122" width="24" height="3" rx="1.5" fill="var(--primary-foreground)" opacity="0.5" />
+        <circle cx="160" cy="60" r="9" fill="var(--primary-soft)" opacity="0.5" /><circle cx="172" cy="90" r="5" fill="var(--primary-soft)" opacity="0.4" />
+        <circle cx="36" cy="120" r="7" fill="var(--primary-soft)" opacity="0.45" /><circle cx="28" cy="150" r="4" fill="var(--primary-soft)" opacity="0.35" />
+      </svg>
+    </div>
   );
 }
 
