@@ -1,13 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { callerIp } from "./bulk-admin.server";
-import { LOBS, matchEid, normalizeEid, type Lob, type SourceState } from "./agent-performance";
+import { EMPTY_METRICS, LOB, matchEid, normalizeEid, type AgentMetrics, type Lob } from "./agent-performance";
 
 const NUPORT = "https://api.nuport.io/integration";
-const IDESK = "https://insights.idesk360.com";
 const EID_PER_MINUTE = 20;
 const EID_PER_HOUR = 300;
 const EXPORT_FAILS_PER_15MIN = 5;
+const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 async function hash(text: string) {
   const secret = process.env["NUPORT_API_KEY"] ?? "agent-perf";
@@ -45,50 +45,31 @@ async function nuportUsers(): Promise<{ internalId?: string | null; name?: strin
   return list as { internalId?: string | null; name?: string | null }[];
 }
 
-async function ideskState(): Promise<SourceState> {
-  const token = process.env["IDESK360_API_TOKEN"];
-  if (!token) return { source: "iDesk 360", status: "not_configured", detail: "No iDesk 360 token is saved." };
-  try {
-    const r = await fetch(`${IDESK}/reports/agents`, { headers: { Authorization: `Bearer ${token}`, Accept: "application/json" }, signal: AbortSignal.timeout(10000) });
-    if (r.ok) return { source: "iDesk 360", status: "unavailable", detail: "Token accepted, but the chat-metric report fields are not mapped yet." };
-    const body = (await r.json().catch(() => null)) as { detail?: string } | null;
-    return { source: "iDesk 360", status: "unavailable", detail: `iDesk 360 refused the saved token (HTTP ${r.status}${body?.detail ? `: ${body.detail}` : ""}). The iDesk 360 API documentation is needed.` };
-  } catch {
-    return { source: "iDesk 360", status: "unavailable", detail: "iDesk 360 didn't respond." };
-  }
-}
-
-/** Which data sources can provide numbers right now. */
-export const agentSourceStatus = createServerFn({ method: "GET" }).handler(async (): Promise<{ checkedAt: string; sources: SourceState[] }> => {
-  let nuport: SourceState;
+/** Nuport connection check for the dashboard. */
+export const nuportStatus = createServerFn({ method: "GET" }).handler(async (): Promise<{ checkedAt: string; ok: boolean; detail: string }> => {
   try {
     const users = await nuportUsers();
-    nuport = { source: "Nuport", status: "connected", detail: `Connected: ${users.filter((u) => u.internalId).length} employees with an Employee ID. Nuport's API has no LOB list, chat, order-by-agent or upsale reports, so performance numbers stay N/A.` };
+    return { checkedAt: new Date().toISOString(), ok: true, detail: `Connected — ${users.filter((u) => u.internalId).length} employees with an Employee ID.` };
   } catch (e) {
-    nuport = { source: "Nuport", status: "unavailable", detail: e instanceof Error ? e.message : "Nuport is unavailable." };
+    return { checkedAt: new Date().toISOString(), ok: false, detail: e instanceof Error ? e.message : "Nuport is unavailable." };
   }
-  return {
-    checkedAt: new Date().toISOString(),
-    sources: [
-      nuport,
-      await ideskState(),
-      { source: "Quality Audit Report", status: "not_configured", detail: "No Quality Audit Report source is connected to the portal yet." },
-      { source: "Pending formula", status: "not_configured", detail: "No approved Average Performance formula exists — pending confirmation." },
-    ],
-  };
 });
 
 export type AgentLookup =
-  | { kind: "found"; name: string; eid: string; lob: Lob | null; lobNote: string }
+  | { kind: "found"; name: string; eid: string; lob: Lob; metrics: AgentMetrics }
   | { kind: "none"; eid: string }
   | { kind: "duplicate"; eid: string; count: number };
 
-/** Exact Employee ID search against Nuport's employee directory. Returns only name and EID. */
+/**
+ * Exact Employee ID search against Nuport's employee directory, for the chosen period.
+ * Metrics stay null: Nuport's API has no per-agent call, status or upsell data (see NUPORT_GAPS).
+ */
 export const findAgentByEid = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ eid: z.string().max(30) }).parse(d))
+  .inputValidator((d) => z.object({ eid: z.string().max(30), from: DATE, to: DATE }).parse(d))
   .handler(async ({ data }): Promise<AgentLookup> => {
     const eid = normalizeEid(data.eid);
     if (!eid) throw new Error("Please enter a valid Employee ID (letters and numbers only).");
+    if (data.from > data.to) throw new Error("The start date must be before the end date.");
     const c = await counter("eid");
     if ((await c.count(60_000)) >= EID_PER_MINUTE || (await c.count(3_600_000)) >= EID_PER_HOUR) throw new Error("Too many searches in a short time. Please wait a few minutes and try again.");
     const users = await nuportUsers();
@@ -96,14 +77,14 @@ export const findAgentByEid = createServerFn({ method: "POST" })
     await c.add(eid, hit.kind === "found");
     if (hit.kind === "none") return { kind: "none", eid };
     if (hit.kind === "duplicate") return { kind: "duplicate", eid, count: hit.count };
-    return { kind: "found", name: hit.name, eid: hit.eid, lob: null, lobNote: "LOB not recorded: Nuport doesn't store agents' LOBs and no LOB list is connected." };
+    return { kind: "found", name: hit.name, eid: hit.eid, lob: LOB, metrics: { ...EMPTY_METRICS } };
   });
 
-export type ExportRow = Record<string, string | number | null>;
+export type ExportRow = { name: string; eid: string } & AgentMetrics;
 
-/** Password-checked LOB export. Password lives only in the AGENT_EXPORT_PASSWORD secret. */
+/** Password-checked Up-Sell export. Password lives only in the AGENT_EXPORT_PASSWORD secret. */
 export const exportAgentReport = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ password: z.string().max(100), lob: z.enum(LOBS), from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).parse(d))
+  .inputValidator((d) => z.object({ password: z.string().max(100), from: DATE, to: DATE }).parse(d))
   .handler(async ({ data }): Promise<{ rows: ExportRow[]; notes: string[] }> => {
     const secret = process.env["AGENT_EXPORT_PASSWORD"];
     if (!secret) throw new Error("The export password isn't set up yet.");
@@ -114,15 +95,15 @@ export const exportAgentReport = createServerFn({ method: "POST" })
     let diff = a.length ^ b.length;
     for (let i = 0; i < Math.min(a.length, b.length); i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
     if (diff !== 0) { await c.add("fail", false); throw new Error("Incorrect password."); }
-    await c.add(data.lob, true);
-    // No source currently assigns agents to LOBs or supplies per-agent metrics, so no rows are invented.
+    await c.add(LOB, true);
+    // Nuport supplies no LOB list and no per-agent call/upsell data, so no rows are invented.
     return {
       rows: [],
       notes: [
-        "No agent rows: no data source assigns agents to this LOB yet (Nuport has no LOB field).",
-        data.lob === "Non-Voice" ? "iDesk 360 metrics unavailable: the saved iDesk 360 token is refused by iDesk 360's report service." : "Nuport's API provides no chat, FRT/AHT or per-agent order reports.",
-        "Quality Score and Audit Count unavailable: no Quality Audit Report source is connected.",
-        "Average Performance: pending an approved formula.",
+        "No agent rows: Nuport has no LOB field, so it can't say which employees are Up-Sell agents.",
+        "Assigned/Approved/Hold/Pending/Cancelled: Nuport's API can't list orders by date or agent, and assignedUserId is empty on orders.",
+        "Upsell Count and Upsale Amount: Nuport orders have no upsell flag or upsale amount field.",
+        "Basket Value = Upsale Amount ÷ Approved Count (delivery charge excluded); N/A until both exist.",
       ],
     };
   });

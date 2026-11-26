@@ -56,11 +56,11 @@ const FLOATERS = [
   { Icon: Sparkles, cls: "end-[38%] bottom-[8%] size-10", d: "2.6s", r: "-4deg" },
 ];
 
-/** Decorative floating reward icons behind the hero (hidden from screen readers). */
-export function FloatingRewards({ className }: { className?: string }) {
+/** Decorative floating reward icons behind the hero (hidden from screen readers). `icons` swaps the pictures, keeping positions and motion. */
+export function FloatingRewards({ className, icons }: { className?: string; icons?: (typeof Gift)[] }) {
   return (
     <div aria-hidden className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}>
-      {FLOATERS.map(({ Icon, cls, d, r }, i) => (
+      {FLOATERS.map(({ Icon: Default, cls, d, r }, i) => { const Icon = icons?.[i] ?? Default; return (
         <span
           key={i}
           className={cn("animate-referral-float absolute grid place-items-center rounded-2xl border border-sidebar-highlight/25 bg-sidebar-highlight/10 p-2.5 text-sidebar-highlight backdrop-blur-sm", cls)}
@@ -68,7 +68,7 @@ export function FloatingRewards({ className }: { className?: string }) {
         >
           <Icon className="size-full" strokeWidth={1.6} />
         </span>
-      ))}
+      ); })}
     </div>
   );
 }

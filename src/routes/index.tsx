@@ -503,8 +503,8 @@ function Index() {
             <span className="flex min-w-0 items-center gap-3">
               <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary"><BarChart3 className="size-5" /></span>
               <span className="min-w-0">
-                <span className="block font-display text-2xl font-semibold">Agent Performance Dashboard</span>
-                <span className="block text-sm text-muted-foreground">Non-Voice · Up-Sell · Push-Sell · Search by Employee ID</span>
+                <span className="block font-display text-2xl font-semibold">Up-Sell Agent Performance Dashboard</span>
+                <span className="block text-sm text-muted-foreground">Up-Sell · Basket Value · Search by Employee ID</span>
               </span>
             </span>
             <ArrowUpRight className="size-6 shrink-0 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />

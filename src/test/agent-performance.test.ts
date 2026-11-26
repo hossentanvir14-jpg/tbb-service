@@ -1,28 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { basketValue, EXPORT_COLUMNS, LOB_METRICS, matchEid, periodRange } from "@/lib/agent-performance";
+import { basketValue, EXPORT_COLUMNS, LOB, matchEid, METRICS, periodRange, summarize, type AgentMetrics } from "@/lib/agent-performance";
 
-describe("Agent Performance rules", () => {
-  it("Basket Value = Upsale Amount / Approved Count", () => {
-    expect(basketValue(12000, 8)).toBe(1500);
+const row = (approved: number | null, upsaleAmount: number | null): AgentMetrics => ({ assigned: null, approved, hold: null, pending: null, cancelled: null, upsellCount: null, upsaleAmount });
+
+describe("Up-Sell Agent Performance rules", () => {
+  it("dashboard covers the Up-Sell LOB only", () => {
+    expect(LOB).toBe("Up-Sell");
+  });
+  it("Basket Value brief example: ৳40,000 / 65 approved = ৳615.38", () => {
+    expect(basketValue(40000, 65)!.toFixed(2)).toBe("615.38");
   });
   it("Basket Value is N/A when Approved Count is zero or missing", () => {
     expect(basketValue(5000, 0)).toBeNull();
     expect(basketValue(5000, null)).toBeNull();
     expect(basketValue(null, 4)).toBeNull();
   });
-  it("Non-Voice has no Basket Value and uses iDesk 360 for chat metrics", () => {
-    const keys = LOB_METRICS["Non-Voice"].map((m) => m.key);
-    expect(keys).not.toContain("basketValue");
-    expect(LOB_METRICS["Non-Voice"].find((m) => m.key === "chats")?.source).toBe("iDesk 360");
+  it("Average Basket Value = total upsale / total approved, not an average of agents' values", () => {
+    // Agent A: 1000/1 = 1000, Agent B: 9000/9 = 1000 → same; use unequal: A 3000/1 = 3000, B 1000/4 = 250 → average of values 1625, correct 4000/5 = 800.
+    expect(summarize([row(1, 3000), row(4, 1000)]).basketValue).toBe(800);
   });
-  it("Up-Sell and Push-Sell never use iDesk 360", () => {
-    for (const lob of ["Up-Sell", "Push-Sell"] as const) expect(LOB_METRICS[lob].some((m) => m.source === "iDesk 360")).toBe(false);
+  it("no chat metrics and no iDesk fields remain", () => {
+    const labels = [...METRICS.map((m) => m.label), ...EXPORT_COLUMNS.map((c) => c.label)].join(" ");
+    for (const banned of ["AHT", "FRT", "Chat", "Missed", "Conversion"]) expect(labels).not.toContain(banned);
   });
-  it("Quality Score and Audit Count come only from the Quality Audit Report", () => {
-    for (const list of Object.values(LOB_METRICS)) for (const m of list) if (m.key === "quality" || m.key === "audits") expect(m.source).toBe("Quality Audit Report");
-  });
-  it("Push-Sell export has exactly the seven confirmed columns", () => {
-    expect(EXPORT_COLUMNS["Push-Sell"].map((c) => c.label)).toEqual(["Agent Name", "EID", "Chat Count", "Missed Chats", "Conversion Rate", "FRT", "AHT"]);
+  it("Excel export has exactly the ten Up-Sell columns", () => {
+    expect(EXPORT_COLUMNS.map((c) => c.label)).toEqual(["Agent Name", "Employee ID", "Assigned Calls", "Approved Calls", "Hold Calls", "Pending Calls", "Cancelled Calls", "Upsell Count", "Upsale Amount", "Basket Value"]);
   });
   it("EID search matches exactly, never partially", () => {
     const users = [{ internalId: "1951", name: "A" }, { internalId: "19510", name: "B" }];
@@ -32,21 +34,13 @@ describe("Agent Performance rules", () => {
   it("Same EID on two different people is reported, not guessed", () => {
     expect(matchEid([{ internalId: "7", name: "A" }, { internalId: "7", name: "B" }], "7")).toEqual({ kind: "duplicate", count: 2 });
   });
-  it("Weekly covers 7 days and Monthly starts on the 1st (Dhaka time)", () => {
-    const now = new Date("2026-11-26T07:00:00Z");
-    expect(periodRange("weekly", now)).toEqual({ kind: "weekly", from: "2026-11-20", to: "2026-11-26" });
-    expect(periodRange("monthly", now)).toEqual({ kind: "monthly", from: "2026-11-01", to: "2026-11-26" });
-  });
-});
-
-describe("EID name cleanup", () => {
   it("drops a leading 'EID,' from Nuport names", () => {
     expect(matchEid([{ internalId: "1951", name: "1951,Sabbir Islam" }], "1951")).toEqual({ kind: "found", name: "Sabbir Islam", eid: "1951" });
   });
-});
-
-describe("Basket Value brief example", () => {
-  it("15,000 BDT upsale / 20 approved = 750 BDT, delivery charge excluded", () => {
-    expect(basketValue(15000, 20)).toBe(750);
+  it("Daily is today, Weekly covers 7 days, Monthly starts on the 1st (Dhaka time)", () => {
+    const now = new Date("2026-11-26T07:00:00Z");
+    expect(periodRange("daily", now)).toEqual({ kind: "daily", from: "2026-11-26", to: "2026-11-26" });
+    expect(periodRange("weekly", now)).toEqual({ kind: "weekly", from: "2026-11-20", to: "2026-11-26" });
+    expect(periodRange("monthly", now)).toEqual({ kind: "monthly", from: "2026-11-01", to: "2026-11-26" });
   });
 });

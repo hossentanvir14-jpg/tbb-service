@@ -1,66 +1,66 @@
-/** Agent Performance Dashboard: LOB definitions, metric lists and safe calculations (shared by server, UI, export and tests). */
+/** Up-Sell Agent Performance Dashboard: metric list, Nuport data gaps and safe calculations (shared by server, UI, export and tests). */
 
-export const LOBS = ["Non-Voice", "Up-Sell", "Push-Sell"] as const;
-export type Lob = (typeof LOBS)[number];
+/** This dashboard covers one LOB only. */
+export const LOB = "Up-Sell" as const;
+export type Lob = typeof LOB;
 
-export type MetricKey =
-  | "chats" | "missed" | "conversion" | "frt" | "aht"
-  | "orders" | "cancelled" | "delivered" | "returnRate"
-  | "upsaleAmount" | "approved" | "basketValue"
-  | "quality" | "audits" | "performance";
+export type MetricKey = "assigned" | "approved" | "hold" | "pending" | "cancelled" | "upsellCount" | "upsaleAmount" | "basketValue";
+export type Metric = { key: MetricKey; label: string; summaryLabel: string; format: "int" | "bdt"; hint: string };
 
-export type Source = "iDesk 360" | "Nuport" | "Quality Audit Report" | "Pending formula";
-export type Metric = { key: MetricKey; label: string; source: Source; format: "int" | "pct" | "duration" | "bdt" };
+export const METRICS: Metric[] = [
+  { key: "assigned", label: "Assigned Calls", summaryLabel: "Total Assigned Calls", format: "int", hint: "Calls assigned to the agent" },
+  { key: "approved", label: "Approved", summaryLabel: "Total Approved", format: "int", hint: "Calls approved by the agent" },
+  { key: "hold", label: "Hold", summaryLabel: "Total Hold", format: "int", hint: "Calls currently on hold" },
+  { key: "pending", label: "Pending", summaryLabel: "Total Pending", format: "int", hint: "Calls pending action" },
+  { key: "cancelled", label: "Cancelled", summaryLabel: "Total Cancelled", format: "int", hint: "Calls cancelled" },
+  { key: "upsellCount", label: "Upsell Count", summaryLabel: "Total Upsell Count", format: "int", hint: "Successful upsell transactions" },
+  { key: "upsaleAmount", label: "Upsale Amount", summaryLabel: "Total Upsale Amount", format: "bdt", hint: "Approved upsale amount, no delivery charge" },
+  { key: "basketValue", label: "Basket Value", summaryLabel: "Average Basket Value", format: "bdt", hint: "Upsale Amount ÷ Approved Count" },
+];
 
-const m = (key: MetricKey, label: string, source: Source, format: Metric["format"] = "int"): Metric => ({ key, label, source, format });
+export type AgentMetrics = Record<Exclude<MetricKey, "basketValue">, number | null>;
+export const EMPTY_METRICS: AgentMetrics = { assigned: null, approved: null, hold: null, pending: null, cancelled: null, upsellCount: null, upsaleAmount: null };
 
-/** Each LOB's metrics and where each one must come from. iDesk 360 is used for Non-Voice only. */
-export const LOB_METRICS: Record<Lob, Metric[]> = {
-  "Non-Voice": [
-    m("chats", "Total Chat Count", "iDesk 360"), m("missed", "Missed Chats", "iDesk 360"), m("conversion", "Conversion Rate", "iDesk 360", "pct"),
-    m("frt", "FRT", "iDesk 360", "duration"), m("aht", "AHT", "iDesk 360", "duration"),
-    m("orders", "Total Order Count", "Nuport"), m("cancelled", "Cancelled Orders", "Nuport"), m("delivered", "Delivered Orders", "Nuport"), m("returnRate", "Return Rate", "Nuport", "pct"),
-    m("quality", "Average Quality Score", "Quality Audit Report", "pct"), m("audits", "Current Month Audit Count", "Quality Audit Report"),
-    m("performance", "Average Performance", "Pending formula", "pct"),
-  ],
-  "Up-Sell": [
-    m("chats", "Total Chat Count", "Nuport"), m("missed", "Missed Chats", "Nuport"), m("conversion", "Conversion Rate", "Nuport", "pct"),
-    m("frt", "FRT", "Nuport", "duration"), m("aht", "AHT", "Nuport", "duration"), m("orders", "Total Order Count", "Nuport"),
-    m("upsaleAmount", "Upsale Amount", "Nuport", "bdt"), m("approved", "Approved Count", "Nuport"), m("basketValue", "Basket Value", "Nuport", "bdt"),
-    m("quality", "Average Quality Score", "Quality Audit Report", "pct"), m("audits", "Current Month Audit Count", "Quality Audit Report"),
-    m("performance", "Average Performance", "Pending formula", "pct"),
-  ],
-  "Push-Sell": [
-    m("chats", "Total Chat Count", "Nuport"), m("missed", "Missed Chats", "Nuport"), m("conversion", "Conversion Rate", "Nuport", "pct"),
-    m("frt", "FRT", "Nuport", "duration"), m("aht", "AHT", "Nuport", "duration"),
-  ],
-};
+/**
+ * What the existing Nuport API (api.nuport.io/integration) can and can't supply, checked against real responses.
+ * Shown on the dashboard so no number is ever faked.
+ */
+export const NUPORT_GAPS: { metric: string; available: string; missing: string }[] = [
+  { metric: "Agent Name, Employee ID", available: "GET /users → name, internalId (EID).", missing: "Nothing — used for the EID search." },
+  { metric: "LOB", available: "—", missing: "No LOB field on Nuport users." },
+  { metric: "Assigned Calls", available: "Order field assignedUserId exists.", missing: "No call records; assignedUserId is empty on every order checked; no endpoint lists orders by date or by agent." },
+  { metric: "Approved, Hold, Pending, Cancelled", available: "Per order: status (APPROVED, ON_HOLD, PENDING, CANCELLED…) with approvedAt, onHoldAt, cancelledAt.", missing: "Orders can only be read one invoice at a time or per customer phone — no list by date or agent, so per-agent counts can't be built." },
+  { metric: "Upsell Count, Upsale Amount", available: "—", missing: "No upsell flag and no upsale amount field on Nuport orders." },
+];
 
-/** Excel columns per LOB, in the order the brief lists them. */
-export const EXPORT_COLUMNS: Record<Lob, { key: "name" | "eid" | MetricKey; label: string }[]> = {
-  "Non-Voice": [
-    { key: "name", label: "Agent Name" }, { key: "eid", label: "EID" }, { key: "chats", label: "Chat Count" }, { key: "missed", label: "Missed Chats" },
-    { key: "conversion", label: "Conversion Rate" }, { key: "frt", label: "FRT" }, { key: "aht", label: "AHT" }, { key: "orders", label: "Total Order Count" },
-    { key: "cancelled", label: "Cancelled Orders" }, { key: "delivered", label: "Delivered Orders" }, { key: "returnRate", label: "Return Rate" },
-    { key: "quality", label: "Average Quality Score" }, { key: "performance", label: "Average Performance" }, { key: "audits", label: "Monthly Audit Count" },
-  ],
-  "Up-Sell": [
-    { key: "name", label: "Agent Name" }, { key: "eid", label: "EID" }, { key: "chats", label: "Chat Count" }, { key: "missed", label: "Missed Chats" },
-    { key: "conversion", label: "Conversion Rate" }, { key: "frt", label: "FRT" }, { key: "aht", label: "AHT" }, { key: "orders", label: "Total Order Count" },
-    { key: "upsaleAmount", label: "Upsale Amount" }, { key: "approved", label: "Approved Count" }, { key: "basketValue", label: "Basket Value" },
-    { key: "quality", label: "Average Quality Score" }, { key: "performance", label: "Average Performance" }, { key: "audits", label: "Monthly Audit Count" },
-  ],
-  "Push-Sell": [
-    { key: "name", label: "Agent Name" }, { key: "eid", label: "EID" }, { key: "chats", label: "Chat Count" }, { key: "missed", label: "Missed Chats" },
-    { key: "conversion", label: "Conversion Rate" }, { key: "frt", label: "FRT" }, { key: "aht", label: "AHT" },
-  ],
-};
-
-/** Basket Value = Upsale Amount / Approved Count; null (shown as N/A) when either is missing or Approved Count is 0. */
+/** Basket Value = Upsale Amount / Approved Count; null (N/A) when either is missing or Approved Count is 0. Delivery charge is never part of it. */
 export function basketValue(upsaleAmount: number | null | undefined, approvedCount: number | null | undefined): number | null {
   if (upsaleAmount == null || approvedCount == null || !Number.isFinite(upsaleAmount) || !Number.isFinite(approvedCount) || approvedCount === 0) return null;
   return upsaleAmount / approvedCount;
 }
+
+const sum = (rows: AgentMetrics[], k: keyof AgentMetrics): number | null => {
+  const vals = rows.map((r) => r[k]).filter((v): v is number => v != null && Number.isFinite(v));
+  return vals.length ? vals.reduce((a, b) => a + b, 0) : null;
+};
+
+/** Dashboard summary: totals per metric; Average Basket Value = Total Upsale Amount / Total Approved (never an average of agents' basket values). */
+export function summarize(rows: AgentMetrics[]): Record<MetricKey, number | null> {
+  const t: AgentMetrics = { assigned: sum(rows, "assigned"), approved: sum(rows, "approved"), hold: sum(rows, "hold"), pending: sum(rows, "pending"), cancelled: sum(rows, "cancelled"), upsellCount: sum(rows, "upsellCount"), upsaleAmount: sum(rows, "upsaleAmount") };
+  return { ...t, basketValue: basketValue(t.upsaleAmount, t.approved) };
+}
+
+/** Excel columns, in the order the brief lists them. */
+export const EXPORT_COLUMNS: { key: "name" | "eid" | MetricKey; label: string; format: "text" | "int" | "bdt" }[] = [
+  { key: "name", label: "Agent Name", format: "text" }, { key: "eid", label: "Employee ID", format: "text" },
+  { key: "assigned", label: "Assigned Calls", format: "int" }, { key: "approved", label: "Approved Calls", format: "int" },
+  { key: "hold", label: "Hold Calls", format: "int" }, { key: "pending", label: "Pending Calls", format: "int" },
+  { key: "cancelled", label: "Cancelled Calls", format: "int" }, { key: "upsellCount", label: "Upsell Count", format: "int" },
+  { key: "upsaleAmount", label: "Upsale Amount", format: "bdt" }, { key: "basketValue", label: "Basket Value", format: "bdt" },
+];
+
+/** Excel number formats: whole numbers with separators, BDT with 2 decimals. */
+export const EXCEL_FORMAT = { int: "#,##0", bdt: '"৳"#,##0.00' } as const;
 
 /** Employee ID as typed → canonical form (digits/letters only, no spaces). Null when it can't be an EID. */
 export function normalizeEid(input: string): string | null {
@@ -99,11 +99,6 @@ export function periodRange(kind: Exclude<Period["kind"], "custom">, now = new D
 
 export function formatMetric(v: number | null | undefined, format: Metric["format"]): string {
   if (v == null || !Number.isFinite(v)) return "N/A";
-  if (format === "pct") return `${v.toFixed(1)}%`;
-  if (format === "bdt") return `৳${v.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
-  if (format === "duration") return `${Math.floor(v / 60)}m ${Math.round(v % 60)}s`;
+  if (format === "bdt") return `৳${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   return v.toLocaleString("en-US");
 }
-
-/** Why each source has no numbers yet. Shown in the dashboard; nothing is ever replaced with zero. */
-export type SourceState = { source: Source; status: "connected" | "unavailable" | "not_configured"; detail: string };
