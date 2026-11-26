@@ -17,7 +17,10 @@ function partsFor(text: string): Part[] {
     .replace(/\bnear\s+by\b/gi, "Near")
     .replace(/\b(house|road|flat|holding|block|sector)\s*[-:#]?\s*(?=\d)/gi, "$1 ")
     .replace(/([\p{L}])(?=\d)/gu, "$1 ")
-    .replace(/\s+[-–—]\s+|\s*[-–—]\s*(?=Bangladesh\b)/gi, ", ")
+    // Separator junk ("--", "///", "\\", "..") splits components; a single "/" or "-"
+    // inside a token such as "12/3" or "Mirpur-10" is kept.
+    .replace(/\s*(?:[-–—_=~*]{2,}|\/{2,}|\\+|\.{2,}|[!?#*~]+(?=\s|,|$))\s*/g, ", ")
+    .replace(/\s+[-–—\/]\s+|\s*[-–—]\s*(?=Bangladesh\b)|^\s*[-–—\/]+|[-–—\/]+\s*$/gim, ", ")
     .replace(/[;।|\n]+/g, ",")
     .replace(/\s+(?=(?:house|flat|road|village|post\s*office|thana|upazila|district|division)\s*[:#-]?\s*[\p{L}\d])/giu, ", ")
     .replace(/\s+/g, " ");
@@ -75,33 +78,14 @@ export function formatDeliveryAddress(input: string): DeliveryAddressResult {
     else if (part.rank > previous.rank) unique.set(key(part.text), { ...part, index: previous.index });
   }
   const issues: string[] = [];
+  // A district is never added: only a district the customer wrote is kept (placed last).
   const hasDistrict = [...unique.values()].some((part) => part.rank === 6 || districts.has(key(part.text)));
-  if (!hasDistrict) {
-    const added = inferDistrict([...unique.values()]);
-    if (added) {
-      unique.set(key(added.district), { text: added.district, rank: 6, index: Number.MAX_SAFE_INTEGER });
-      issues.push(`District added automatically: ${added.district} (identified from ${titleAddress(added.from)}).`);
-    } else issues.push("District not found — please verify the address.");
-  }
+  if (!hasDistrict) issues.push("District not provided — left as given; please verify the address.");
   const parts = [...unique.values()].sort((a, b) => a.rank - b.rank || a.index - b.index);
-  const text = titleAddress(parts.map((part) => part.text).join(", "));
+  const junk = /^[\s,;:\/\\\-–—_=~*!?#]+|[\s,;:\/\\\-–—_=~*!?#]+$/g;
+  const text = titleAddress(parts.map((part) => part.text.replace(junk, "")).filter(Boolean).join(", "));
   if (converted.uncertain.length) issues.push(`Please verify phonetic spellings or instructions: ${converted.uncertain.join(", ")}. These words were transliterated, not translated; the original address is shown above.`);
   return { text, issues: [...issues, ...split.issues], notes: split.notes };
-}
-
-/** Adds a district only when every recognised thana/area agrees on exactly one. */
-function inferDistrict(parts: Part[]): { district: string; from: string } | null {
-  let candidates: string[] | undefined;
-  const from: string[] = [];
-  for (const part of parts) {
-    const hit = lookupAdminArea(part.text);
-    if (!hit) continue;
-    from.push(part.text);
-    const previous: string[] = candidates ?? hit.districts;
-    candidates = previous.filter((d) => hit.districts.includes(d));
-  }
-  const district = candidates?.length === 1 ? candidates[0] : undefined;
-  return district ? { district, from: from.join(", ") } : null;
 }
 
 export function formatDeliveryAddresses(input: string) {

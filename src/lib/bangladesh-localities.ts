@@ -84,5 +84,8 @@ Golapganj|গোলাপগঞ্জ
 Balaganj|বালাগঞ্জ
 Biswanath|বিশ্বনাথ
 Osmaninagar|ওসমানীনগর
+Char Fasson|চরফ্যাশন|চর ফ্যাশন|Charfasson
+Zindabazar|জিন্দাবাজার|জিন্দা বাজার|Jindabajar
+Notun Bazar|নতুন বাজার|নতুনবাজার
 Residential Area|আবাসিক এলাকা
 Union|ইউনিয়ন|ইউনিয়ন`.split("\n").map((line) => line.split("|"));

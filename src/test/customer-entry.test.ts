@@ -22,17 +22,17 @@ describe("Auto Address Formatter — Bangla/Banglish meaning", () => {
 });
 
 describe("Missing district", () => {
-  it("adds the district of a uniquely identified thana/upazila", () => {
+  it("never adds a district, even for a uniquely identified thana/upazila", () => {
     expect(formatDeliveryAddress("Taltola Primary School, Taltola, Shahjadpur Thana").text)
-      .toBe("Taltola Primary School, Taltola, Shahjadpur, Sirajganj");
-    expect(formatDeliveryAddress("ডুমনী, খিলক্ষেত").text).toBe("Dumni, Khilkhet, Dhaka");
+      .toBe("Taltola Primary School, Taltola, Shahjadpur");
+    expect(formatDeliveryAddress("ডুমনী, খিলক্ষেত").text).toBe("Dumni, Khilkhet");
   });
   it("keeps an existing district and never guesses for an ambiguous name", () => {
     expect(formatDeliveryAddress("Taltola Primary School, Taltola, Shahjadpur Thana, Sirajganj").text)
       .toBe("Taltola Primary School, Taltola, Shahjadpur, Sirajganj");
     const ambiguous = formatDeliveryAddress("House 5, Kaliganj"); // Gazipur, Jhenaidah, Satkhira, Lalmonirhat
     expect(ambiguous.text).toBe("House 5, Kaliganj");
-    expect(ambiguous.issues[0]).toContain("District not found");
+    expect(ambiguous.issues[0]).toContain("District not provided");
   });
 });
 
