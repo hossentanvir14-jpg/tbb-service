@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { Check, Copy, Eraser, MapPin, NotebookPen, Pencil, Phone, Save, User, Wand2, X, type LucideIcon } from "lucide-react";
+import { useState } from "react";
+import { Check, Copy, Eraser, MapPin, Pencil, Save, Wand2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -47,10 +47,12 @@ async function writeClipboard(text: string) {
   }
 }
 
-function CopyButton({ label, value }: { label: string; value: string }) {
+/** One result line; its own copy button appears on hover (always visible on touch screens). */
+function CopyLine({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   const [copied, setCopied] = useState(false);
   return (
-    <>
+    <div className="group flex min-h-9 items-center gap-2 rounded-md px-2 py-1 transition hover:bg-primary/5">
+      <p className={`min-w-0 flex-1 break-words ${strong ? "text-base font-semibold" : "text-base font-medium"}`} lang="en">{value}</p>
       {copied && <span className="shrink-0 text-xs font-semibold text-primary" role="status">Copied!</span>}
       <button
         type="button"
@@ -66,83 +68,34 @@ function CopyButton({ label, value }: { label: string; value: string }) {
       >
         {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
       </button>
-    </>
-  );
-}
-
-type SectionProps = {
-  icon: LucideIcon;
-  title: string;
-  label: string;
-  value: string;
-  copyValue?: string;
-  empty: string;
-  multiline?: boolean;
-  strong?: boolean;
-  inputMode?: "tel";
-  /** Saves only this section's text; other sections never change. */
-  onSave: (text: string) => void;
-  children?: ReactNode;
-};
-
-/** One output section (Name, Address, Phone or Additional Note) with its own Copy and Edit. */
-function Section({ icon: Icon, title, label, value, copyValue, empty, multiline, strong, inputMode, onSave, children }: SectionProps) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(value);
-  return (
-    <div className="group overflow-hidden rounded-lg border border-border bg-card">
-      <div className="address-section-bar">
-        <Icon className="size-4 shrink-0" aria-hidden />
-        <h3 className="flex-1">{title}</h3>
-        {!editing && (
-          <button
-            type="button"
-            aria-label={`Edit ${label}`}
-            title={`Edit ${label}`}
-            onClick={() => { setDraft(value); setEditing(true); }}
-            className="address-control grid size-7 place-items-center bg-primary-foreground/15 transition hover:bg-primary-foreground/25"
-          >
-            <Pencil className="size-3.5" />
-          </button>
-        )}
-      </div>
-      {editing ? (
-        <form
-          className="space-y-2 p-3"
-          onSubmit={(e) => { e.preventDefault(); onSave(draft); setEditing(false); toast.success(`${title} saved`); }}
-        >
-          {multiline ? (
-            <textarea aria-label={title} value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} className={fieldClass} autoFocus />
-          ) : (
-            <input aria-label={title} value={draft} onChange={(e) => setDraft(e.target.value)} inputMode={inputMode} className={fieldClass} autoFocus />
-          )}
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" size="sm" className="address-control"><Save /> Save</Button>
-            <Button type="button" size="sm" variant="outline" className="address-control" onClick={() => setEditing(false)}><X /> Cancel</Button>
-          </div>
-        </form>
-      ) : (
-        <div className="flex min-h-11 items-center gap-2 px-3 py-2 transition hover:bg-primary/5">
-          {value ? (
-            <p className={`min-w-0 flex-1 whitespace-pre-line break-words text-base ${strong ? "font-semibold" : "font-medium"}`} lang="en">{copyValue ?? value}</p>
-          ) : (
-            <p className="min-w-0 flex-1 text-sm italic text-muted-foreground">{empty}</p>
-          )}
-          {value && <CopyButton label={label} value={copyValue ?? value} />}
-        </div>
-      )}
-      {children}
     </div>
   );
 }
 
-/** "Ms. Sadia Akter" typed in the Name editor keeps its title; otherwise the current title stays. */
-function splitTitle(text: string, current: Title): { title: Title; name: string } {
-  const clean = text.replace(/\s+/g, " ").trim();
-  const m = clean.match(/^(mrs|mr|ms)\.?\s+(.*)$/i);
-  if (!m?.[1]) return { title: current, name: clean };
-  const t = m[1].toLowerCase();
-  return { title: t === "mrs" ? "Mrs." : t === "mr" ? "Mr." : "Ms.", name: (m[2] ?? "").trim() };
+/** Additional Note line in the same style as the other lines, with its own copy and edit. */
+function NoteLine({ value, onSave }: { value: string; onSave: (text: string) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+  if (editing) {
+    return (
+      <form className="space-y-2 px-2 py-1" onSubmit={(e) => { e.preventDefault(); onSave(cleanNote(draft)); setEditing(false); toast.success("Additional Note saved"); }}>
+        <textarea aria-label="Additional Note" value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} className={fieldClass} autoFocus />
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" size="sm" className="address-control"><Save /> Save</Button>
+          <Button type="button" size="sm" variant="outline" className="address-control" onClick={() => setEditing(false)}><X /> Cancel</Button>
+        </div>
+      </form>
+    );
+  }
+  return (
+    <div className="flex items-start gap-1">
+      <div className="min-w-0 flex-1"><CopyLine label="additional note" value={`Additional Note: ${value.split("\n").join("; ")}`} /></div>
+      <button type="button" aria-label="Edit additional note" title="Edit additional note" onClick={() => { setDraft(value); setEditing(true); }}
+        className="mt-1 grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground transition hover:bg-primary/10 hover:text-primary">
+        <Pencil className="size-4" />
+      </button>
+    </div>
+  );
 }
 
 const cleanNote = (text: string) => text.split("\n").map((l) => l.trim()).filter(Boolean).join("\n");
@@ -229,7 +182,7 @@ export function AddressFormatter() {
               }
             }}
             rows={7}
-            placeholder="Paste the customer's name, address and phone number, or any unformatted delivery address... (Enter = Format, Shift + Enter = new line)"
+            placeholder="Paste the customer's name, address and phone number, or any unformatted delivery address..."
             className="address-surface address-panel w-full text-base transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
           <div className="flex gap-2">
@@ -252,25 +205,24 @@ export function AddressFormatter() {
                 <EditForm value={r} onCancel={() => setEditing(null)} onSave={(v) => { update(i, v); setEditing(null); toast.success("Changes saved"); }} />
               ) : (
                 <>
-                  <div className="mt-2 space-y-2">
-                    <Section icon={User} title="Name" label="name" value={r.name} copyValue={r.name ? withTitle(r.title, r.name) : ""} empty="No name found" strong
-                      onSave={(text) => update(i, { ...r, ...splitTitle(text, r.title), titleDetected: true })}>
-                      {r.name && !r.titleDetected && (
-                        <div className="flex flex-wrap items-center gap-2 border-t border-border px-3 py-2 text-sm">
-                          <span className="text-muted-foreground">Choose title:</span>
-                          {(["Mr.", "Ms."] as const).map((t) => (
-                            <Button key={t} size="sm" variant={r.title === t ? "default" : "outline"} className="address-control" onClick={() => update(i, { ...r, title: t })}>{t}</Button>
-                          ))}
-                        </div>
-                      )}
-                    </Section>
-                    <Section icon={MapPin} title="Address" label="address" value={r.address} empty="No address found" multiline onSave={(text) => update(i, { ...r, address: text.trim() })} />
-                    <Section icon={Phone} title="Phone" label="phone number" value={r.phone} empty="No phone number found" inputMode="tel" onSave={(text) => update(i, { ...r, phone: cleanPhone(text) })} />
-                    <Section icon={NotebookPen} title="Additional Note" label="additional note" value={r.note} empty="No additional note" multiline onSave={(text) => update(i, { ...r, note: cleanNote(text) })} />
+                  <div className="-mx-2 mt-1 space-y-0.5">
+                    {r.name && <CopyLine label="name" value={withTitle(r.title, r.name)} strong />}
+                    {r.address && <CopyLine label="address" value={r.address} />}
+                    {r.phone && <CopyLine label="phone number" value={r.phone} />}
+                    {r.note && <NoteLine value={r.note} onSave={(text) => update(i, { ...r, note: text })} />}
+                    {!lines(r).length && <p className="px-2 text-base">—</p>}
                   </div>
+                  {r.name && !r.titleDetected && (
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                      <span className="text-muted-foreground">Choose title:</span>
+                      {(["Mr.", "Ms."] as const).map((t) => (
+                        <Button key={t} size="sm" variant={r.title === t ? "default" : "outline"} className="address-control" onClick={() => update(i, { ...r, title: t })}>{t}</Button>
+                      ))}
+                    </div>
+                  )}
                   {r.notes.map((m) => <p key={m} className="mt-2 border-t border-border pt-2 text-xs text-muted-foreground">{m}</p>)}
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <Button variant="outline" className="address-control" onClick={() => setEditing(i)}><Pencil /> Edit All</Button>
+                    <Button variant="outline" className="address-control" onClick={() => setEditing(i)}><Pencil /> Edit</Button>
                     {lines(r).length > 0 && (
                       <Button variant="outline" className="address-control" onClick={() => void copyAll(lines(r).join("\n"))}>
                         <Copy /> {lines(r).length > 1 ? "Copy All Details" : "Copy Address"}
