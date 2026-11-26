@@ -13,8 +13,9 @@ describe("Auto Address Formatter", () => {
   it("order copy: cleans symbols and puts the area before its thana", () => {
     expect(cleanAddress("খিলক্ষেত -- ডুমনী, /// ঢাকা,")).toBe("Dumni, Khilkhet, Dhaka");
   });
-  it("order copy: never adds a missing district", () => {
-    expect(cleanAddress("ডুমনী, খিলক্ষেত")).toBe("Dumni, Khilkhet");
+  it("order copy: adds a confirmed district, same as the Address Formatter", () => {
+    expect(cleanAddress("ডুমনী, খিলক্ষেত")).toBe("Dumni, Khilkhet, Dhaka");
+    expect(cleanAddress("House 5, Kaliganj")).toBe("House 5, Kaliganj");
   });
   it("order copy: keeps house numbers like 12/3 and Mirpur-10", () => {
     expect(cleanAddress("House 12/3, Mirpur-10, Dhaka")).toBe("House 12/3, Mirpur-10, Dhaka");

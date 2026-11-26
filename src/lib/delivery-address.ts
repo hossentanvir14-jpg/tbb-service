@@ -15,7 +15,9 @@ const ranks: Record<string, number> = { district: 6, zilla: 6, zila: 6, thana: 5
 function partsFor(text: string): Part[] {
   const normalized = text
     .replace(/\bnear\s+by\b/gi, "Near")
-    .replace(/\b(house|road|flat|holding|block|sector)\s*[-:#]?\s*(?=\d)/gi, "$1 ")
+    // "House-12" / "Road:5" → "House 12" / "Road 5"; block/sector identifiers keep their dash ("Sector-11").
+    .replace(/\b(house|road|flat|holding)\s*[-:#]?\s*(?=\d)/gi, "$1 ")
+    .replace(/\b(block|sector)(?:\s*[:#]\s*|\s+|(?=\d))(?=\d)/gi, "$1 ")
     .replace(/([\p{L}])(?=\d)/gu, "$1 ")
     // Separator junk ("--", "///", "\\", "..") splits components; a single "/" or "-"
     // inside a token such as "12/3" or "Mirpur-10" is kept.
@@ -85,9 +87,16 @@ function formatAddressParts(address: string, opts: { dropPostOfficeDistrict?: bo
     else if (part.rank > previous.rank) unique.set(key(part.text), { ...part, index: previous.index });
   }
   const issues: string[] = [];
-  // A district is never added: only a district the customer wrote is kept (placed last).
+  // A district the customer wrote is kept (placed last). A missing one is added only
+  // when every recognised thana/upazila/area agrees on exactly one district.
   const hasDistrict = [...unique.values()].some((part) => part.rank === 6 || districts.has(key(part.text)));
-  if (!hasDistrict) issues.push("District not provided — left as given; please verify the address.");
+  if (!hasDistrict) {
+    const added = inferDistrict([...unique.values()]);
+    if (added) {
+      unique.set(key(added.district), { text: added.district, rank: 6, index: Number.MAX_SAFE_INTEGER });
+      issues.push(`District added automatically: ${added.district} (identified from ${titleAddress(added.from)}).`);
+    } else issues.push("District not found — please verify the address.");
+  }
   if (opts.dropPostOfficeDistrict) {
     // Order copy (unchanged behaviour): a post office named after a district already given is redundant.
     const given = new Set([...unique.values()].filter((p) => p.rank === 6).map((p) => key(p.text)));
@@ -108,6 +117,21 @@ export function formatOrderCopyAddress(input: string): string {
   const address = pieces.filter((p) => !isDeliveryInstruction(p)).join(", ");
   const text = address ? formatAddressParts(address, { dropPostOfficeDistrict: true }).text : "";
   return [text, ...instructions].filter(Boolean).join(", ");
+}
+
+/** Adds a district only when every recognised thana/area agrees on exactly one. */
+function inferDistrict(parts: Part[]): { district: string; from: string } | null {
+  let candidates: string[] | undefined;
+  const from: string[] = [];
+  for (const part of parts) {
+    const hit = lookupAdminArea(part.text);
+    if (!hit) continue;
+    from.push(part.text);
+    const previous: string[] = candidates ?? hit.districts;
+    candidates = previous.filter((d) => hit.districts.includes(d));
+  }
+  const district = candidates?.length === 1 ? candidates[0] : undefined;
+  return district ? { district, from: from.join(", ") } : null;
 }
 
 export function formatDeliveryAddresses(input: string) {
