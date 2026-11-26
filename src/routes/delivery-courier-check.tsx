@@ -4,7 +4,7 @@ import { ChevronRight, Truck } from "lucide-react";
 import { BulkAdminGate } from "@/components/courier/BulkAdminGate";
 import { CourierZoneChecker } from "@/components/courier/CourierZoneChecker";
 import { OrderFormatter } from "@/components/courier/OrderFormatter";
-import { NuportTracker } from "@/components/courier/NuportTracker";
+import { AddressFormatter } from "@/components/address/AddressFormatter";
 import { home, SITE_NAME } from "@/lib/site";
 import { useSiteContent } from "@/components/cms/CmsProvider";
 
@@ -45,15 +45,14 @@ function CourierCheckPage() {
         </div>
       </header>
       <div className="animate-rise mx-auto max-w-6xl space-y-6 px-5 pt-8 md:px-10">
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-card md:p-7">
-          <CourierZoneChecker />
-        </div>
         <div className="rounded-2xl border border-primary/20 bg-card/80 p-5 shadow-card backdrop-blur transition hover:shadow-lg md:p-7">
           <OrderFormatter />
         </div>
-        <div className="rounded-2xl border border-primary/20 bg-card p-5 shadow-card md:p-7">
-          <NuportTracker />
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-card md:p-7">
+          <CourierZoneChecker />
         </div>
+        {/* Nuport Order Check (NuportTracker) hidden from this page at user request; component kept. */}
+        <AddressFormatter />
         <div className="rounded-2xl border border-border bg-card p-5 shadow-card md:p-7">
           <BulkAdminGate />
         </div>

@@ -1,3 +1,4 @@
+import { formatAddress } from "@/lib/address-format";
 /**
  * Order Formatter: parses pasted Nuport/plain order text locally (no AI),
  * maps products to the official price list and computes totals deterministically.
@@ -329,6 +330,12 @@ export function districtLast(address: string): string {
   return [...parts, d].join(", ");
 }
 
+/** Order-copy address: labels and repeated district/thana names removed. */
+export function cleanAddress(a: string): string {
+  const t = formatAddress(a).text;
+  return t || a.trim();
+}
+
 export type FormatResult = { text: string; total: number | null; issues: string[] };
 
 export function formatOrder(p: Parsed): FormatResult {
@@ -338,7 +345,7 @@ export function formatOrder(p: Parsed): FormatResult {
   const id = p.orderId.replace(/^\s*order\s*id\s*#?\s*/i, "").trim();
   lines.push(id ? `Order ID#${id}` : "Missing: Order ID");
   const name = p.name.trim(), phone = p.phone.trim();
-  const address = districtLast(p.address.replace(/\s*\n\s*/g, ", ").replace(/\s+/g, " ").trim());
+  const address = cleanAddress(p.address.replace(/\s*\n\s*/g, ", ").replace(/\s+/g, " ").trim());
   lines.push(name ? `Name: ${formatName(name)}` : "Missing: Name");
   lines.push(phone ? `Phone: ${phone}` : "Missing: Phone");
   lines.push(address ? `Full address: ${cap(address)}` : "Missing: Address");
@@ -395,7 +402,7 @@ function formatNuportOrder(p: Parsed, f: NuportFinance): FormatResult {
   const id = p.orderId.trim();
   lines.push(id ? `Order ID#${id}` : "Missing: Order ID");
   const name = p.name.trim(), phone = p.phone.trim();
-  const address = districtLast(p.address.replace(/\s*\n\s*/g, ", ").replace(/\s+/g, " ").trim());
+  const address = cleanAddress(p.address.replace(/\s*\n\s*/g, ", ").replace(/\s+/g, " ").trim());
   lines.push(name ? `Name: ${formatName(name)}` : "Missing: Name");
   lines.push(phone ? `Phone: ${phone}` : "Missing: Phone");
   lines.push(address ? `Full address: ${cap(address)}` : "Missing: Address");

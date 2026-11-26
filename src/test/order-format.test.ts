@@ -38,7 +38,7 @@ COD Cost: 10`;
 describe("order formatter (local parser)", () => {
   it("final brief example format", () => {
     const r = generateOrderText("Order ID: PKG-100102455\nCustomer: Mr. Shanto\nPhone: +8801861850302\nAddress: Kaunshilar Market, Chowrasta, Thana: Gazipur Sadar, District: Gazipur\nProduct: Secret Hair Oil 100 ml\nProduct: সিক্রেট হেয়ারপ্যাক\nProduct: 100 gm Hairpack Gift\nDelivery Fee: 100\nDiscount: 20\nAdvance Payment: 500");
-    expect(r.text).toBe("Order ID#PKG-100102455\nName: Mr. Shanto\nPhone: +8801861850302\nFull address: Kaunshilar Market, Chowrasta, Thana: Gazipur Sadar, District: Gazipur\nProduct list: Secret Hairpack, Secret Hair Oil 100 ml, Gift Hairpack\n(390 + 800 + delivery cost 100 TK – discount 20 TK)\nTotal: 1270 TK");
+    expect(r.text).toBe("Order ID#PKG-100102455\nName: Mr. Shanto\nPhone: +8801861850302\nFull address: Kaunshilar Market, Chowrasta, Gazipur Sadar, Gazipur\nProduct list: Secret Hairpack, Secret Hair Oil 100 ml, Gift Hairpack\n(390 + 800 + delivery cost 100 TK – discount 20 TK)\nTotal: 1270 TK");
   });
   it("brief test case gives the exact expected output", () => {
     expect(generateOrderText(NUPORT).text).toBe(
@@ -122,7 +122,7 @@ describe("intelligent Nuport parser scenarios", () => {
   });
   it("D: 100 gm gift row is listed but free", () => {
     const r = generateOrderText(page({ cust: "Mr. Shanto\n+8801861850302", drop: "Kaunshilar Market, Chowrasta, Thana: Gazipur Sadar, District: Gazipur", fee: "100", discount: "20", table: rows(["| | সিক্রেট হেয়ারপ্যাক | HAIRPACK | 390 | 1 |", "| | হেয়ার অয়েল ১০০ মিলি | HAIR OIL 100ML | 800 | 1 |", "| | হেয়ারপ্যাক 100gm | HAIRP100GM | 0 | 1 |"]) }));
-    expect(r.text).toBe("Order ID#PKG-100102530\nName: Mr. Shanto\nPhone: +8801861850302\nFull address: Kaunshilar Market, Chowrasta, Thana: Gazipur Sadar, District: Gazipur\nProduct list: Secret Hairpack, Secret Hair Oil 100 ml, Gift Hairpack\n(390 + 800 + delivery cost 100 TK – discount 20 TK)\nTotal: 1270 TK");
+    expect(r.text).toBe("Order ID#PKG-100102530\nName: Mr. Shanto\nPhone: +8801861850302\nFull address: Kaunshilar Market, Chowrasta, Gazipur Sadar, Gazipur\nProduct list: Secret Hairpack, Secret Hair Oil 100 ml, Gift Hairpack\n(390 + 800 + delivery cost 100 TK – discount 20 TK)\nTotal: 1270 TK");
   });
   it("E: Bengali names with English SKUs", () => {
     const r = generateOrderText(page({ cust: "Tania\n01556677889", drop: "Uttara Sector 7, Dhaka", table: rows(["| | সিক্রেট ড্যানড্রাফপ্যাক | DANDRUFFPACK | 450 | 1 |", "| | সিক্রেট একনিপ্যাক | ACNEPACK | 420 | 1 |"]) }));
