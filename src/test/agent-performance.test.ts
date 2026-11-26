@@ -44,3 +44,9 @@ describe("EID name cleanup", () => {
     expect(matchEid([{ internalId: "1951", name: "1951,Sabbir Islam" }], "1951")).toEqual({ kind: "found", name: "Sabbir Islam", eid: "1951" });
   });
 });
+
+describe("Basket Value brief example", () => {
+  it("15,000 BDT upsale / 20 approved = 750 BDT, delivery charge excluded", () => {
+    expect(basketValue(15000, 20)).toBe(750);
+  });
+});
