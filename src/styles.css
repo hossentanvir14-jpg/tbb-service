@@ -79,6 +79,28 @@
   --shadow-button: var(--shadow-button);
 }
 
+/* Shared formatter surfaces inherit the portal palette in both themes. */
+:root {
+  --address-surface: linear-gradient(135deg, var(--card), var(--secondary));
+  --address-border: var(--border);
+  --address-radius: 0.5rem;
+  --address-shadow: var(--shadow-card);
+  --address-spacing: 1rem;
+}
+@utility address-surface {
+  background: var(--address-surface);
+  border: 1px solid var(--address-border);
+  border-radius: var(--address-radius);
+  box-shadow: var(--address-shadow);
+  color: var(--foreground);
+}
+@utility address-panel {
+  padding: var(--address-spacing);
+}
+@utility address-control {
+  border-radius: var(--address-radius);
+}
+
 :root {
   /* PKG Premium Emerald palette — dark forest only for hero + navigation, white/sage content, emerald accents. */
   --radius: 0.875rem;

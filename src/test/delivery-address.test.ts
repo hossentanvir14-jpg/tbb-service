@@ -46,7 +46,7 @@ describe("Standalone Bangladesh delivery formatter", () => {
   });
   it("does not fabricate incomplete or unclear location names", () => {
     const result = format("অচেনাস্থান, House 8");
-    expect(result.text).toBe("House 8, Achenasthana");
+    expect(result.text).toBe("House 8, Ochenasthan");
     expect(result.issues).toHaveLength(2);
     expect(result.issues[1]).toContain("transliterated, not translated");
     expect(format("Zyx Place").text).toBe("Zyx Place");

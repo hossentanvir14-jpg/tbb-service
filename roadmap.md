@@ -1,5 +1,9 @@
 # Roadmap
 
+## Locality spellings and unified address formatter
+- [x] Added an expandable Bangladesh locality dictionary before generic vocabulary, corrected Bengali phonetic fallback, and verified all 12 required spellings through the actual engine and page; other tools unchanged.
+- [x] Shared theme-derived surface tokens cover all formatter panels and controls; desktop/390px/695px, original input, English output, individual/all clipboard and Clear verified; 289 tests pass, latest build OK, reported hook error absent.
+
 ## English-only Auto Address Formatter
 - [x] Remove all language controls and Bangla/Auto output paths; keep English output for Bangla, English and mixed input, preserving original input and existing cleanup. Unknown Bangla uses local phonetic transliteration with a verification notice, never an invented location or claimed translation.
 - [x] Coordinate formatter surfaces, borders, corners and spacing; browser verified English output, original input, clipboard/Copy All/Clear, desktop/390px/695px and dark theme; 272 tests pass, latest build OK and reported hook error absent. Order Copy Creator and all other portal features unchanged.

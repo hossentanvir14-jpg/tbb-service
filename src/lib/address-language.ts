@@ -1,4 +1,5 @@
 import Sanscript from "@indic-transliteration/sanscript";
+import { BANGLADESH_LOCALITIES } from "@/lib/bangladesh-localities";
 
 /** Conservative English vocabulary: never infer missing administrative locations. */
 
@@ -135,7 +136,6 @@ Narayangonj|Narayanganj
 Munshigonj|Munshiganj`.split("\n").map((line) => line.split("|"));
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const boundary = (s: string) => new RegExp(`(?<![\\p{L}\\p{M}])${escape(s)}(?![\\p{L}\\p{M}])`, "giu");
 
 export function normalizeAddressDigits(text: string): string {
   return text.replace(/[০-৯]/g, (digit) => String("০১২৩৪৫৬৭৮৯".indexOf(digit)));
@@ -145,21 +145,33 @@ export function normalizeAddressDigits(text: string): string {
 export function addressToEnglish(input: string): string {
   let text = normalizeAddressDigits(input.normalize("NFC"));
   const replacements: [string, string][] = [];
-  for (const [english, ...variants] of [...DISTRICT_PAIRS, ...VOCABULARY]) {
+  for (const [english, ...variants] of [...BANGLADESH_LOCALITIES, ...DISTRICT_PAIRS, ...VOCABULARY]) {
     if (!english) continue;
     for (const variant of variants) if (/[\u0980-\u09FF]/u.test(variant)) replacements.push([variant, english]);
   }
   for (const [alias, canonical] of ALIASES) if (alias && canonical) replacements.push([alias, canonical]);
-  for (const [from, to] of replacements.sort((a, b) => b[0].length - a[0].length)) text = text.replace(boundary(from), to);
-  return text;
+  // One pass: a named market/union must never be partly translated again.
+  const ordered = replacements.sort((a, b) => b[0].length - a[0].length);
+  const targets = new Map(ordered.map(([from, to]) => [from.normalize("NFC").toLowerCase(), to]));
+  const pattern = ordered.map(([from]) => escape(from.normalize("NFC"))).join("|");
+  return text.replace(new RegExp(`(?<![\\p{L}\\p{M}])(?:${pattern})(?![\\p{L}\\p{M}])`, "giu"), (match) => targets.get(match.toLowerCase()) ?? match);
 }
 
 /** Script conversion only, not a claim to know an unfamiliar name or instruction's meaning. */
 export function transliterateUnknownAddressText(input: string): { text: string; uncertain: string[] } {
   const uncertain: string[] = [];
-  const text = input.replace(/[\u0980-\u09FF]+/gu, (word) => {
-    const latin = Sanscript.t(word, "bengali", "iast")
+  // Apply the locality dictionary here too, so direct callers cannot bypass it.
+  const text = addressToEnglish(input).replace(/[\u0980-\u09FF]+/gu, (word) => {
+    // Bengali's inherent vowel is commonly 'o', not Sanskrit 'a'; a final
+    // consonant normally has no vowel. Explicit vowel signs and conjuncts stay.
+    // Common locality suffixes attach without an extra vowel (Komol-pur,
+    // not Komolo-pur); this is phonetic only and does not translate the name.
+    const prepared = word.replace(/অ/g, "ও").replace(/([ক-হড়ঢ়য়])(?=(?:পুর|নগর|গঞ্জ)$)/gu, "$1্");
+    const phonetic = prepared.replace(/([ক-হড়ঢ়য়])(?=[ক-হড়ঢ়য়]|$)/gu,
+      (consonant, _group, offset: number) => consonant + (offset + consonant.length === prepared.length ? "্" : "ো"));
+    const latin = Sanscript.t(phonetic, "bengali", "iast")
       .replace(/[śṣ]/g, "sh")
+      .replace(/v/g, "b")
       .replace(/c/g, "ch")
       .normalize("NFD").replace(/\p{M}/gu, "");
     uncertain.push(titleAddress(latin));
