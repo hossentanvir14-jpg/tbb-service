@@ -16,6 +16,8 @@ export function nameKey(word: string): string {
   return word
     .toLowerCase()
     .replace(/[^a-z]/g, "")
+    // Bangla initial ইয়া transliterates as "Iya": Iyasmin = Yasmin.
+    .replace(/^iy(?=[aeiou])/, "y")
     .replace(/ph/g, "f")
     .replace(/z/g, "j")
     .replace(/v/g, "b")
@@ -71,6 +73,11 @@ export function genderFromReference(englishName: string): Gender | null {
   if (!first) return null;
   const hit = FIRST.get(nameKey(first));
   return hit && hit.gender !== "ambiguous" ? hit.gender : null;
+}
+
+/** True when the word occurs in any name of the reference list. */
+export function isReferenceNameWord(word: string): boolean {
+  return ANY_WORD.has(nameKey(word));
 }
 
 /** True when the words form a name from the reference: a listed given name

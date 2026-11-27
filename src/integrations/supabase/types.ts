@@ -802,6 +802,10 @@ export type Database = {
         Args: { _detail: string; _ip: string; _outcome: string }
         Returns: undefined
       }
+      ip_login_precheck: {
+        Args: { _email: string; _ip: string }
+        Returns: Json
+      }
       ip_require_manager: { Args: never; Returns: undefined }
       ip_session_allowed: { Args: never; Returns: boolean }
       ip_verify_session: {

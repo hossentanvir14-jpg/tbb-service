@@ -164,6 +164,13 @@ Dakghar|Post Office
 Uniyon|Union
 Mosjid|Mosque`.split("\n").map((line) => line.split("|"));
 
+/** Latin words the address vocabulary already understands (never spelling-flagged). */
+export const ADDRESS_VOCABULARY_WORDS: readonly string[] = [...VOCABULARY, ...ALIASES].flatMap((row) => row.filter((v) => !/[\u0980-\u09FF]/u.test(v)));
+/** Old/English place spellings with their official spelling (e.g. Chittagong → Chattogram). */
+export const LEGACY_PLACE_ALIASES: readonly (readonly [string, string])[] = ALIASES
+  .filter(([alias, canonical]) => alias && canonical && [...DISTRICT_PAIRS, ...BANGLADESH_LOCALITIES].some(([english]) => english === canonical))
+  .map(([alias = "", canonical = ""]) => [alias, canonical] as const);
+
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export function normalizeAddressDigits(text: string): string {

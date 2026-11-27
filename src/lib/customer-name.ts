@@ -3,7 +3,7 @@
  * only when a reviewed name list identifies the gender; otherwise the agent
  * chooses. Names are never shortened.
  */
-import { genderFromReference, isReferenceName, referenceSpelling } from "@/lib/name-gender";
+import { genderFromReference, isReferenceName, isReferenceNameWord, referenceSpelling } from "@/lib/name-gender";
 
 export type Title = "Mr." | "Ms." | "Mrs." | "Miss" | "Dr." | "";
 export type FormattedName = { title: Title; name: string; detected: boolean; uncertainSpelling: string[] };
@@ -175,6 +175,18 @@ for (const line of NAMES.split("\n")) {
 }
 const lookup = (word: string) => LOOKUP.get(word.normalize("NFC").toLowerCase().replace(/[.:ঃ]$/u, ""));
 
+/** Name particles ("Abdullah Al Mamun", "Bin", "Uddin"); never decide gender. */
+const PARTICLES = new Map<string, string>([["al", "Al"], ["আল", "Al"], ["el", "El"], ["bin", "Bin"], ["বিন", "Bin"], ["binte", "Binte"], ["বিনতে", "Binte"], ["ud", "Ud"], ["uddin", "Uddin"], ["উদ্দিন", "Uddin"], ["উদ্দীন", "Uddin"], ["ul", "Ul"]]);
+const particle = (word: string) => PARTICLES.get(word.normalize("NFC").toLowerCase());
+
+/** A word that can continue a customer's name: a reviewed name, a particle or a
+ * word from the Bangladesh reference names (Bangla via `transliterate`). */
+export function isNameWord(word: string, transliterate: (word: string) => string): boolean {
+  if (/\d/.test(word)) return false;
+  if (lookup(word) || particle(word)) return true;
+  return isReferenceNameWord(/[\u0980-\u09FF]/u.test(word) ? transliterate(word) : word);
+}
+
 /** True when every word is a reviewed name; used to spot unlabeled names. */
 export function isKnownName(text: string): boolean {
   const words = text.trim().split(/\s+/).filter(Boolean);
@@ -210,6 +222,8 @@ export function formatCustomerName(input: string, transliterate: (word: string) 
       if (i === 0 && info.gender !== "-") genders.unshift(info.gender);
       return info.english;
     }
+    const p = particle(word);
+    if (p) return p;
     if (/[\u0980-\u09FF]/u.test(word)) {
       const latin = transliterate(word);
       // The reference list's spelling replaces only a phonetic transliteration.
@@ -220,8 +234,12 @@ export function formatCustomerName(input: string, transliterate: (word: string) 
     }
     return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
   });
-  const name = words.join(" ");
-  if (title) return { title, name, detected: true, uncertainSpelling };
+  // "মোঃ/Md." and "মোছাঃ/Mst." abbreviations become the Mr./Ms. title itself
+  // (মোঃ আব্দুল্লাহ আল মামুন → Mr. Abdullah Al Mamun); full spellings stay.
+  const originalWords = text.split(" ").filter(Boolean);
+  const abbreviated = originalWords.length > 1 && /^(?:md|mst|মোঃ|মো|মোছাঃ|মোছা)[.:ঃ]?$/iu.test(originalWords[0] ?? "");
+  const name = (abbreviated ? words.slice(1) : words).join(" ");
+  if (title) return { title, name: words.join(" "), detected: true, uncertainSpelling };
   const first = genders[0];
   const conflict = genders.some((g) => g !== first);
   // Mst./Md. markers are decisive; otherwise the first identified name, unless the
@@ -231,7 +249,7 @@ export function formatCustomerName(input: string, transliterate: (word: string) 
   const reference = firstWordKnown ? null : genderFromReference(name);
   if (reference) return { title: reference === "m" ? "Mr." : "Ms.", name, detected: true, uncertainSpelling };
   if (first && (firstWordKnown || !conflict)) return { title: first === "m" ? "Mr." : "Ms.", name, detected: true, uncertainSpelling };
-  return { title: "", name, detected: false, uncertainSpelling };
+  return { title: "", name: words.join(" "), detected: false, uncertainSpelling };
 }
 
 export const withTitle = (title: Title, name: string) => [title, name].filter(Boolean).join(" ");

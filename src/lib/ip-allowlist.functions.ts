@@ -1,4 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
+import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { detectClientIp } from "./ip-allowlist.server";
@@ -31,9 +33,39 @@ export const verifyIpAccess = createServerFn({ method: "POST" }).middleware([req
       _event: data.event,
     });
     // Fail closed: if the check itself fails, access is denied.
-    if (r.error || !r.data) return { allowed: false, reason: "error" as const, ip };
-    const out = r.data as { allowed: boolean; reason: "owner" | "off" | "listed" | "not_listed" | "undetected"; label?: string | null };
-    return { allowed: out.allowed, reason: out.reason, ip };
+    const out = r.error || !r.data ? null : (r.data as { allowed: boolean; reason: "owner" | "off" | "listed" | "not_listed" | "undetected"; label?: string | null });
+    if (!out?.allowed) {
+      // Revoke the session on the sign-in service too, so its refresh token stops working.
+      const token = (getRequestHeader("authorization") ?? "").replace(/^Bearer\s+/i, "");
+      if (token) await supabaseAdmin.auth.admin.signOut(token, "local").catch(() => undefined);
+      return { allowed: false, reason: out?.reason ?? ("error" as const), ip };
+    }
+    return { allowed: true, reason: out.reason, ip };
+  });
+
+/**
+ * Password sign-in through the server: the network is checked first, and only an
+ * allowed network (or the Owner) reaches the sign-in service, so a refused
+ * attempt never gets a session or tokens.
+ */
+export const signInWithIpCheck = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ email: z.string().trim().email().max(254), password: z.string().min(1).max(200) }).parse(d))
+  .handler(async ({ data }) => {
+    const ip = detectClientIp();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const pre = await supabaseAdmin.rpc("ip_login_precheck", { _email: data.email, _ip: ip as string });
+    const verdict = pre.error || !pre.data ? null : (pre.data as { allowed: boolean });
+    if (!verdict?.allowed) return { ok: false as const, restricted: true as const };
+    const url = process.env["SUPABASE_URL"];
+    const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+    if (!url || !key) return { ok: false as const, restricted: false as const, error: "Sign-in is unavailable right now." };
+    const auth = createClient(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      global: { fetch: (input, init) => { const h = new Headers(init?.headers); if (h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization"); h.set("apikey", key); return fetch(input, { ...init, headers: h }); } },
+    });
+    const r = await auth.auth.signInWithPassword({ email: data.email, password: data.password });
+    if (r.error || !r.data.session) return { ok: false as const, restricted: false as const, error: r.error?.message ?? "Sign in failed" };
+    return { ok: true as const, accessToken: r.data.session.access_token, refreshToken: r.data.session.refresh_token };
   });
 
 export const ipAllowlistData = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {

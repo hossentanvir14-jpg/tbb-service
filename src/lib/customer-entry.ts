@@ -1,6 +1,6 @@
 import { addressToEnglish, DISTRICT_PAIRS, normalizeAddressDigits, transliterateBanglaWord } from "@/lib/address-language";
 import { ADMIN_AREAS } from "@/lib/bangladesh-admin";
-import { formatCustomerName, isKnownName, isReferenceNamePiece, type FormattedName } from "@/lib/customer-name";
+import { formatCustomerName, isKnownName, isNameWord, isReferenceNamePiece, type FormattedName } from "@/lib/customer-name";
 import { formatDeliveryAddress, formatDeliveryAddresses, type DeliveryAddressResult } from "@/lib/delivery-address";
 import { isDeliveryInstruction, notesFromText } from "@/lib/delivery-note";
 
@@ -63,16 +63,40 @@ function separateCompactAddress(input: string): string {
 
 /** Reviewed leading names can be separated from a space-only address without
  * treating an unknown word as part of the customer's name. */
+const ADDRESS_WORD = /^(house|holding|flat|road|rd|lane|village|vill|gram|post|thana|upazila|district|sector|block|para|bazar|market|near|beside|opposite|behind|বাড়ি|বাসা|রোড|গ্রাম|ফ্ল্যাট|হোল্ডিং|সেক্টর|ব্লক|বাজার|থানা|জেলা)$/iu;
+const isPlaceWord = (word: string) => {
+  const english = addressToEnglish(word).trim();
+  LOCATION.lastIndex = 0;
+  return new RegExp(`^(?:${LOCATION.source})$`, "iu").test(english);
+};
+/** True where a name may end: end of the piece, a known place, a number or an address word. */
+const nameBoundary = (word: string | undefined) => !word || /\d/.test(normalizeAddressDigits(word)) || ADDRESS_WORD.test(word) || isPlaceWord(word);
+
 function leadingName(piece: string): { name: string; rest: string } | null {
   const words = piece.split(/\s+/);
   for (let count = Math.min(words.length, 5); count > 0; count--) {
     const candidate = words.slice(0, count).join(" ");
-    if (isKnownName(candidate)) return { name: candidate, rest: words.slice(count).join(" ") };
+    if (!isKnownName(candidate)) continue;
+    // Long names ("Abdullah Al Mamun"): continue over name words, but only when
+    // the name then clearly ends (place, number, address word or end of piece).
+    let end = count;
+    while (end < words.length && end < 6 && isNameWord(words[end] ?? "", transliterateBanglaWord) && !isPlaceWord(words[end] ?? "")) end++;
+    if (end > count && !nameBoundary(words[end])) end = count;
+    return { name: words.slice(0, end).join(" "), rest: words.slice(end).join(" ") };
   }
   // Names from the Bangladesh reference list count only as a whole piece, so a
   // place such as "Shapla Chattar" is never split.
   if (isReferenceNamePiece(piece, transliterateBanglaWord)) return { name: piece, rest: "" };
   return null;
+}
+
+/** In a customer entry, a bare house number written right before the road
+ * ("12/3, Road 111") is the house: "House 12/3, Road 111". */
+function labelHouseNumber(address: string): string {
+  const pieces = address.split(/\s*,\s*/);
+  return pieces.map((piece, i) => (
+    /^\d+(?:[/-]\d+)*[A-Za-z]?$/.test(piece) && /^(?:road|rd|রোড|সড়ক)(?=[\s.:#-]|\d|$)/iu.test(pieces[i + 1] ?? "") ? `House ${piece}` : piece
+  )).join(", ");
 }
 
 /** Name, address and phone together (labelled or not) become one customer entry. */
@@ -121,13 +145,16 @@ export function parseCustomerEntry(input: string): CustomerEntry | null {
   if (!contact) return null;
   const nameText = fields.name.join(" ").trim();
   const addressText = fields.address.join(", ").trim();
-  const phone = fields.phone.map(cleanPhone).filter(Boolean)[0] ?? null;
+  // +8801XXXXXXXXX / 8801XXXXXXXXX become 01XXXXXXXXX. Several different numbers are
+  // all shown (never one picked silently) so the agent decides.
+  const phones = [...new Set(fields.phone.map(cleanPhone).map((p) => p.replace(/^\+?88(?=01\d{9}$)/, "")).filter(Boolean))];
+  const phone = phones.length ? phones.join(" / ") : null;
   const name = nameText ? formatCustomerName(nameText, (w) => capitalize(transliterateBanglaWord(w))) : null;
   const notes: string[] = [];
   if (name?.uncertainSpelling.length) notes.push(`Please verify the name spelling: ${name.uncertainSpelling.join(", ")} (transliterated).`);
   if (name && !name.title) notes.push("Title not detected — please choose Mr. or Ms.");
-  if (fields.phone.length > 1) notes.push("More than one phone number was found; the first one is shown.");
-  const address = addressText ? formatDeliveryAddress(separateCompactAddress(addressText), { districtFromThanaOnly: true }) : null;
+  if (phones.length > 1) notes.push("More than one phone number was found; please confirm which one to use.");
+  const address = addressText ? formatDeliveryAddress(separateCompactAddress(labelHouseNumber(addressText)), { districtFromThanaOnly: true }) : null;
   const labelled = notesFromText(fields.note.join("\n"));
   notes.push(...labelled.issues);
   const additionalNote = [...new Set([...(address?.notes ?? []), ...labelled.notes])];

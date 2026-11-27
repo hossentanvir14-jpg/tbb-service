@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { formatFormatterInput, cleanPhone, type FormatterRow } from "@/lib/customer-entry";
 import { withTitle, type Title } from "@/lib/customer-name";
+import { applySuggestion, spellingSuggestions, type SpellingSuggestion } from "@/lib/place-spelling";
+import { SpellingHints } from "@/components/address/SpellingHints";
 
 type View = {
   title: Title;
@@ -111,9 +113,23 @@ export function AddressFormatter() {
   const [rows, setRows] = useState<View[]>([]);
   const [editing, setEditing] = useState<number | null>(null);
 
-  function run() {
-    setRows(formatFormatterInput(input).map(toView));
+  const [hints, setHints] = useState<SpellingSuggestion[]>([]);
+  const [kept, setKept] = useState<string[]>([]);
+
+  function run(text = input, keep = kept) {
+    setRows(formatFormatterInput(text).map(toView));
+    setHints(spellingSuggestions(text).filter((h) => !keep.includes(h.word.toLowerCase())));
     setEditing(null);
+  }
+  function acceptHint(h: SpellingSuggestion) {
+    const next = applySuggestion(input, h);
+    setInput(next);
+    run(next);
+  }
+  function keepHint(h: SpellingSuggestion) {
+    const keep = [...kept, h.word.toLowerCase()];
+    setKept(keep);
+    setHints((all) => all.filter((x) => x.word.toLowerCase() !== h.word.toLowerCase()));
   }
   const update = (i: number, v: View) => setRows((all) => all.map((row, j) => (j === i ? v : row)));
   async function copyAll(text: string) {
@@ -147,9 +163,10 @@ export function AddressFormatter() {
             className="address-surface address-panel w-full text-base transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
           <div className="flex gap-2">
-            <Button onClick={run} disabled={!input.trim()} className="address-control flex-1"><Wand2 /> Format Address</Button>
-            <Button variant="outline" className="address-control" onClick={() => { setInput(""); setRows([]); setEditing(null); }}><Eraser /> Clear</Button>
+            <Button onClick={() => run()} disabled={!input.trim()} className="address-control flex-1"><Wand2 /> Format Address</Button>
+            <Button variant="outline" className="address-control" onClick={() => { setInput(""); setRows([]); setHints([]); setKept([]); setEditing(null); }}><Eraser /> Clear</Button>
           </div>
+          <SpellingHints hints={hints} onAccept={acceptHint} onKeep={keepHint} />
         </div>
         <div className="min-w-0 space-y-3" aria-live="polite">
           {rows.length === 0 && (

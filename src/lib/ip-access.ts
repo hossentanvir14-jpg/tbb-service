@@ -5,10 +5,11 @@ import { verifyIpAccess } from "./ip-allowlist.functions";
 
 export type IpEvent = "sign_in" | "session" | "refresh";
 
-export function ipDeniedMessage(reason: string, ip: string | null) {
-  return reason === "not_listed"
-    ? `Access denied: this network${ip ? ` (IP ${ip})` : ""} is not on the IP Allowlist. Ask the Owner or a Super Admin to add it.`
-    : "Access denied: your IP address could not be verified. Please try again from an approved network.";
+/** Shown whenever a network is refused; never reveals the allowlist or the detected address. */
+export const IP_RESTRICTED_MESSAGE = "Access Restricted\n\nYour current network is not authorized to access this Service Portal.\n\nPlease contact your administrator for access permission.";
+
+export function ipDeniedMessage(_reason?: string, _ip?: string | null) {
+  return IP_RESTRICTED_MESSAGE;
 }
 
 /** Verifies the session's IP; signs out and throws when access is denied. Returns the server result when allowed. */

@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { ensureIpAccess } from "@/lib/ip-access";
 
 export const Route = createFileRoute("/accept-invite")({
   head: () => ({ meta: [{ title: "Accept invitation — PKG Service Portal" }, { name: "description", content: "Verify your Gmail and create your password to join the PKG Service Portal admin team." }, { property: "og:title", content: "Accept invitation — PKG Service Portal" }, { property: "og:description", content: "Join the PKG Service Portal admin team." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
@@ -29,6 +30,8 @@ function AcceptInvite() {
     if (r.error) { setBusy(false); setError(r.error.message); return; }
     await supabase.rpc("cms_accept_invite");
     if (email) window.localStorage.setItem("pkg-admin-email", email);
+    // The account is activated, but entry still needs an allowed network.
+    try { await ensureIpAccess("sign_in"); } catch (err) { setBusy(false); setEmail(null); setChecked(true); setError(err instanceof Error ? err.message : "Access denied"); return; }
     setBusy(false); await navigate({ to: "/admin", replace: true });
   }
   return <main className="flex min-h-screen items-center justify-center bg-background px-5 py-12"><div className="w-full max-w-md">
@@ -43,6 +46,6 @@ function AcceptInvite() {
       </span></label>)}
       <Button className="w-full" disabled={busy}>{busy ? "Activating…" : "Activate my account"}</Button>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    </form> : <p className="mt-6 text-muted-foreground">{checked ? "This invitation link is invalid or has expired. Ask your Super Admin to resend the invitation." : "Checking your invitation…"}</p>}
+    </form> : <p className="mt-6 whitespace-pre-line text-muted-foreground">{error ? error : checked ? "This invitation link is invalid or has expired. Ask your Super Admin to resend the invitation." : "Checking your invitation…"}</p>}
   </div></main>;
 }

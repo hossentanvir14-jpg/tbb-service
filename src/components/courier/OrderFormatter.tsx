@@ -6,6 +6,19 @@ import { Button } from "@/components/ui/button";
 import { useServerFn } from "@tanstack/react-start";
 import { formatOrder, type FormatResult } from "@/lib/order-format";
 import { nuportOrderForFormatter } from "@/lib/nuport.functions";
+import { applySuggestion, spellingSuggestions, type SpellingSuggestion } from "@/lib/place-spelling";
+import { SpellingHints } from "@/components/address/SpellingHints";
+
+const ADDRESS_LINE = "Full address: ";
+/** Spelling hints for the order copy's address line only (products are never checked). */
+function addressHints(text: string): SpellingSuggestion[] {
+  const at = text.indexOf(ADDRESS_LINE);
+  if (at < 0) return [];
+  const start = at + ADDRESS_LINE.length;
+  const lineEnd = text.indexOf("\n", start);
+  const line = text.slice(start, lineEnd < 0 ? undefined : lineEnd);
+  return spellingSuggestions(line).map((h) => ({ ...h, start: h.start + start, end: h.end + start }));
+}
 
 export function OrderFormatter() {
   const [input, setInput] = useState("");
@@ -14,14 +27,19 @@ export function OrderFormatter() {
 
   const fetchOrder = useServerFn(nuportOrderForFormatter);
   const [error, setError] = useState<string | null>(null);
+  const [hints, setHints] = useState<SpellingSuggestion[]>([]);
 
   async function run() {
     if (!input.trim()) return;
-    setBusy(true); setOut(null); setError(null);
+    setBusy(true); setOut(null); setError(null); setHints([]);
     try {
       const r = await fetchOrder({ data: { order: input.trim() } });
       if (!r.found) setError("Order not found in Nuport. Please check the Order ID.");
-      else setOut(formatOrder(r.parsed));
+      else {
+        const result = formatOrder(r.parsed);
+        setOut(result);
+        setHints(addressHints(result.text));
+      }
     } catch (e) {
       const m = e instanceof Error ? e.message : "";
       setError(m || "Could not load this order. Please try again.");
@@ -52,7 +70,7 @@ export function OrderFormatter() {
             <Button onClick={run} disabled={busy || !input.trim()} className="flex-1 transition hover:-translate-y-0.5">
               {busy ? <Loader2 className="animate-spin" /> : <Sparkles />} Generate Order Copy
             </Button>
-            <Button variant="outline" onClick={() => { setInput(""); setOut(null); setError(null); }}>
+            <Button variant="outline" onClick={() => { setInput(""); setOut(null); setError(null); setHints([]); }}>
               <RotateCcw /> Clear
             </Button>
           </div>
@@ -61,6 +79,15 @@ export function OrderFormatter() {
         {out && (
           <div className="animate-rise space-y-3">
             <pre className="whitespace-pre-wrap rounded-xl border border-primary/25 bg-primary/5 p-4 font-sans text-base leading-relaxed">{out.text}</pre>
+            <SpellingHints
+              hints={hints}
+              onAccept={(h) => {
+                const text = applySuggestion(out.text, h);
+                setOut({ ...out, text });
+                setHints(addressHints(text).filter((x) => hints.some((k) => k.word === x.word && k !== h)));
+              }}
+              onKeep={(h) => setHints((all) => all.filter((x) => x !== h))}
+            />
             {out.issues.map((m) => (
               <p key={m} className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{m}</p>
             ))}
