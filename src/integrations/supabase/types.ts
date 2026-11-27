@@ -324,6 +324,120 @@ export type Database = {
           },
         ]
       }
+      ip_access_logs: {
+        Row: {
+          created_at: string
+          detail: string
+          email: string | null
+          id: string
+          ip: string | null
+          kind: string
+          outcome: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          detail?: string
+          email?: string | null
+          id?: string
+          ip?: string | null
+          kind: string
+          outcome: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          detail?: string
+          email?: string | null
+          id?: string
+          ip?: string | null
+          kind?: string
+          outcome?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      ip_allowlist: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          enabled: boolean
+          id: string
+          label: string
+          network: unknown
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          id?: string
+          label: string
+          network: unknown
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          id?: string
+          label?: string
+          network?: unknown
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      ip_allowlist_settings: {
+        Row: {
+          enabled: boolean
+          id: boolean
+          owner_user_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          enabled?: boolean
+          id?: boolean
+          owner_user_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          enabled?: boolean
+          id?: boolean
+          owner_user_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      ip_session_grants: {
+        Row: {
+          expires_at: string
+          ip: unknown
+          session_id: string
+          user_id: string
+          verified_at: string
+        }
+        Insert: {
+          expires_at: string
+          ip: unknown
+          session_id: string
+          user_id: string
+          verified_at?: string
+        }
+        Update: {
+          expires_at?: string
+          ip?: unknown
+          session_id?: string
+          user_id?: string
+          verified_at?: string
+        }
+        Relationships: []
+      }
       nonvoice_order_imports: {
         Row: {
           created_at: string
@@ -662,6 +776,43 @@ export type Database = {
           target: string
         }
         Returns: undefined
+      }
+      ip_allowlist_remove: {
+        Args: { _caller_ip: string; _id: string }
+        Returns: undefined
+      }
+      ip_allowlist_save: {
+        Args: {
+          _caller_ip: string
+          _id: string
+          _label: string
+          _network: string
+        }
+        Returns: string
+      }
+      ip_allowlist_set_restriction: {
+        Args: { _caller_ip: string; _enabled: boolean }
+        Returns: undefined
+      }
+      ip_allowlist_toggle: {
+        Args: { _caller_ip: string; _enabled: boolean; _id: string }
+        Returns: undefined
+      }
+      ip_log_admin: {
+        Args: { _detail: string; _ip: string; _outcome: string }
+        Returns: undefined
+      }
+      ip_require_manager: { Args: never; Returns: undefined }
+      ip_session_allowed: { Args: never; Returns: boolean }
+      ip_verify_session: {
+        Args: {
+          _email: string
+          _event: string
+          _ip: string
+          _session: string
+          _user: string
+        }
+        Returns: Json
       }
     }
     Enums: {

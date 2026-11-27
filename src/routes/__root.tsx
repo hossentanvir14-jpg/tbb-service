@@ -18,6 +18,7 @@ import { Toaster } from "../components/ui/sonner";
 import { CmsProvider, contentQuery } from "../components/cms/CmsProvider";
 import { EditModeProvider } from "../components/cms/EditMode";
 import { AdminBar } from "../components/cms/AdminBar";
+import { IpAccessGuard } from "../components/cms/IpAccessGuard";
 import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
@@ -160,6 +161,7 @@ function RootComponent() {
           {admin ? <Outlet /> : <AppShell><Outlet /><AdminBar /></AppShell>}
         </EditModeProvider>
       </CmsProvider>
+      <IpAccessGuard />
       <Toaster />
     </QueryClientProvider>
   );

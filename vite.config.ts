@@ -23,6 +23,7 @@ export default defineConfig({
         "@indic-transliteration/sanscript",
         "@radix-ui/react-dialog",
         "@radix-ui/react-alert-dialog",
+        "@radix-ui/react-switch",
         "@radix-ui/react-label",
         "@radix-ui/react-popover",
         "class-variance-authority",
