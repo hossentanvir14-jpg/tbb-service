@@ -1,6 +1,6 @@
 import { addressToEnglish, DISTRICT_PAIRS, normalizeAddressDigits, transliterateBanglaWord } from "@/lib/address-language";
 import { ADMIN_AREAS } from "@/lib/bangladesh-admin";
-import { formatCustomerName, isKnownName, type FormattedName } from "@/lib/customer-name";
+import { formatCustomerName, isKnownName, isReferenceNamePiece, type FormattedName } from "@/lib/customer-name";
 import { formatDeliveryAddress, formatDeliveryAddresses, type DeliveryAddressResult } from "@/lib/delivery-address";
 import { isDeliveryInstruction, notesFromText } from "@/lib/delivery-note";
 
@@ -69,6 +69,9 @@ function leadingName(piece: string): { name: string; rest: string } | null {
     const candidate = words.slice(0, count).join(" ");
     if (isKnownName(candidate)) return { name: candidate, rest: words.slice(count).join(" ") };
   }
+  // Names from the Bangladesh reference list count only as a whole piece, so a
+  // place such as "Shapla Chattar" is never split.
+  if (isReferenceNamePiece(piece, transliterateBanglaWord)) return { name: piece, rest: "" };
   return null;
 }
 

@@ -3,6 +3,8 @@
  * only when a reviewed name list identifies the gender; otherwise the agent
  * chooses. Names are never shortened.
  */
+import { genderFromReference, isReferenceName, referenceSpelling } from "@/lib/name-gender";
+
 export type Title = "Mr." | "Ms." | "Mrs." | "Miss" | "Dr." | "";
 export type FormattedName = { title: Title; name: string; detected: boolean; uncertainSpelling: string[] };
 
@@ -179,6 +181,14 @@ export function isKnownName(text: string): boolean {
   return words.length > 0 && words.length <= 5 && words.every((w) => lookup(w));
 }
 
+/** A whole comma-separated piece that is a name from the Bangladesh reference
+ * list (Bangla words via `transliterate`); never a leading word of a longer piece. */
+export function isReferenceNamePiece(text: string, transliterate: (word: string) => string): boolean {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  const english = words.map((w) => lookup(w)?.english ?? (/[\u0980-\u09FF]/u.test(w) ? transliterate(w) : w));
+  return words.every((w) => !/\d/.test(w)) && isReferenceName(english);
+}
+
 const TITLE = /^(mr|mrs|ms|miss|dr|জনাব|বেগম|মিসেস|মিস|ডাঃ|ডা\.)[.:ঃ]?\s+/iu;
 const TITLE_MAP: Record<string, Title> = { mr: "Mr.", "জনাব": "Mr.", mrs: "Mrs.", "মিসেস": "Mrs.", ms: "Ms.", miss: "Miss", "মিস": "Miss", dr: "Dr.", "ডাঃ": "Dr.", "ডা.": "Dr." };
 
@@ -202,6 +212,9 @@ export function formatCustomerName(input: string, transliterate: (word: string) 
     }
     if (/[\u0980-\u09FF]/u.test(word)) {
       const latin = transliterate(word);
+      // The reference list's spelling replaces only a phonetic transliteration.
+      const known = referenceSpelling(latin);
+      if (known) return known;
       uncertainSpelling.push(latin);
       return latin;
     }
@@ -214,6 +227,9 @@ export function formatCustomerName(input: string, transliterate: (word: string) 
   // Mst./Md. markers are decisive; otherwise the first identified name, unless the
   // name mixes signals without a known first name.
   const firstWordKnown = !!lookup(text.split(" ")[0] ?? "") && lookup(text.split(" ")[0] ?? "")?.gender !== "-";
+  // Bangladesh reference list: a recognised first name outranks family-name signals.
+  const reference = firstWordKnown ? null : genderFromReference(name);
+  if (reference) return { title: reference === "m" ? "Mr." : "Ms.", name, detected: true, uncertainSpelling };
   if (first && (firstWordKnown || !conflict)) return { title: first === "m" ? "Mr." : "Ms.", name, detected: true, uncertainSpelling };
   return { title: "", name, detected: false, uncertainSpelling };
 }
