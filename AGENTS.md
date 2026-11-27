@@ -57,3 +57,4 @@ use the editor.
 - `ImageControls` (hover overlay; touch = edit button) patch an assets entry, or a picture address stored directly in the site document (`sitePath`, used by uploads); empty value = deleted and renders `ImagePlaceholder`. New pictures are added via `AddImagesCard` (gallery rows hold max 4, extras start new rows). Why: uploads need no new asset keys, which `cms_patch` cannot create.
 - Pages are created only by appending (`added: true`) via `cms_add_product` / `cms_create_page` and soft-deleted (`deleted: true`), never removed; details in `src/components/cms/AGENTS.md`. Why: page indices in history paths stay valid.
 - Link-button columns get Edit/Add/Delete in Edit Mode (`LinkControls.tsx`, Super/Content Admin), saved via `cms_patch`. Why: URLs change without code.
+- IP Allowlist enforcement rules: see `src/lib/AGENTS.md`.

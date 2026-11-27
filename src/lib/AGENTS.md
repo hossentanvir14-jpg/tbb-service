@@ -31,3 +31,7 @@
 
 - `/agent-performance` is the Non-Voice Order Check Report (home card under Up-Sell Break Portal): EID → Nuport `/users` `internalId` → user `id` = order `authorId`; counts come only from admin-uploaded Excel/CSV in `nonvoice_orders` (one row per invoice, re-import upserts latest status) with history in `nonvoice_order_imports`; public reads via server fn only, writes need Super/Content Admin (RLS + `cms_current_role`). Pure rules in `src/lib/agent-performance.ts`. Why: Nuport has no order list by date/employee, and numbers must never be fabricated.
 - PKG Anti Acne Facewash training is its own route (`src/routes/pkg-anti-acne-facewash.tsx`, content `src/content/anti-acne-facewash.ts`), linked from the CMS Face product group. Why: its quiz and copy cards need UI the page renderer lacks.
+
+# IP Allowlist
+
+- IP Allowlist: enforcement lives in SQL — `cms_current_role()` returns NULL for non-Owner sessions unless `ip_session_allowed()` finds a fresh `ip_session_grants` row (keyed by JWT `session_id`) whose IP is inside an enabled `ip_allowlist` network; grants are written only by service-role `ip_verify_session`, called from `verifyIpAccess` with the IP from `cf-connecting-ip` only (`ip-allowlist.server.ts`); management goes through `ip_allowlist_*` RPCs (Super Admin). Why: every policy and RPC already depends on `cms_current_role`, so direct API calls are blocked too and disabling an address revokes access at once.
