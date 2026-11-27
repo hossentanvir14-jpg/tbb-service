@@ -1,18 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { documentKeys, validateDocument } from "./cms-model";
 
+// Published content is read only by the server (after the site network gate); outsiders cannot read it from the backend directly.
 export const publishedDocuments = createServerFn({method:"GET"}).handler(async()=>{
-  const url=process.env["SUPABASE_URL"];
-  const key=process.env["SUPABASE_PUBLISHABLE_KEY"];
-  if(!url || !key) throw new Error("Content service unavailable");
-  const client=createClient<Database>(url,key,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:(input,init)=>{
-    const headers=new Headers(init?.headers);if(key.startsWith("sb_") && headers.get("Authorization")===`Bearer ${key}`) headers.delete("Authorization");headers.set("apikey",key);return fetch(input,{...init,headers});
-  }}});
-  const {data,error}=await client.from("cms_documents").select("key,published,updated_at");
+  const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
+  const {data,error}=await supabaseAdmin.from("cms_documents").select("key,published,updated_at");
   if(error) throw new Error("Content service unavailable");
   return data;
 });

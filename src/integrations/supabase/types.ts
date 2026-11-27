@@ -798,6 +798,17 @@ export type Database = {
         Args: { _caller_ip: string; _enabled: boolean; _id: string }
         Returns: undefined
       }
+      ip_gate_check: { Args: { _ip: string }; Returns: Json }
+      ip_gate_log: {
+        Args: {
+          _detail: string
+          _email: string
+          _ip: string
+          _outcome: string
+          _user: string
+        }
+        Returns: undefined
+      }
       ip_log_admin: {
         Args: { _detail: string; _ip: string; _outcome: string }
         Returns: undefined

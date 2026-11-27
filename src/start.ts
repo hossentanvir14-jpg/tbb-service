@@ -18,6 +18,23 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
   }
 });
 
+// Whole-website network gate: when the IP restriction is ON, every page, server function and
+// server route answers 403 to unapproved networks before any app code runs (Owner pass excepted).
+// Skipped on the local dev server, which has no trusted visitor address.
+const siteGateMiddleware = createMiddleware().server(async ({ next, request }) => {
+  if (import.meta.env.DEV) return next();
+  let blocked: Response | null;
+  try {
+    const { siteGate } = await import("./lib/site-gate.server");
+    blocked = await siteGate(request);
+  } catch (error) {
+    console.error(error);
+    const { forbiddenHtml } = await import("./lib/site-gate");
+    blocked = new Response(forbiddenHtml(), { status: 403, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store, private" } });
+  }
+  return blocked ?? next();
+});
+
 // Start installs this automatically when src/start.ts is absent; defining the
 // file opts out, so re-add it explicitly to keep server functions protected
 // from cross-site requests.
@@ -33,5 +50,5 @@ const csrfMiddleware = createCsrfMiddleware({
 // project did not intentionally replace it.
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [siteGateMiddleware, errorMiddleware, csrfMiddleware],
 }));
