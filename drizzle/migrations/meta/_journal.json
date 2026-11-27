@@ -141,6 +141,13 @@
       "when": 1795786735332,
       "tag": "0019_cms_documents_no_direct_public_read",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795786916531,
+      "tag": "0020_cms_documents_public_read_until_publish",
+      "breakpoints": true
     }
   ]
 }
