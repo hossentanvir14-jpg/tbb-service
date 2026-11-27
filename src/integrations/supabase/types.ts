@@ -359,6 +359,7 @@ export type Database = {
       }
       ip_allowlist: {
         Row: {
+          blocked_until: string | null
           created_at: string
           created_by: string | null
           enabled: boolean
@@ -369,6 +370,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          blocked_until?: string | null
           created_at?: string
           created_by?: string | null
           enabled?: boolean
@@ -379,6 +381,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          blocked_until?: string | null
           created_at?: string
           created_by?: string | null
           enabled?: boolean
@@ -777,6 +780,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      ip_allowlist_block_temporarily: {
+        Args: { _caller_ip: string; _id: string; _minutes: number }
+        Returns: string
+      }
       ip_allowlist_remove: {
         Args: { _caller_ip: string; _id: string }
         Returns: undefined
@@ -798,6 +805,10 @@ export type Database = {
         Args: { _caller_ip: string; _enabled: boolean; _id: string }
         Returns: undefined
       }
+      ip_entry_active: {
+        Args: { _blocked_until: string; _enabled: boolean }
+        Returns: boolean
+      }
       ip_gate_check: { Args: { _ip: string }; Returns: Json }
       ip_gate_log: {
         Args: {
@@ -807,6 +818,10 @@ export type Database = {
           _outcome: string
           _user: string
         }
+        Returns: undefined
+      }
+      ip_gate_log_denied: {
+        Args: { _ip: string; _path: string; _reason: string }
         Returns: undefined
       }
       ip_log_admin: {

@@ -3,7 +3,23 @@ import { normalizeClientIp } from "./ip-allowlist";
 
 type Verdict = { allowed: boolean; reason: string; owner_id: string | null; owner_failures: number };
 const cache = new Map<string, { v: Verdict; until: number }>();
-const CACHE_MS = 20_000;
+// Kept very short so a block, unblock or ended temporary block takes effect within seconds on every server copy.
+const CACHE_MS = 3_000;
+const deniedLogged = new Map<string, number>();
+const DENIED_LOG_MS = 60_000;
+
+/** Records a refused visit (at most once a minute per address) so admins can see the real address a blocked device uses. */
+async function logDenied(ip: string | null, reason: string, path: string) {
+  const k = ip ?? "-";
+  const last = deniedLogged.get(k) ?? 0;
+  if (Date.now() - last < DENIED_LOG_MS) return;
+  if (deniedLogged.size > 5000) deniedLogged.clear();
+  deniedLogged.set(k, Date.now());
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.rpc("ip_gate_log_denied", { _ip: ip as string, _reason: reason, _path: path });
+  } catch { /* logging must never open the gate or break the 403 */ }
+}
 
 async function check(ip: string | null, fresh = false): Promise<Verdict | null> {
   const k = ip ?? "-";
@@ -76,11 +92,13 @@ async function ownerPass(request: Request, ip: string | null, v: Verdict, secret
  */
 export async function siteGate(request: Request): Promise<Response | null> {
   const ip = normalizeClientIp(request.headers.get("cf-connecting-ip"));
+  const path = new URL(request.url).pathname;
   const v = await check(ip);
-  if (!v) return forbidden(); // the check itself failed: deny
+  if (!v) { await logDenied(ip, "error", path); return forbidden(); } // the check itself failed: deny
   if (v.allowed) return null;
   const secret = process.env["SITE_GATE_SECRET"] ?? "";
   if (await verifyOwnerPass(secret, readCookie(request.headers.get("cookie"), OWNER_PASS_COOKIE), v.owner_id, Date.now())) return null;
-  if (new URL(request.url).pathname === OWNER_PASS_PATH && secret) return ownerPass(request, ip, v, secret);
+  if (path === OWNER_PASS_PATH && secret) return ownerPass(request, ip, v, secret);
+  await logDenied(ip, v.reason, path);
   return forbidden();
 }

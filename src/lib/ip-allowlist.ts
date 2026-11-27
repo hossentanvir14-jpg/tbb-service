@@ -142,12 +142,27 @@ export function ipMatches(address: string, entry: string): boolean {
   return (ip.value & m) === base.value;
 }
 
-export type AllowEntry = { network: string; enabled: boolean };
+export type AllowEntry = { network: string; enabled: boolean; blocked_until?: string | null };
+export type EntryStatus = "allowed" | "blocked" | "temporary" | "expired";
+
+/**
+ * Mirror of SQL ip_entry_active: an entry lets visitors in when it is turned on, or when it was
+ * blocked temporarily and that time has passed. A temporary block ends on its own; nothing has to run.
+ */
+export function entryStatus(e: { enabled: boolean; blocked_until?: string | null }, now: number): EntryStatus {
+  if (e.enabled) return "allowed";
+  if (!e.blocked_until) return "blocked";
+  return Date.parse(e.blocked_until) > now ? "temporary" : "expired";
+}
+export function entryActive(e: { enabled: boolean; blocked_until?: string | null }, now: number): boolean {
+  const s = entryStatus(e, now);
+  return s === "allowed" || s === "expired";
+}
 export type AccessInput = { restrictionOn: boolean; isOwner: boolean; ip: string | null; entries: AllowEntry[] };
 
-/** Mirror of SQL ip_verify_session: Owner and restriction-off always pass; otherwise only an enabled matching entry. */
-export function ipAccessAllowed({ restrictionOn, isOwner, ip, entries }: AccessInput): boolean {
+/** Mirror of SQL ip_verify_session: Owner and restriction-off always pass; otherwise only an active matching entry (on, or temporary block ended). */
+export function ipAccessAllowed({ restrictionOn, isOwner, ip, entries }: AccessInput, now: number = Date.now()): boolean {
   if (isOwner || !restrictionOn) return true;
   if (!ip) return false;
-  return entries.some((e) => e.enabled && ipMatches(ip, e.network));
+  return entries.some((e) => entryActive(e, now) && ipMatches(ip, e.network));
 }

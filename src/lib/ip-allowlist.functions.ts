@@ -94,6 +94,7 @@ export const ipAllowlistData = createServerFn({ method: "POST" }).middleware([re
     ownerEmail,
     isOwner: ownerId === context.userId,
     myIp: detectClientIp(),
+    serverNow: Date.now(),
     logs: logs.data,
   };
 });
@@ -139,4 +140,14 @@ export const setIpRestriction = createServerFn({ method: "POST" }).middleware([r
     const r = await context.supabase.rpc("ip_allowlist_set_restriction", { _enabled: data.enabled, _caller_ip: detectClientIp() as string });
     if (r.error) throw new Error(friendly(r.error.message));
     return { ok: true };
+  });
+
+/** Blocks one address for a number of minutes; the database lets it back in automatically when the time ends. */
+export const blockIpTemporarily = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid(), minutes: z.number().int().min(1).max(43200) }).parse(d))
+  .handler(async ({ data, context }) => {
+    await requireManager(context);
+    const r = await context.supabase.rpc("ip_allowlist_block_temporarily", { _id: data.id, _minutes: data.minutes, _caller_ip: detectClientIp() as string });
+    if (r.error) throw new Error(friendly(r.error.message));
+    return { until: String(r.data) };
   });

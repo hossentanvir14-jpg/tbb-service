@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { displayNetwork, ipAccessAllowed, ipMatches, normalizeClientIp, parseIpEntry } from "@/lib/ip-allowlist";
+import { displayNetwork, entryStatus, ipAccessAllowed, ipMatches, normalizeClientIp, parseIpEntry } from "@/lib/ip-allowlist";
 
 describe("IP allowlist entries", () => {
   it("accepts IPv4, IPv6 and CIDR ranges", () => {
@@ -46,5 +46,30 @@ describe("IP access rule", () => {
   it("the Owner passes from any IP; restriction OFF lets everyone through", () => {
     expect(ipAccessAllowed({ restrictionOn: true, isOwner: true, ip: "8.8.8.8", entries })).toBe(true);
     expect(ipAccessAllowed({ restrictionOn: false, isOwner: false, ip: "8.8.8.8", entries })).toBe(true);
+  });
+});
+
+describe("temporary and permanent blocks", () => {
+  const now = Date.parse("2026-11-27T17:30:00Z");
+  const net = "202.134.10.134/32";
+  const base = { restrictionOn: true, isOwner: false, ip: "202.134.10.134" };
+
+  it("an unblocked (turned on) address is allowed", () => {
+    expect(entryStatus({ enabled: true, blocked_until: null }, now)).toBe("allowed");
+    expect(ipAccessAllowed({ ...base, entries: [{ network: net, enabled: true }] }, now)).toBe(true);
+  });
+  it("a permanently blocked address is refused", () => {
+    expect(entryStatus({ enabled: false, blocked_until: null }, now)).toBe("blocked");
+    expect(ipAccessAllowed({ ...base, entries: [{ network: net, enabled: false, blocked_until: null }] }, now)).toBe(false);
+  });
+  it("a temporary block refuses access until it ends", () => {
+    const e = { network: net, enabled: false, blocked_until: "2026-11-27T17:31:00Z" };
+    expect(entryStatus(e, now)).toBe("temporary");
+    expect(ipAccessAllowed({ ...base, entries: [e] }, now)).toBe(false);
+  });
+  it("an ended temporary block lets the address back in with no action", () => {
+    const e = { network: net, enabled: false, blocked_until: "2026-11-27T17:29:00Z" };
+    expect(entryStatus(e, now)).toBe("expired");
+    expect(ipAccessAllowed({ ...base, entries: [e] }, now)).toBe(true);
   });
 });
