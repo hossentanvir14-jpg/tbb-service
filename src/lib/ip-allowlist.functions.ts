@@ -13,6 +13,10 @@ async function requireManager(context: Ctx) {
   if (r.error) throw new Error("Unable to check permissions");
   if (r.data !== "super_admin") throw new Error("Only Super Admins can manage the IP Allowlist.");
 }
+/** Server-only diagnostic record of each network decision (visible in server logs, never sent to the browser). */
+function logIpDecision(stage: string, detail: Record<string, unknown>) {
+  console.info(JSON.stringify({ tag: "ip-allowlist", stage, ...detail }));
+}
 function friendly(message: string) {
   return message === "Forbidden" ? "Only Super Admins can manage the IP Allowlist." : message;
 }
@@ -34,6 +38,7 @@ export const verifyIpAccess = createServerFn({ method: "POST" }).middleware([req
     });
     // Fail closed: if the check itself fails, access is denied.
     const out = r.error || !r.data ? null : (r.data as { allowed: boolean; reason: "owner" | "off" | "listed" | "not_listed" | "undetected"; label?: string | null });
+    logIpDecision("session_check", { event: data.event, ip, user: context.userId, email, reason: out?.reason ?? "error", label: out?.label ?? null, allowed: !!out?.allowed });
     if (!out?.allowed) {
       // Revoke the session on the sign-in service too, so its refresh token stops working.
       const token = (getRequestHeader("authorization") ?? "").replace(/^Bearer\s+/i, "");
@@ -54,7 +59,8 @@ export const signInWithIpCheck = createServerFn({ method: "POST" })
     const ip = detectClientIp();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const pre = await supabaseAdmin.rpc("ip_login_precheck", { _email: data.email, _ip: ip as string });
-    const verdict = pre.error || !pre.data ? null : (pre.data as { allowed: boolean });
+    const verdict = pre.error || !pre.data ? null : (pre.data as { allowed: boolean; reason?: string; restriction?: boolean; entry_id?: string | null; label?: string | null });
+    logIpDecision("sign_in_precheck", { ip, email: data.email.toLowerCase(), restriction: verdict?.restriction ?? null, reason: verdict?.reason ?? "error", entryId: verdict?.entry_id ?? null, label: verdict?.label ?? null, allowed: !!verdict?.allowed });
     if (!verdict?.allowed) return { ok: false as const, restricted: true as const };
     const url = process.env["SUPABASE_URL"];
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
