@@ -44,6 +44,7 @@ export function SmartLink({
       </Link>
     );
   }
+  if (href === "/faq") return <Link to="/faq" className={className} {...tab}>{children}</Link>;
   if (isInternal(href)) {
     return (
       <Link to="/$slug" params={{ slug: href.slice(1) }} className={className} {...tab}>

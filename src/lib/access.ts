@@ -106,3 +106,10 @@ export function canCreatePage(role: AccessRole | null | undefined, perms: string
 export function canArrangeHome(role: AccessRole | null | undefined, perms: string[]) {
   return role === "super_admin" || (!!role && role !== "viewer" && perms.includes("edit_home") && perms.includes("publish"));
 }
+
+/** Published tag data may only be changed by administrators with the matching content permissions. */
+export function canManageTags(role: string | null | undefined, perms: readonly string[], action: "read" | "edit" | "add" | "delete" | "import" = "edit") {
+  if(role === "super_admin")return true;
+  if(role !== "content_admin")return false;
+  return ["edit_scripts","publish",...(action === "delete"?["delete_content"]:action === "add"||action === "import"?["add_content"]:[])].every(p=>perms.includes(p));
+}

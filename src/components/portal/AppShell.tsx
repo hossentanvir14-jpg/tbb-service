@@ -44,7 +44,8 @@ function NavList({ onNavigate, signedIn }: { onNavigate?: () => void; signedIn?:
       </Link>
       <div className="py-1.5"><ReferralShortcut variant="menu" onNavigate={onNavigate} /></div>
       <div className="ms-4 space-y-0.5 border-s border-sidebar-border ps-2 pt-1">
-        {menuOrder(pages).map((p) => {
+        <Link to="/faq" onClick={onNavigate} className={cn(item,pathname==="/faq"?on:idle)}><Search className="size-3.5 shrink-0"/><span>FAQ</span></Link>
+        {menuOrder(pages).filter(p=>p.kind!=="faq").map((p) => {
           const Icon = pageIcon(p);
           const active = pathname === `/${p.slug}`;
           const faceGroup = home.faqGroups.find((g) => g.links.some((l) => l.href === "/acne-pack-faq"));

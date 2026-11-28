@@ -39,7 +39,9 @@ describe("bulk Excel/CSV admin gate", () => {
     expect(expiresAt).toBe(now + SESSION_HOURS * 3600_000);
     expect(await verifyToken(token, now + 1000)).toBe(true);
     expect(await verifyToken(token, expiresAt + 1)).toBe(false);
-    expect(await verifyToken(token.slice(0, -2) + "xx", now)).toBe(false);
+    const signatureStart = token.lastIndexOf(".") + 1;
+    const tampered = token.slice(0, signatureStart) + (token[signatureStart] === "A" ? "B" : "A") + token.slice(signatureStart + 1);
+    expect(await verifyToken(tampered, now)).toBe(false);
     expect(await verifyToken("", now)).toBe(false);
   });
 

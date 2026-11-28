@@ -39,7 +39,7 @@ export function validateDocument(key: DocumentKey, value: unknown): Value {
     const parsed = z.object({home:homeSchema,pages:z.array(pageSchema)}).passthrough().parse(value);
     const slugs=parsed.pages.map(p=>p.slug);
     if(new Set(slugs).size!==slugs.length) throw new Error("Page addresses must be unique");
-    if(slugs.some(s=>["admin","auth","reset-password","accept-invite","api","referral-campaign"].includes(s))) throw new Error("This page address is reserved");
+    if(slugs.some(s=>["admin","auth","reset-password","accept-invite","api","referral-campaign","faq"].includes(s))) throw new Error("This page address is reserved");
   } else if(key === "push-sell") {
     const parsed=z.object({title:z.string(),source:z.string(),offers:z.array(offer)}).passthrough().parse(value);
     if(new Set(parsed.offers.map(o=>o.id)).size!==parsed.offers.length) throw new Error("Offer IDs must be unique");

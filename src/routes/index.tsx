@@ -1,6 +1,7 @@
 import { mediaUrl } from "@/lib/media-url";
 import { AddProductCard } from "@/components/cms/AddProduct";
 import { ImageControls } from "@/components/cms/ImageControls";
+import { Button } from "@/components/ui/button";
 import { createFileRoute, Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -404,9 +405,7 @@ function Index() {
               />
             ))}
             {/* TBB has one Products and one FAQ category: they sit side by side. */}
-            {home.faqGroups.map((g, i) => (
-              <GroupCard key={g.label} label={g.label} links={g.links} index={i + home.productGroups.length} path={["home", "faqGroups", i]} />
-            ))}
+            <section className="rounded-lg border border-primary/20 bg-card p-5 shadow-card"><h3 className="mb-3 font-display text-xl font-semibold text-primary">FAQ</h3><Button asChild className="w-full justify-between"><Link to="/faq"><span>All FAQ categories</span><ArrowRight className="size-4"/></Link></Button><div className="mt-4 flex flex-wrap gap-2">{pages.filter(p=>p.kind==="faq").map(p=><Button key={p.slug} asChild variant="ghost" className="h-auto whitespace-normal text-left"><Link to="/faq" search={{category:p.slug}}>{p.title}</Link></Button>)}</div></section>
             <AddProductCard className="md:col-span-2 min-h-32" />
           </div>
         </section>

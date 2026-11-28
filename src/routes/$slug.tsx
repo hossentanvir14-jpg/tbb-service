@@ -2,7 +2,7 @@ import { mediaUrl } from "@/lib/media-url";
 import { ImageControls, ImagePlaceholder } from "@/components/cms/ImageControls";
 import { useEditMode } from "@/components/cms/EditMode";
 import { isImageAddress, menuOrder } from "@/lib/images";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 
 import { pageIcon } from "@/components/portal/kind-icons";
@@ -12,6 +12,7 @@ import { useSiteContent, contentQuery } from "@/components/cms/CmsProvider";
 import type { SitePage } from "@/lib/site";
 import { useCmsBundle } from "@/components/cms/CmsProvider";
 import { InlineText } from "@/components/cms/InlineEdit";
+import { TagManager } from "@/components/cms/TagManager";
 
 export const Route = createFileRoute("/$slug")({
   loader: async ({ params, context }) => {
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/$slug")({
     const stored = documents.find(d => d.key === "site")?.published as unknown as { pages: SitePage[] } | undefined;
     const page = stored ? stored.pages.find(p => p.slug === params.slug && !p.deleted) : getPage(params.slug);
     if (!page) throw notFound();
+    if (page.kind === "faq" && !page.hidden) throw redirect({to:"/faq",search:{category:page.slug},statusCode:301});
     // Draft (hidden) pages are shown only to admins; visitors get "not found".
     return { slug: page.slug, page, draft: !!page.hidden };
   },
@@ -83,7 +85,7 @@ function PageView() {
 
       <div key={slug} className="animate-rise mx-auto max-w-6xl px-5 pt-8 md:px-10">
         {page.hidden && <p className="mb-5 rounded-xl border border-tone-red/30 bg-card px-4 py-3 text-sm font-medium text-tone-red">Draft — only admins can see this page. Publish it from Manage Pages on the Home page{canEdit ? "" : " (ask an admin)"}.</p>}
-        <PageContent page={page} />
+        {page.slug === "tag-disposition" ? <TagManager/> : <PageContent page={page} />}
 
         <nav className="mt-12 grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
           {prev ? (

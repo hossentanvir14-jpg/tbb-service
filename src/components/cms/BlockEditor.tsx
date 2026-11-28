@@ -169,17 +169,17 @@ export type EditorRequest =
   | { mode: "plain"; value: string; title: string };
 
 /** Dialog used for every on-page edit. onSave gets the new blocks (or text for plain mode); throwing keeps the dialog open. */
-export function BlockEditorDialog({ request, onClose, onSave, imageKeys }: { request: EditorRequest | null; onClose: () => void; onSave: (result: Block[] | string) => Promise<void>; imageKeys?: string[] }) {
+export function BlockEditorDialog({ request, onClose, onSave, imageKeys, saveLabel }: { request: EditorRequest | null; onClose: () => void; onSave: (result: Block[] | string) => Promise<void>; imageKeys?: string[]; saveLabel?: string }) {
   return (
     <Dialog open={!!request} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
-        {request && <EditorBody key={JSON.stringify(request)} request={request} onClose={onClose} onSave={onSave} imageKeys={imageKeys ?? []} />}
+        {request && <EditorBody key={JSON.stringify(request)} request={request} onClose={onClose} onSave={onSave} imageKeys={imageKeys ?? []} {...(saveLabel?{saveLabel}:{})} />}
       </DialogContent>
     </Dialog>
   );
 }
 
-function EditorBody({ request, onClose, onSave, imageKeys }: { request: EditorRequest; onClose: () => void; onSave: (r: Block[] | string) => Promise<void>; imageKeys: string[] }) {
+function EditorBody({ request, onClose, onSave, imageKeys, saveLabel }: { request: EditorRequest; onClose: () => void; onSave: (r: Block[] | string) => Promise<void>; imageKeys: string[]; saveLabel?:string }) {
   const block = request.mode === "edit" ? request.block : undefined;
   const [kind, setKind] = useState<"text" | "qa">("text");
   const [type, setType] = useState<TextType>(block && block.type !== "image" && block.type !== "button" ? textType(block) : request.mode === "add" && request.near && request.near.type === "li" ? request.near.list : "p");
@@ -252,7 +252,7 @@ function EditorBody({ request, onClose, onSave, imageKeys }: { request: EditorRe
       ) : null}
       <DialogFooter>
         <Button variant="outline" disabled={busy} onClick={onClose}>Cancel</Button>
-        <Button disabled={busy} onClick={() => void save()}>{busy ? "Saving…" : request.mode === "add" ? "Add & publish" : "Update"}</Button>
+        <Button disabled={busy} onClick={() => void save()}>{busy ? "Saving…" : saveLabel ?? (request.mode === "add" ? "Add & publish" : "Update")}</Button>
       </DialogFooter>
     </>
   );

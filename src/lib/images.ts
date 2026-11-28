@@ -70,16 +70,19 @@ export function buildProductPage(p: NewProduct): SitePage {
 }
 
 /** Menu order: a page added through the portal sits right after the last original page of its kind (products first, as before). */
-export function menuOrder<T extends { kind: string; added?: boolean }>(pages: T[]): T[] {
+export function menuOrder<T extends { kind: string; added?: boolean; order?: number }>(pages: T[]): T[] {
   const added = pages.filter((p) => p.added);
-  if (!added.length) return pages;
   const out = pages.filter((p) => !p.added);
   for (const p of added) {
     let at = -1;
     out.forEach((x, i) => { if (x.kind === p.kind) at = i; });
     if (at < 0) out.push(p); else out.splice(at + 1, 0, p);
   }
-  return out;
+  if(!pages.some(p=>p.order!==undefined))return out;
+  const groups=new Map<string,T[]>();
+  for(const page of out)groups.set(page.kind,[...(groups.get(page.kind)??[]),page]);
+  for(const list of groups.values())list.sort((a,b)=>(a.order??out.indexOf(a))-(b.order??out.indexOf(b)));
+  return out.map(p=>groups.get(p.kind)?.shift()??p);
 }
 
 /** FAQ pages: the first visible section holding a picture is the product picture row, shown at one standard smaller size. */

@@ -689,8 +689,13 @@ export type Database = {
         Returns: number
       }
       cms_all_permissions: { Args: never; Returns: string[] }
+      cms_array_change_permissions: {
+        Args: { after_value: Json; before_value: Json }
+        Returns: undefined
+      }
       cms_can_edit: { Args: { k: string }; Returns: boolean }
       cms_can_manage_referrals: { Args: never; Returns: boolean }
+      cms_check_tag_content: { Args: { site: Json }; Returns: undefined }
       cms_create_page: {
         Args: {
           action: string
@@ -780,6 +785,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      cms_validate_site_access: { Args: { payload: Json }; Returns: undefined }
       ip_allowlist_block_temporarily: {
         Args: { _caller_ip: string; _id: string; _minutes: number }
         Returns: string

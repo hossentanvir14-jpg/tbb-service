@@ -49,6 +49,8 @@ export type SitePage = {
   deleted?: boolean;
   /** Slug of the page this one was duplicated from. */
   copiedFrom?: string;
+  /** Display ordering without moving history-addressed page records. */
+  order?: number;
 };
 export type LinkItem = { label: string; href: string };
 export type HomeData = {

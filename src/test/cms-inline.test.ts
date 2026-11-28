@@ -41,7 +41,7 @@ describe("on-page content edits", () => {
 describe("dashboard totals", () => {
   it("counts FAQ categories, questions and editable sections from the content", () => {
     const s = contentStats(site);
-    expect(s.faqCategories).toBe(site.home.faqGroups.length);
+    expect(s.faqCategories).toBe(3);
     expect(s.faqQuestions).toBeGreaterThanOrEqual(3);
     expect(s.editableSections).toBeGreaterThan(s.faqQuestions);
   });

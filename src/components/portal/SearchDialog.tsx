@@ -65,7 +65,8 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
     onOpenChange(false);
     reset();
     const t = e.target;
-    if (t.kind === "page") void navigate({ to: "/$slug", params: { slug: t.slug } });
+    if (t.kind === "page" && e.type === "faq") void navigate({ to: "/faq", search: { category: t.slug } });
+    else if (t.kind === "page") void navigate({ to: "/$slug", params: { slug: t.slug } });
     else if (t.kind === "category") void navigate({ to: "/", hash: t.id });
     else void navigate({ to: "/push-sell-offer-campaign", hash: t.id });
   };

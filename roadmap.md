@@ -1,10 +1,12 @@
 # Roadmap
 
-- [ ] Unified FAQ page: preserve all categories/lines; category navigation, search and accordions in TBB styling
-- [ ] Persistent tag manager: validated add/edit/delete, category filter, CSV/XLSX/paste preview, upsert and export
-- [ ] CMS upgrade: structured FAQ/product management, drafts, preview, ordering, history and dashboard counts
-- [ ] Verify Super Admin authorization, actual CMS persistence and read-only/unauthorized access
-- [ ] Run content, import and permission tests; verify public and authenticated flows; implementation report
+- [x] Unified FAQ page: preserve all categories/lines; category navigation, search and accordions in TBB styling
+- [x] Persistent tag manager: validated add/edit/delete, category filter, CSV/XLSX/paste preview, upsert and export
+- [x] CMS upgrade: structured FAQ/product management, drafts, preview, ordering, history and dashboard counts
+- [x] Verified temporary Super Admin authorization, actual CMS persistence and Viewer/anonymous direct-write denial
+- [x] 386 regression tests passed; public FAQ and authenticated tag/FAQ/product-draft flows verified; report in FAQ-CMS-REPORT.md
+- [ ] Complete original “Not Interested” tag definition — waiting on user; unchanged blank source row preserved
+- [ ] Verify Tanvir’s own Super Admin sign-in and product image upload — waiting on account setup; temporary account tested instead
 
 - [x] TBB transformation: TBB pages, pictures, colours, ৳50/৳80/৳100 charges, three modules hidden
 - [ ] Admin accounts: Tanvir creates the account (tanvir.paikarighor@gmail.com) on this portal; it becomes Super Admin + IP Owner automatically; then invite the other admins — waiting on user

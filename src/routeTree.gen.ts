@@ -18,6 +18,7 @@ import { Route as AgentPerformanceRouteImport } from './routes/agent-performance
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DeliveryChargesRouteImport } from './routes/delivery-charges'
 import { Route as DeliveryCourierCheckRouteImport } from './routes/delivery-courier-check'
+import { Route as FaqRouteImport } from './routes/faq'
 import { Route as NuportOrderTrackerRouteImport } from './routes/nuport-order-tracker'
 import { Route as PkgAntiAcneFacewashRouteImport } from './routes/pkg-anti-acne-facewash'
 import { Route as PushSellOfferCampaignRouteImport } from './routes/push-sell-offer-campaign'
@@ -70,6 +71,11 @@ const DeliveryChargesRoute = DeliveryChargesRouteImport.update({
 const DeliveryCourierCheckRoute = DeliveryCourierCheckRouteImport.update({
   id: '/delivery-courier-check',
   path: '/delivery-courier-check',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NuportOrderTrackerRoute = NuportOrderTrackerRouteImport.update({
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/delivery-charges': typeof DeliveryChargesRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
+  '/faq': typeof FaqRoute
   '/nuport-order-tracker': typeof NuportOrderTrackerRoute
   '/pkg-anti-acne-facewash': typeof PkgAntiAcneFacewashRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/delivery-charges': typeof DeliveryChargesRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
+  '/faq': typeof FaqRoute
   '/nuport-order-tracker': typeof NuportOrderTrackerRoute
   '/pkg-anti-acne-facewash': typeof PkgAntiAcneFacewashRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/delivery-charges': typeof DeliveryChargesRoute
   '/delivery-courier-check': typeof DeliveryCourierCheckRoute
+  '/faq': typeof FaqRoute
   '/nuport-order-tracker': typeof NuportOrderTrackerRoute
   '/pkg-anti-acne-facewash': typeof PkgAntiAcneFacewashRoute
   '/push-sell-offer-campaign': typeof PushSellOfferCampaignRoute
@@ -188,6 +197,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/delivery-charges'
     | '/delivery-courier-check'
+    | '/faq'
     | '/nuport-order-tracker'
     | '/pkg-anti-acne-facewash'
     | '/push-sell-offer-campaign'
@@ -207,6 +217,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/delivery-charges'
     | '/delivery-courier-check'
+    | '/faq'
     | '/nuport-order-tracker'
     | '/pkg-anti-acne-facewash'
     | '/push-sell-offer-campaign'
@@ -227,6 +238,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/delivery-charges'
     | '/delivery-courier-check'
+    | '/faq'
     | '/nuport-order-tracker'
     | '/pkg-anti-acne-facewash'
     | '/push-sell-offer-campaign'
@@ -248,6 +260,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   DeliveryChargesRoute: typeof DeliveryChargesRoute
   DeliveryCourierCheckRoute: typeof DeliveryCourierCheckRoute
+  FaqRoute: typeof FaqRoute
   NuportOrderTrackerRoute: typeof NuportOrderTrackerRoute
   PkgAntiAcneFacewashRoute: typeof PkgAntiAcneFacewashRoute
   PushSellOfferCampaignRoute: typeof PushSellOfferCampaignRoute
@@ -321,6 +334,13 @@ declare module '@tanstack/react-router' {
       path: '/delivery-courier-check'
       fullPath: '/delivery-courier-check'
       preLoaderRoute: typeof DeliveryCourierCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/nuport-order-tracker': {
@@ -410,6 +430,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   DeliveryChargesRoute: DeliveryChargesRoute,
   DeliveryCourierCheckRoute: DeliveryCourierCheckRoute,
+  FaqRoute: FaqRoute,
   NuportOrderTrackerRoute: NuportOrderTrackerRoute,
   PkgAntiAcneFacewashRoute: PkgAntiAcneFacewashRoute,
   PushSellOfferCampaignRoute: PushSellOfferCampaignRoute,
