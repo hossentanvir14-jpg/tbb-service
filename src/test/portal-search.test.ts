@@ -1,34 +1,33 @@
 import { describe, expect, it } from "vitest";
 
-import { categoryId, searchIndex, searchPortal } from "@/lib/portal-search";
+import { buildSearchIndex, categoryId, searchPortal } from "@/lib/portal-search";
+import { home, pages } from "@/lib/site";
 
-const keys = (q: string, ...a: Parameters<typeof searchPortal> extends [string, ...infer R] ? R : never) =>
-  searchPortal(q, ...a).map((r) => r.key);
+// Search runs over visible pages only; Push-Sell offers are hidden for TBB.
+const index = buildSearchIndex(home, pages.filter((p) => !p.hidden && !p.deleted), []);
+const keys = (q: string) => searchPortal(q, "all", "keyword", index).map((r) => r.key);
 
 describe("Portal search", () => {
-  it("indexes all pages, the four product categories and all 18 offers", () => {
-    expect(searchIndex.filter((e) => e.type === "category").map((e) => e.title)).toEqual(["Hair", "Face", "Body", "Lip & Maju"]);
-    expect(searchIndex.filter((e) => e.target.kind === "offer")).toHaveLength(18);
-    expect(searchIndex.filter((e) => e.target.kind === "page")).toHaveLength(32);
+  it("indexes the TBB pages and the Products category, with no offers", () => {
+    expect(index.filter((e) => e.type === "category").map((e) => e.title)).toEqual(["Products"]);
+    expect(index.filter((e) => e.target.kind === "offer")).toHaveLength(0);
+    expect(index.filter((e) => e.target.kind === "page")).toHaveLength(11);
   });
 
   it("finds content by Bangla, English and Banglish keywords", () => {
-    expect(keys("মেলাজমা")).toContain("page-melasma-remover-pack");
-    expect(keys("lip balm")).toContain("page-secret-lip-balm");
-    expect(keys("majufol")).toContain("page-majufol-pack");
-    expect(keys("Glow & Radiance")).toContain("offer-01");
+    expect(keys("ফেয়ারনেস প্যাক")).toContain("page-fairness-pack");
+    expect(keys("night cream")).toContain("page-night-cream");
+    expect(keys("glowpori")).toContain("page-body-cream");
+    expect(keys("bkash")).toContain("page-payment-methods");
   });
 
   it("scopes limit results to one kind", () => {
-    expect(searchPortal("hair", "category").map((r) => r.title)).toEqual(["Hair"]);
-    expect(searchPortal("hair", "faq").every((r) => r.type === "faq")).toBe(true);
-    expect(searchPortal("night cream", "offer").every((r) => r.type === "offer")).toBe(true);
-    expect(keys("night cream", "offer")).toContain("offer-01");
-    expect(searchPortal("zzzzqq")).toEqual([]);
+    expect(searchPortal("cream", "faq", "keyword", index).every((r) => r.type === "faq")).toBe(true);
+    expect(searchPortal("zzzzqq", "all", "keyword", index)).toEqual([]);
   });
 
   it("category results open the matching category section on the home page", () => {
-    expect(categoryId("Lip & Maju")).toBe("category-lip-maju");
-    expect(searchPortal("Lip & Maju", "category")[0]?.target).toEqual({ kind: "category", id: "category-lip-maju" });
+    expect(categoryId("Products")).toBe("category-products");
+    expect(searchPortal("Products", "category", "keyword", index)[0]?.target).toEqual({ kind: "category", id: "category-products" });
   });
 });

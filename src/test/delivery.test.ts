@@ -9,31 +9,32 @@ const charge = (a: string) => {
 };
 const courier = (a: string) => quickDeliveryCheck(a, cfg).courier;
 
+// TBB charges: Inside Dhaka ৳50, Dhaka sub-area ৳80, Outside Dhaka ৳100 (areas and times unchanged).
 describe("Official delivery charges", () => {
   it.each([
-    ["Uttara", "৳70 Maximum 24 Hours"],
-    ["Mirpur", "৳70 1–2 Days"],
-    ["Dhanmondi", "৳70 1–2 Days"],
-    ["Savar", "৳100 1–3 Days"],
-    ["Tongi", "৳100 Maximum 24 Hours"],
-    ["Narayanganj", "৳100 1–3 Days"],
-    ["Chattogram", "৳120 1–3 Days"],
+    ["Uttara", "৳50 Maximum 24 Hours"],
+    ["Mirpur", "৳50 1–2 Days"],
+    ["Dhanmondi", "৳50 1–2 Days"],
+    ["Savar", "৳80 1–3 Days"],
+    ["Tongi", "৳80 Maximum 24 Hours"],
+    ["Narayanganj", "৳80 1–3 Days"],
+    ["Chattogram", "৳100 1–3 Days"],
   ])("%s = %s", (place, want) => {
     expect(charge(place)).toBe(want);
   });
 
-  it("charge does not follow the courier (Tongi is HIAN but ৳100; Savar is Pathao and ৳100)", () => {
+  it("charge does not follow the courier (Tongi is HIAN but ৳80; Savar is Pathao and ৳80)", () => {
     expect(courier("Tongi, Gazipur")).toBe("Hian Courier");
-    expect(charge("Tongi, Gazipur")).toBe("৳100 Maximum 24 Hours");
+    expect(charge("Tongi, Gazipur")).toBe("৳80 Maximum 24 Hours");
     expect(courier("Savar bazar")).toBe("Pathao");
-    expect(charge("Savar bazar")).toBe("৳100 1–3 Days");
+    expect(charge("Savar bazar")).toBe("৳80 1–3 Days");
     expect(courier("Agrabad, Chattogram")).toBe("Pathao");
-    expect(charge("Agrabad, Chattogram")).toBe("৳120 1–3 Days");
-    for (const a of ["Turag", "Badda", "Gulshan"]) expect(charge(a)).toBe("৳70 Maximum 24 Hours");
+    expect(charge("Agrabad, Chattogram")).toBe("৳100 1–3 Days");
+    for (const a of ["Turag", "Badda", "Gulshan"]) expect(charge(a)).toBe("৳50 Maximum 24 Hours");
   });
 
   it("not every Dhaka address is metro — Mirpur in Kushtia is outside Dhaka", () => {
-    expect(charge("Mirpur, Kushtia")).toBe("৳120 1–3 Days");
+    expect(charge("Mirpur, Kushtia")).toBe("৳100 1–3 Days");
   });
 
   it("an address naming only Dhaka needs more information", () => {

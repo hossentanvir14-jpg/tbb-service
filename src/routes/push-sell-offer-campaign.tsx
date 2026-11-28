@@ -1,4 +1,5 @@
-import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { createFileRoute, useLocation, redirect } from "@tanstack/react-router";
+import { moduleOn } from "@/lib/modules";
 import { useEffect, useState } from "react";
 
 import { OfferCard } from "@/components/offers/OfferCard";
@@ -19,9 +20,13 @@ const offerTemplate = (list: Offer[]) => () => {
 import { searchIn } from "@/lib/push-sell";
 
 const TITLE = `${home.pushSellCampaign.label} — ${SITE_NAME}`;
-const DESC = "All 18 Push-Sell combo offers with products, offer benefits, regular and final prices for the পাইকারিঘর service team.";
+const DESC = "All 18 Push-Sell combo offers with products, offer benefits, regular and final prices for the service team.";
 
 export const Route = createFileRoute("/push-sell-offer-campaign")({
+  // Hidden module (src/lib/modules.ts): kept, but visitors are sent to Home.
+  beforeLoad: () => {
+    if (!moduleOn("pushSellCampaign")) throw redirect({ to: "/", replace: true });
+  },
   head: () => ({
     meta: [
       { title: TITLE },

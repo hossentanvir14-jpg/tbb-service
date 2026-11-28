@@ -10,14 +10,14 @@ const p = (t: string): Block => ({ type: "p", content: [{ t }] });
 
 describe("on-page content edits", () => {
   it("changes only the targeted location and keeps the rest of the document", () => {
-    const pi = site.pages.findIndex((x) => x.slug === "acne-pack-faq");
-    const path = ["pages", pi, "nodes", 1, "columns", 0];
+    const pi = site.pages.findIndex((x) => x.slug === "night-cream-faq");
+    const path = ["pages", pi, "nodes", 0, "columns", 0];
     const before = getAt(site, path) as Block[];
     const next = setAt(site, path, replaceBlock(before, 2, p("নতুন উত্তর")));
     expect((getAt(next, path) as Block[])[2]).toEqual(p("নতুন উত্তর"));
     expect((getAt(next, path) as Block[])[3]).toEqual(before[3]);
     expect(next.pages.length).toBe(site.pages.length);
-    expect(site.pages[pi]!.nodes[1]).toEqual(getAt(site, ["pages", pi, "nodes", 1])); // original untouched
+    expect(site.pages[pi]!.nodes[0]).toEqual(getAt(site, ["pages", pi, "nodes", 0])); // original untouched
     expect(() => validateDocument("site", next)).not.toThrow();
   });
   it("refuses a location that does not exist", () => {
@@ -42,7 +42,7 @@ describe("dashboard totals", () => {
   it("counts FAQ categories, questions and editable sections from the content", () => {
     const s = contentStats(site);
     expect(s.faqCategories).toBe(site.home.faqGroups.length);
-    expect(s.faqQuestions).toBeGreaterThan(20);
+    expect(s.faqQuestions).toBeGreaterThanOrEqual(3);
     expect(s.editableSections).toBeGreaterThan(s.faqQuestions);
   });
 });

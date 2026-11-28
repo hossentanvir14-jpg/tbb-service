@@ -1,5 +1,6 @@
 import { mediaUrl } from "@/lib/media-url";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { moduleOn } from "@/lib/modules";
 import { Check, ChevronRight, Copy, Stethoscope } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -39,6 +40,10 @@ type Step = { id: string; navTitle: string; title: string; items: Item[] };
 const data = content as unknown as { label: string; kicker: string; title: string; subtitle: string; steps: Step[] };
 
 export const Route = createFileRoute("/acne-free-consultancy")({
+  // Hidden module (src/lib/modules.ts): kept, but visitors are sent to Home.
+  beforeLoad: () => {
+    if (!moduleOn("acneConsultancy")) throw redirect({ to: "/", replace: true });
+  },
   head: () => ({
     meta: [
       { title: `${data.label} — ${SITE_NAME}` },

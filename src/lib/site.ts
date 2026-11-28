@@ -1,8 +1,8 @@
 import data from "@/content/site.json";
 
 /**
- * All portal content comes from src/content/site.json — a word-for-word capture of the
- * original Paikarighor FAQ Google Site. Edit text there, never in components.
+ * All portal content comes from src/content/site.json — a word-for-word copy of the
+ * TBB (Tasneem Beauty Box) Service Portal pages, copied from the TBB portal. Edit text there, never in components.
  */
 
 export type Tone = "red" | "green" | "blue" | "violet" | "maroon";
@@ -72,7 +72,7 @@ export type HomeData = {
 
 const site = data as unknown as { home: HomeData; pages: SitePage[] };
 
-export const SITE_NAME = "PKG Service Portal";
+export const SITE_NAME = "TBB Service Portal";
 export const home = site.home;
 /** Pages in the exact order of the original navigation menu. */
 export const pages = site.pages;

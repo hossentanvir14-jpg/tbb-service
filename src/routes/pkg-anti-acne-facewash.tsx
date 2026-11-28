@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { moduleOn } from "@/lib/modules";
 import { AlertTriangle, ArrowRight, Ban, BookOpen, Check, CheckCircle2, ChevronRight, ClipboardCheck, Copy, Droplets, FlaskConical, GraduationCap, HeartHandshake, Leaf, MessageCircle, RotateCcw, ShieldAlert, Sparkles, Stethoscope, Target, UserCheck, XCircle } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -9,6 +10,10 @@ import { cn } from "@/lib/utils";
 const DESC = "PKG Anti Acne Facewash (200g) product training: 2% Salicylic Acid, 1% Lactic Acid, ingredients, usage, consultation flow, customer scripts and an 8-question assessment.";
 
 export const Route = createFileRoute("/pkg-anti-acne-facewash")({
+  // Hidden module (src/lib/modules.ts): kept, but visitors are sent to Home.
+  beforeLoad: () => {
+    if (!moduleOn("pkgFacewashTraining")) throw redirect({ to: "/", replace: true });
+  },
   head: () => ({
     meta: [
       { title: `${T.FACEWASH_TITLE} Training — ${SITE_NAME}` },

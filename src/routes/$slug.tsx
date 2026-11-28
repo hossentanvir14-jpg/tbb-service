@@ -26,7 +26,7 @@ export const Route = createFileRoute("/$slug")({
     const page = loaderData?.page;
     if (!page || loaderData?.draft) return { meta: [{ title: `Page not found — ${SITE_NAME}` }, { name: "robots", content: "noindex" }] };
     const title = `${page.title} — ${SITE_NAME}`;
-    const description = page.description || `${page.title} · ${KIND_LABEL[page.kind]} · পাইকারিঘর ${SITE_NAME}`;
+    const description = page.description || `${page.title} · ${KIND_LABEL[page.kind]} · ${SITE_NAME}`;
     return {
       meta: [
         { title },

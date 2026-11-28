@@ -9,8 +9,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * PKG Service Portal design system — "PKG Premium Emerald".
- * Deep forest hero/navigation, white + soft sage content, emerald interactive accents.
+ * TBB Service Portal design system — colours copied from the TBB (Tasneem Beauty Box) portal.
+ * Red hero/navigation, warm cream content, gold accents.
  * Tone tokens (--tone-*) carry the meaning of the original site's coloured text
  * (red = customer line, green = stage note, blue = agent prompt, etc).
  */
@@ -131,47 +131,48 @@
 }
 
 :root {
-  /* PKG Premium Emerald palette — dark forest only for hero + navigation, white/sage content, emerald accents. */
-  --radius: 0.875rem;
-  --background: #f5f8f5;
-  --foreground: #172b22;
-  --card: #ffffff;
-  --card-foreground: #172b22;
-  --popover: #ffffff;
-  --popover-foreground: #172b22;
-  --primary: #087a55;
-  --primary-hover: #0b6b4b;
-  --primary-foreground: #ffffff;
-  --primary-soft: #e1f2e7;
-  --secondary: #eaf3ec;
-  --secondary-foreground: #0b6b4b;
-  --muted: #eaf3ec;
-  --muted-foreground: #64746a;
-  --accent: #e1f2e7;
-  --accent-foreground: #073b2b;
-  /* "gold" tokens are the brand accent slot; now Accent Jade on Pale Mint. */
-  --gold: #16a36b;
-  --gold-soft: #e1f2e7;
-  --destructive: #b42318;
-  --destructive-foreground: #ffffff;
-  --border: #dfe8e1;
-  --input: #dfe8e1;
-  --ring: #16a36b;
-  --chart-1: #087a55;
-  --chart-2: #16a36b;
-  --chart-3: #073b2b;
-  --chart-4: #64746a;
-  --chart-5: #9bcfb3;
-  --sidebar: #062f24;
-  --sidebar-foreground: #eaf3ec;
-  --sidebar-muted: #9dbfae;
-  --sidebar-primary: #087a55;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #0a3f30;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #134a39;
-  --sidebar-ring: #16a36b;
-  --sidebar-highlight: #7fd8ad;
+  /* TBB palette, copied from the TBB Service Portal: red primary + navigation, gold accents, warm cream content. */
+  --radius: 0.9rem;
+  --background: oklch(0.975 0.008 30);
+  --foreground: oklch(0.22 0.04 350);
+  --card: oklch(0.995 0.004 60);
+  --card-foreground: oklch(0.22 0.04 350);
+  --popover: oklch(0.995 0.004 60);
+  --popover-foreground: oklch(0.22 0.04 350);
+  --primary: oklch(0.55 0.22 27);
+  --primary-hover: oklch(0.48 0.2 27);
+  --primary-foreground: oklch(0.985 0.01 30);
+  --primary-soft: oklch(0.94 0.03 25);
+  --secondary: oklch(0.94 0.03 25);
+  --secondary-foreground: oklch(0.42 0.17 25);
+  --muted: oklch(0.94 0.012 60);
+  --muted-foreground: oklch(0.5 0.03 350);
+  /* Soft hover surface (TBB uses its secondary for row hovers). */
+  --accent: oklch(0.94 0.03 25);
+  --accent-foreground: oklch(0.22 0.04 350);
+  /* "gold" tokens = TBB accent gold. */
+  --gold: oklch(0.7 0.12 70);
+  --gold-soft: oklch(0.95 0.04 85);
+  --destructive: oklch(0.58 0.2 27);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.89 0.02 60);
+  --input: oklch(0.89 0.02 60);
+  --ring: oklch(0.76 0.11 75);
+  --chart-1: oklch(0.76 0.11 75);
+  --chart-2: oklch(0.33 0.09 350);
+  --chart-3: oklch(0.6 0.1 20);
+  --chart-4: oklch(0.7 0.08 150);
+  --chart-5: oklch(0.5 0.1 300);
+  --sidebar: oklch(0.45 0.19 27);
+  --sidebar-foreground: oklch(0.97 0.01 30);
+  --sidebar-muted: oklch(0.87 0.05 35);
+  --sidebar-primary: oklch(0.78 0.11 75);
+  --sidebar-primary-foreground: oklch(0.2 0.05 350);
+  --sidebar-accent: oklch(0.52 0.2 27);
+  --sidebar-accent-foreground: oklch(0.97 0.02 80);
+  --sidebar-border: oklch(0.58 0.17 27);
+  --sidebar-ring: oklch(0.78 0.11 75);
+  --sidebar-highlight: oklch(0.84 0.1 85);
 
   --tone-red: oklch(0.53 0.2 27);
   --pathao: #e63950;
@@ -183,52 +184,51 @@
   --tone-amber: oklch(0.62 0.14 78);
   --tone-orange: oklch(0.62 0.17 50);
 
-  /* Soft sage surface for the homepage category and portal link cards. */
-  --surface-green: #eaf3ec;
+  /* Soft warm surface for the homepage category and portal link cards. */
+  --surface-green: oklch(0.965 0.02 30);
 
-  /* Premium portal slabs: Push-Sell (lavender / deep purple) and Up-Sell (emerald / forest). */
+  /* Premium portal slabs: Push-Sell (lavender / deep purple) and Up-Sell (TBB red / gold). */
   --slab-text: oklch(0.985 0.008 300);
   --slab-lavender-a: oklch(0.5 0.17 298);
   --slab-lavender-b: oklch(0.3 0.13 292);
   --slab-lavender-c: oklch(0.66 0.13 305);
   --slab-lavender-accent: oklch(0.86 0.08 305);
-  --slab-emerald-a: #0b6b4b;
-  --slab-emerald-b: #062f24;
-  --slab-emerald-c: #087a55;
-  --slab-emerald-accent: #7fd8ad;
+  --slab-emerald-a: oklch(0.5 0.2 27);
+  --slab-emerald-b: oklch(0.33 0.13 25);
+  --slab-emerald-c: oklch(0.6 0.2 30);
+  --slab-emerald-accent: oklch(0.84 0.1 85);
 
-  /* Hero/navigation: deep forest blended into rich emerald with faint emerald ambient light. */
+  /* Hero/navigation: TBB red gradient with a faint gold glow. */
   --gradient-forest:
-    radial-gradient(60% 90% at 88% 0%, color-mix(in oklab, #16a36b 22%, transparent), transparent 62%),
-    radial-gradient(45% 70% at 0% 100%, color-mix(in oklab, #087a55 18%, transparent), transparent 65%),
-    linear-gradient(135deg, #062f24 0%, #073b2b 48%, #0b6b4b 100%);
-  --gradient-gold: linear-gradient(120deg, #0b6b4b, #087a55);
-  --gradient-emerald: linear-gradient(135deg, #087a55 0%, #0b6b4b 100%);
-  --shadow-card: 0 1px 2px color-mix(in oklab, #062f24 6%, transparent), 0 8px 24px -14px color-mix(in oklab, #062f24 20%, transparent);
-  --shadow-lift: 0 2px 4px color-mix(in oklab, #062f24 8%, transparent), 0 20px 40px -20px color-mix(in oklab, #062f24 34%, transparent);
-  --shadow-button: 0 1px 2px color-mix(in oklab, #062f24 14%, transparent), 0 6px 14px -8px color-mix(in oklab, #087a55 55%, transparent);
+    radial-gradient(60% 90% at 88% 0%, color-mix(in oklab, oklch(0.84 0.1 85) 18%, transparent), transparent 62%),
+    linear-gradient(90deg, oklch(0.42 0.18 27) 0%, oklch(0.45 0.2 27) 45%, oklch(0.52 0.21 27) 100%);
+  --gradient-gold: linear-gradient(135deg, oklch(0.84 0.1 85), oklch(0.7 0.12 65));
+  --gradient-emerald: linear-gradient(135deg, oklch(0.55 0.22 27) 0%, oklch(0.45 0.19 27) 100%);
+  --shadow-card: 0 1px 2px color-mix(in oklab, oklch(0.3 0.1 27) 6%, transparent), 0 8px 24px -14px color-mix(in oklab, oklch(0.3 0.1 27) 20%, transparent);
+  --shadow-lift: 0 2px 4px color-mix(in oklab, oklch(0.3 0.1 27) 8%, transparent), 0 18px 40px -18px color-mix(in oklab, oklch(0.55 0.22 27) 35%, transparent);
+  --shadow-button: 0 1px 2px color-mix(in oklab, oklch(0.3 0.1 27) 14%, transparent), 0 6px 14px -8px color-mix(in oklab, oklch(0.55 0.22 27) 55%, transparent);
 }
 
 .dark {
-  --background: oklch(0.2 0.03 158);
-  --foreground: oklch(0.95 0.015 100);
-  --card: oklch(0.24 0.035 158);
-  --card-foreground: oklch(0.95 0.015 100);
-  --popover: oklch(0.24 0.035 158);
-  --popover-foreground: oklch(0.95 0.015 100);
-  --primary: oklch(0.72 0.12 150);
-  --primary-foreground: oklch(0.2 0.03 158);
-  --surface-green: oklch(0.27 0.042 156);
-  --primary-soft: oklch(0.3 0.05 155);
-  --secondary: oklch(0.3 0.04 155);
-  --secondary-foreground: oklch(0.95 0.015 100);
-  --muted: oklch(0.28 0.03 155);
-  --muted-foreground: oklch(0.75 0.03 140);
-  --accent: oklch(0.32 0.05 155);
-  --accent-foreground: oklch(0.95 0.015 100);
+  --background: oklch(0.2 0.03 20);
+  --foreground: oklch(0.95 0.015 60);
+  --card: oklch(0.24 0.035 20);
+  --card-foreground: oklch(0.95 0.015 60);
+  --popover: oklch(0.24 0.035 20);
+  --popover-foreground: oklch(0.95 0.015 60);
+  --primary: oklch(0.7 0.16 27);
+  --primary-foreground: oklch(0.2 0.03 20);
+  --surface-green: oklch(0.27 0.04 22);
+  --primary-soft: oklch(0.3 0.06 25);
+  --secondary: oklch(0.3 0.05 25);
+  --secondary-foreground: oklch(0.95 0.015 60);
+  --muted: oklch(0.28 0.03 25);
+  --muted-foreground: oklch(0.75 0.03 40);
+  --accent: oklch(0.32 0.06 25);
+  --accent-foreground: oklch(0.95 0.015 60);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.72 0.12 150);
+  --ring: oklch(0.78 0.11 75);
 }
 
 @layer base {
@@ -261,8 +261,8 @@
 }
 @utility paper-grain {
   background-image:
-    radial-gradient(color-mix(in oklab, #087a55 5%, transparent) 1px, transparent 1px);
-  background-size: 18px 18px;
+    radial-gradient(color-mix(in oklab, var(--primary) 12%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 @utility scrollbar-thin {
   scrollbar-width: thin;
@@ -378,10 +378,10 @@
 
 /* Format Painter: brush cursor over editable text */
 .format-painter-on [data-rich] {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23087a55' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='16' height='6' x='2' y='2' rx='2'/%3E%3Cpath d='M10 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2'/%3E%3Crect width='4' height='6' x='8' y='16' rx='1'/%3E%3C/svg%3E") 4 20, copy;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23c62a22' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='16' height='6' x='2' y='2' rx='2'/%3E%3Cpath d='M10 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2'/%3E%3Crect width='4' height='6' x='8' y='16' rx='1'/%3E%3C/svg%3E") 4 20, copy;
 }
 
-/* Pinned content: campaign-style emerald highlight with a gentle glow */
+/* Pinned content: campaign-style highlight with a gentle glow */
 @keyframes pin-glow {
   0%, 100% { box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 45%, transparent), 0 10px 30px -14px color-mix(in oklab, var(--primary) 60%, transparent); }
   50% { box-shadow: 0 0 0 3px color-mix(in oklab, var(--sidebar-highlight, var(--primary)) 55%, transparent), 0 16px 44px -12px color-mix(in oklab, var(--primary) 75%, transparent); }

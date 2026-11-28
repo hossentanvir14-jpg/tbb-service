@@ -12,17 +12,18 @@ import { readLocalPref, resolveSidebarCollapsed, sidebarStorageKey } from "@/lib
 import { pageIcon } from "./kind-icons";
 import { SearchDialog } from "./SearchDialog";
 import { ReferralAnnouncement, ReferralShortcut } from "@/components/referral/ReferralAnnouncement";
+import { moduleOn } from "@/lib/modules";
 
 function Brand() {
   const { logoUrl, SITE_NAME } = useSiteContent();
   return (
     <Link to="/" className="flex items-center gap-3">
       <span className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-sidebar-foreground shadow-card">
-        {logoUrl && <img src={mediaUrl(logoUrl)} alt="পাইকারিঘর" className="size-9 object-contain" />}
+        {logoUrl ? <img src={mediaUrl(logoUrl)} alt="Tasneem Beauty Box" className="size-9 object-contain" /> : <span aria-hidden className="font-display text-sm font-bold tracking-tight text-sidebar">TBB</span>}
       </span>
       <span className="leading-tight">
         <span className="block font-display text-lg font-semibold tracking-tight">{SITE_NAME}</span>
-        <span className="block text-xs text-sidebar-muted">পাইকারিঘর</span>
+        <span className="block text-xs text-sidebar-muted">Tasneem Beauty Box</span>
       </span>
     </Link>
   );
@@ -66,14 +67,14 @@ function NavList({ onNavigate, signedIn }: { onNavigate?: () => void; signedIn?:
           );
         })}
         <div className="px-3 pb-1 pt-3 text-xs font-semibold text-sidebar-muted">Tools</div>
-        <Link
+        {moduleOn("acneConsultancy") && <Link
           to="/acne-free-consultancy"
           onClick={onNavigate}
           className={cn(item, pathname === "/acne-free-consultancy" ? on : idle)}
         >
           <Stethoscope className={cn("size-3.5 shrink-0", pathname === "/acne-free-consultancy" ? "" : "text-sidebar-muted")} />
           <span>{home.acneConsultancy.label}</span>
-        </Link>
+        </Link>}
         <Link
           to="/delivery-courier-check"
           onClick={onNavigate}
@@ -90,14 +91,14 @@ function NavList({ onNavigate, signedIn }: { onNavigate?: () => void; signedIn?:
           <PackageCheck className={cn("size-3.5 shrink-0", pathname === "/delivery-charges" ? "" : "text-sidebar-muted")} />
           <span>{delivery.title}</span>
         </Link>
-        <Link
+        {moduleOn("pushSellCampaign") && <Link
           to="/push-sell-offer-campaign"
           onClick={onNavigate}
           className={cn(item, pathname === "/push-sell-offer-campaign" ? on : idle)}
         >
           <Tags className={cn("size-3.5 shrink-0", pathname === "/push-sell-offer-campaign" ? "" : "text-sidebar-muted")} />
           <span>{home.pushSellCampaign.label}</span>
-        </Link>
+        </Link>}
       </div>
     </nav>
   );

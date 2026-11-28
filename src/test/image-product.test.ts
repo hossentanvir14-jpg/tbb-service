@@ -68,9 +68,9 @@ describe("HIAN delivery time", () => {
     const r = quickDeliveryCheck("Mirpur 10, Dhaka", DEFAULT_DELIVERY);
     expect(r.courier).toBe("Pathao");
     expect(r.delivery.time).toBe("1–2 Days");
-    expect(r.delivery.charge).toBe("৳70");
+    expect(r.delivery.charge).toBe("৳50");
     const o = quickDeliveryCheck("Agrabad, Chattogram", DEFAULT_DELIVERY);
     expect(o.delivery.time).toBe("1–3 Days");
-    expect(o.delivery.charge).toBe("৳120");
+    expect(o.delivery.charge).toBe("৳100");
   });
 });

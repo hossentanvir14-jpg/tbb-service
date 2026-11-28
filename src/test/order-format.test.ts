@@ -51,17 +51,17 @@ describe("order formatter (local parser)", () => {
       "Order ID#PKG-100102507\nName: Nadia Islam\nPhone: 01711223344\nFull address: House 5, Road 2, Board Bazar, Gazipur\nProduct list: Secret Facepack, Secret Hairpack × 2\n(380 + 390 × 2 + delivery cost 100 TK – discount 50 TK)\nTotal: 1210 TK",
     );
   });
-  it("plain order: products in price-list order, Dhaka 70 tk", () => {
-    expect(generateOrderText("order id#353447\nDiya Chowdhury\n01603532917\nUttar Khan Atipara, Dhaka\nFacepack + Acnepack + Bodypack").total).toBe(1320);
+  it("plain order: products in price-list order, Dhaka 50 tk", () => {
+    expect(generateOrderText("order id#353447\nDiya Chowdhury\n01603532917\nUttar Khan Atipara, Dhaka\nFacepack + Acnepack + Bodypack").total).toBe(1300);
   });
-  it("special zone without Nuport fee is 100 tk", () => {
-    expect(generateOrderText("order id#1\nRina\n01603532917\nSector 4, Savar\nFacepack").total).toBe(480);
+  it("special zone without Nuport fee is 80 tk", () => {
+    expect(generateOrderText("order id#1\nRina\n01603532917\nSector 4, Savar\nFacepack").total).toBe(460);
   });
-  it("other district without fee is 120 tk", () => {
-    expect(generateOrderText("order id#1\nRina\n01603532917\nAgrabad, Chattogram\nFacepack").total).toBe(500);
+  it("other district without fee is 100 tk", () => {
+    expect(generateOrderText("order id#1\nRina\n01603532917\nAgrabad, Chattogram\nFacepack").total).toBe(480);
   });
   it("gift is free", () => {
-    expect(generateOrderText("order id#1\nRina\n01603532917\nMirpur, Dhaka\nFacepack + 100 gm gift").total).toBe(450);
+    expect(generateOrderText("order id#1\nRina\n01603532917\nMirpur, Dhaka\nFacepack + 100 gm gift").total).toBe(430);
   });
   it("missing order id and phone show messages and no total", () => {
     const r = generateOrderText("Customer: Rina\nAddress: Mirpur, Dhaka\nProduct: Facepack");
@@ -109,16 +109,16 @@ Messenger`;
 const head = (r: string) => r.split("\n").slice(0, 4).join("\n");
 
 describe("intelligent Nuport parser scenarios", () => {
-  it("A: one product, Dhaka, Nuport fee 0 -> 70 TK", () => {
+  it("A: one product, Dhaka, Nuport fee 0 -> 50 TK", () => {
     const r = generateOrderText(page({ cust: "Rafiq Hasan\n01712345678", drop: "House 12, Road 5, Dhanmondi, Dhaka", table: rows(["| ![](https://i/x.png) | সিক্রেট ফেসপ্যাক | FACEPACK | 380 | 1 |"]) }));
-    expect(r.text).toBe("Order ID#PKG-100102530\nName: Rafiq Hasan\nPhone: 01712345678\nFull address: House 12, Road 5, Dhanmondi, Dhaka\nProduct list: Secret Facepack\n(380 + delivery cost 70 TK)\nTotal: 450 TK");
+    expect(r.text).toBe("Order ID#PKG-100102530\nName: Rafiq Hasan\nPhone: 01712345678\nFull address: House 12, Road 5, Dhanmondi, Dhaka\nProduct list: Secret Facepack\n(380 + delivery cost 50 TK)\nTotal: 430 TK");
   });
   it("B: multiple products, special zone, discount", () => {
     const r = generateOrderText(page({ cust: "Nusrat Jahan\n+8801812345678", drop: "Hemayetpur, Savar", discount: "30", table: rows(["| | সিক্রেট বডিপ্যাক | BODY PACK | 450 | 1 |", "| | একনি জেল | PKG-AGC | 850 | 1 |"]) }));
-    expect(r.text.split("\n").slice(4).join("\n")).toBe("Product list: Secret Bodypack, Acne Gel/Cream\n(450 + 850 + delivery cost 100 TK – discount 30 TK)\nTotal: 1370 TK");
+    expect(r.text.split("\n").slice(4).join("\n")).toBe("Product list: Secret Bodypack, Acne Gel/Cream\n(450 + 850 + delivery cost 80 TK – discount 30 TK)\nTotal: 1350 TK");
   });
-  it("C: outside Dhaka with fee 0 -> 120 TK", () => {
-    expect(generateOrderText(page({ cust: "Sumi Akter\n01911223344", drop: "Zindabazar, Sylhet", table: rows(["| | Melasma | PKG-MRP | 650 | 1 |"]) })).total).toBe(770);
+  it("C: outside Dhaka with fee 0 -> 100 TK", () => {
+    expect(generateOrderText(page({ cust: "Sumi Akter\n01911223344", drop: "Zindabazar, Sylhet", table: rows(["| | Melasma | PKG-MRP | 650 | 1 |"]) })).total).toBe(750);
   });
   it("D: 100 gm gift row is listed but free", () => {
     const r = generateOrderText(page({ cust: "Mr. Shanto\n+8801861850302", drop: "Kaunshilar Market, Chowrasta, Thana: Gazipur Sadar, District: Gazipur", fee: "100", discount: "20", table: rows(["| | সিক্রেট হেয়ারপ্যাক | HAIRPACK | 390 | 1 |", "| | হেয়ার অয়েল ১০০ মিলি | HAIR OIL 100ML | 800 | 1 |", "| | হেয়ারপ্যাক 100gm | HAIRP100GM | 0 | 1 |"]) }));
@@ -126,16 +126,16 @@ describe("intelligent Nuport parser scenarios", () => {
   });
   it("E: Bengali names with English SKUs", () => {
     const r = generateOrderText(page({ cust: "Tania\n01556677889", drop: "Uttara Sector 7, Dhaka", table: rows(["| | সিক্রেট ড্যানড্রাফপ্যাক | DANDRUFFPACK | 450 | 1 |", "| | সিক্রেট একনিপ্যাক | ACNEPACK | 420 | 1 |"]) }));
-    expect(r.text).toContain("Product list: Secret Dandruffpack, Secret Acnepack\n(450 + 420 + delivery cost 70 TK)");
+    expect(r.text).toContain("Product list: Secret Dandruffpack, Secret Acnepack\n(450 + 420 + delivery cost 50 TK)");
   });
   it("F: details in a different order, entities, district moved last", () => {
     const r = generateOrderText("Phone: 01811112222\nDrop-off Location: Shipping\nChattogram, Agrabad &amp; Chowmuhoni\nProduct Name: Lip Balm\nOrder ID: PKG-100102999\nCustomer Name: Lima Das");
     expect(head(r.text)).toBe("Order ID#PKG-100102999\nName: Lima Das\nPhone: 01811112222\nFull address: Agrabad & Chowmuhoni, Chattogram");
-    expect(r.total).toBe(670);
+    expect(r.total).toBe(650);
   });
   it("G: different quantities multiply, gifts never priced", () => {
     const r = generateOrderText(page({ cust: "Jamal\n01700000000", drop: "Mirpur 2, Dhaka", table: rows(["| | সিক্রেট হেয়ারপ্যাক | HAIRPACK | 390 | 2 |", "| | সিক্রেট ফেসপ্যাক | FACEPACK | 380 | 3 |", "| | Gift item | | 0 | 2 |"]) }));
-    expect(r.text.split("\n").slice(4).join("\n")).toBe("Product list: Secret Facepack × 3, Secret Hairpack × 2, Gift Item × 2\n(380 × 3 + 390 × 2 + delivery cost 70 TK)\nTotal: 1990 TK");
+    expect(r.text.split("\n").slice(4).join("\n")).toBe("Product list: Secret Facepack × 3, Secret Hairpack × 2, Gift Item × 2\n(380 × 3 + 390 × 2 + delivery cost 50 TK)\nTotal: 1970 TK");
   });
   it("H: missing name and unclear address -> no total", () => {
     const r = generateOrderText("PKG-100102000\nPhone: 01700000000\nDrop-off Location: Road 4\nProduct: Facepack");
@@ -144,6 +144,6 @@ describe("intelligent Nuport parser scenarios", () => {
     expect(r.issues.join(" ")).toMatch(/delivery area/);
   });
   it("regular Secret Hairpack 100gm is not a gift", () => {
-    expect(generateOrderText("PKG-1\nCustomer: A B\nPhone: 01700000000\nAddress: Mirpur, Dhaka\nProduct: সিক্রেট হেয়ারপ্যাক 100gm").total).toBe(460);
+    expect(generateOrderText("PKG-1\nCustomer: A B\nPhone: 01700000000\nAddress: Mirpur, Dhaka\nProduct: সিক্রেট হেয়ারপ্যাক 100gm").total).toBe(440);
   });
 });

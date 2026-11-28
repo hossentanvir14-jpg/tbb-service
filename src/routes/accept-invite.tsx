@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ensureIpAccess } from "@/lib/ip-access";
 
 export const Route = createFileRoute("/accept-invite")({
-  head: () => ({ meta: [{ title: "Accept invitation — PKG Service Portal" }, { name: "description", content: "Verify your Gmail and create your password to join the PKG Service Portal admin team." }, { property: "og:title", content: "Accept invitation — PKG Service Portal" }, { property: "og:description", content: "Join the PKG Service Portal admin team." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Accept invitation — TBB Service Portal" }, { name: "description", content: "Verify your Gmail and create your password to join the TBB Service Portal admin team." }, { property: "og:title", content: "Accept invitation — TBB Service Portal" }, { property: "og:description", content: "Join the TBB Service Portal admin team." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: AcceptInvite,
 });
 
@@ -35,7 +35,7 @@ function AcceptInvite() {
     setBusy(false); await navigate({ to: "/admin", replace: true });
   }
   return <main className="flex min-h-screen items-center justify-center bg-background px-5 py-12"><div className="w-full max-w-md">
-    <Link to="/" className="text-sm font-medium text-primary">← PKG Service Portal</Link>
+    <Link to="/" className="text-sm font-medium text-primary">← TBB Service Portal</Link>
     <ShieldCheck className="mt-8 size-9 text-primary" />
     <h1 className="mt-4 text-3xl font-semibold">Accept your invitation</h1>
     {email ? <form onSubmit={submit} className="mt-8 space-y-4">

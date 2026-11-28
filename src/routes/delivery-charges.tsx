@@ -12,14 +12,14 @@ import { CATEGORY_ORDER, formatCharge, quickDeliveryCheck, type ChargeCategory, 
 import { SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-const TITLE = "Paikarighor Delivery Charges";
+const TITLE = "TBB Delivery Charges";
 const SCOPE = "delivery-charges";
 
 export const Route = createFileRoute("/delivery-charges")({
   head: () => ({
     meta: [
       { title: `${TITLE} — ${SITE_NAME}` },
-      { name: "description", content: "Official Paikarighor delivery charges: Inside Dhaka ৳70, Dhaka suburbs ৳100, outside Dhaka ৳120, area lists and HIAN Select police stations." },
+      { name: "description", content: "Official TBB delivery charges: Inside Dhaka ৳50, Dhaka sub-area ৳80, outside Dhaka ৳100, area lists and HIAN Select police stations." },
       { property: "og:title", content: `${TITLE} — ${SITE_NAME}` },
       { property: "og:description", content: "ঢাকা মেট্রো, সাবার্ব ও ঢাকার বাহিরের ডেলিভারি চার্জ, সময় ও HIAN Select থানার তালিকা।" },
       { property: "og:type", content: "website" },

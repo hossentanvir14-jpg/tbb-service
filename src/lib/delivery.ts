@@ -18,7 +18,7 @@ import {
 } from "./courier";
 
 /**
- * Official Paikarighor delivery charges. One central config (CMS document
+ * Official TBB delivery charges. One central config (CMS document
  * "delivery", falling back to src/content/delivery-config.json) feeds the
  * Delivery Partner Check, the bulk check and the Delivery Charges page.
  * The charge category never depends on which courier delivers.

@@ -56,10 +56,10 @@ describe("Homepage card order", () => {
     expect(home.acneConsultancy.href).toBe("/acne-free-consultancy");
   });
 
-  it("the 18-offer page exists and the old Push-Sell Offer URL redirects to it", async () => {
+  it("the 18-offer page is kept, but while the module is hidden its URLs (old and new) lead to Home", async () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes(home.pushSellCampaign.href).at(-1)?.routeId).toBe("/push-sell-offer-campaign");
     await router.navigate({ to: "/push-sell-offers" });
-    expect(router.state.location.pathname).toBe("/push-sell-offer-campaign");
+    expect(router.state.location.pathname).toBe("/");
   });
 });

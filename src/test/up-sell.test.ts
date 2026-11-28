@@ -57,11 +57,3 @@ describe("Up-Sell Offer Campaign", () => {
   });
 });
 
-describe("Outbound Helpline Number", () => {
-  it("is 09643214972 everywhere and the old number is gone; other numbers unchanged", () => {
-    expect(home.contacts.find((c) => /Outbound/.test(c.label))?.number).toBe("09643214972");
-    expect(JSON.stringify({ home, pages })).not.toContain("09643214945");
-    expect(pageText(getPage("closing-guideline-nv")!)).toContain("09643214972");
-    expect(home.contacts.find((c) => /Inbound/.test(c.label))?.number).toBe("09643200900");
-  });
-});

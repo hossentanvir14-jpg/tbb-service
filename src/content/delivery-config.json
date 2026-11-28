@@ -1,24 +1,24 @@
 {
-  "title": "Paikarighor Delivery Charges",
+  "title": "TBB Delivery Charges",
   "categories": {
     "inside": {
       "label": "Inside Dhaka (Dhaka Metro City Only)",
       "short": "Inside Dhaka",
-      "charge": "70",
+      "charge": "50",
       "time": "1–2 Days",
       "bn": "ঢাকা সিটি কর্পোরেশনের ভিতরে।"
     },
     "suburb": {
       "label": "Suburbs of Dhaka",
       "short": "Dhaka Suburbs",
-      "charge": "100",
+      "charge": "80",
       "time": "1–3 Days",
       "bn": "ঢাকার সাব এরিয়া।"
     },
     "outside": {
       "label": "Outside Dhaka",
       "short": "Outside Dhaka",
-      "charge": "120",
+      "charge": "100",
       "time": "1–3 Days",
       "bn": "ঢাকার বাহিরে।"
     }

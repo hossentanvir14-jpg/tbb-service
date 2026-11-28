@@ -25,7 +25,7 @@ export const ORDER_PRODUCTS = [
 
 export type ProductName = (typeof ORDER_PRODUCTS)[number]["name"];
 
-export const ZONE_CHARGE = { dhaka: 70, special: 100, outside: 120 } as const;
+export const ZONE_CHARGE = { dhaka: 50, special: 80, outside: 100 } as const;
 export type Zone = keyof typeof ZONE_CHARGE;
 export const SPECIAL_ZONES = ["Tongi", "Savar", "Gazipur", "Ashulia", "Narayanganj", "Keraniganj"];
 const SPECIAL_RE = /tongi|টঙ্গী|টংগী|savar|সাভার|gazipur|গাজীপুর|ashulia|আশুলিয়া|narayan\s*ganj|নারায়ণগঞ্জ|নারায়নগঞ্জ|keraniganj|কেরানীগঞ্জ/i;

@@ -26,7 +26,10 @@ import {
   Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import heroImage from "@/assets/herbal-hero.jpg";
+import heroAsset from "@/assets/tbb-hero-red.jpg.asset.json";
+import { moduleOn } from "@/lib/modules";
+
+const heroImage = heroAsset.url;
 import { pageIcon } from "@/components/portal/kind-icons";
 import { SmartLink } from "@/components/portal/RichText";
 import { SEARCH_PLACEHOLDER, SearchDialog } from "@/components/portal/SearchDialog";
@@ -51,7 +54,7 @@ import { isCampaignLive, monthlyEarnings, rules, taka } from "@/lib/referral";
 
 export const Route = createFileRoute("/")({
   loader: async ({context}) => ({documents:await context.queryClient.ensureQueryData(contentQuery).catch(()=>[])}),
-  head: ({loaderData}) => cmsHead(loaderData?.documents??[],"Home","Hair, Face, Body, Lip & Maju product pages, FAQ, SOP, guidelines and helpline numbers for the পাইকারিঘর service team."),
+  head: ({loaderData}) => cmsHead(loaderData?.documents??[],"Home","Tasneem Beauty Box product pages, FAQ, SOP, guidelines, payment and helpline numbers for the TBB service team."),
   component: Index,
 });
 
@@ -221,7 +224,7 @@ function PortalCard({
 
 function ContactCard({ label, number, labelNode, numberNode }: { label: string; number: string; labelNode?: ReactNode; numberNode?: ReactNode }) {
   const [copied, setCopied] = useState(false);
-  const isPay = /payment/i.test(label);
+  const isPay = /payment|bkash|nagad|rocket/i.test(label);
   const Icon = isPay ? Wallet : Phone;
   return (
     <div className="flex items-center gap-4 rounded-2xl border border-sidebar-border bg-sidebar-accent/70 p-4">
@@ -230,7 +233,7 @@ function ContactCard({ label, number, labelNode, numberNode }: { label: string; 
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-sm text-sidebar-muted">{labelNode ?? label}</p>
-        {/outbound helpline/i.test(label) ? (
+        {/outbound helpline|hotline/i.test(label) ? (
           <a
             href={`tel:${number}`}
             className="font-display text-xl font-semibold tracking-wide underline-offset-4 hover:text-sidebar-primary hover:underline"
@@ -338,9 +341,7 @@ function Index() {
   const allResources = home.resources.filter(
     (r, i, arr) => arr.findIndex((x) => x.label === r.label && x.href === r.href) === i,
   );
-  // "Our Official Website Link" sits in its own row beside the Delivery Charges card.
-  const official = allResources.find((r) => /^https?:\/\/(www\.)?paikarighor\./i.test(r.href)) ?? allResources.find((r) => /official website/i.test(r.label));
-  const resources = allResources.filter((r) => r !== official);
+  const resources = allResources;
   const delivery = useDelivery();
   const [searchOpen, setSearchOpen] = useState(false);
   const [highlight, setHighlight] = useState<string | null>(null);
@@ -368,7 +369,7 @@ function Index() {
             onClick={() => window.location.reload()}
             className="mb-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-primary-foreground/30 bg-primary-foreground/10 px-3 py-1 text-sm font-medium text-primary-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.35),0_6px_20px_-8px_hsl(0_0%_0%/0.5)] backdrop-blur-xl transition-all hover:bg-primary-foreground/20 active:scale-95"
           >
-            <span className="size-1.5 rounded-full bg-sidebar-primary" /> পাইকারিঘর
+            <span className="size-1.5 rounded-full bg-sidebar-primary" /> Tasneem Beauty Box
           </button>
           <h1 className="max-w-xl font-display text-4xl font-bold tracking-tight md:text-6xl">{SITE_NAME}</h1>
           <button
@@ -402,42 +403,22 @@ function Index() {
                 path={["home", "productGroups", i]}
               />
             ))}
+            {/* TBB has one Products and one FAQ category: they sit side by side. */}
+            {home.faqGroups.map((g, i) => (
+              <GroupCard key={g.label} label={g.label} links={g.links} index={i + home.productGroups.length} path={["home", "faqGroups", i]} />
+            ))}
             <AddProductCard className="md:col-span-2 min-h-32" />
           </div>
         </section>
 
         <section>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {home.faqGroups.map((g, i) => (
-              <GroupCard key={g.label} label={g.label} links={g.links} index={i + 4} path={["home", "faqGroups", i]} />
-            ))}
-          </div>
-        </section>
-
-        <section>
           <div className="grid grid-flow-row-dense auto-rows-fr gap-3 md:grid-cols-2 lg:grid-cols-3 md:gap-4">
-            {resources.map((r, i) => {
-              const card = (
-                <EditableItem key={`${r.label}-${i}`} listPath={["home", "resources"]} list={raw.resources} index={raw.resources.indexOf(r)} scope="home" label="Portal link" links templates={LINK_TEMPLATE} className="h-full">
-                  <PortalCard label={<InlineText path={["home", "resources", raw.resources.indexOf(r), "label"]} value={r.label} scope="home" label="Portal link" />} href={r.href} tinted />
-                </EditableItem>
-              );
-              // Two items sit directly below their reference card, same size: the cell spans two equal rows.
-              const below = /objection handling/i.test(r.label) && official ? (
-                <EditableItem listPath={["home", "resources"]} list={raw.resources} index={raw.resources.indexOf(official)} scope="home" label="Portal link" links templates={LINK_TEMPLATE} className="h-full">
-                  <PortalCard label={<InlineText path={["home", "resources", raw.resources.indexOf(official), "label"]} value={official.label} scope="home" label="Portal link" />} href={official.href} tinted />
-                </EditableItem>
-              ) : /return parcel/i.test(r.label) ? (
-                <PortalCard icon={Truck} label={<InlineText docKey="delivery" path={["title"]} value={delivery.title} scope="delivery-charges" label="Delivery Charges card" />} href="/delivery-charges" tinted />
-              ) : null;
-              if (!below) return card;
-              return (
-                <div key={`${r.label}-${i}`} data-testid="stacked-pair" className="grid grid-rows-2 gap-3 md:row-span-2 md:gap-4">
-                  {card}
-                  {below}
-                </div>
-              );
-            })}
+            {resources.map((r, i) => (
+              <EditableItem key={`${r.label}-${i}`} listPath={["home", "resources"]} list={raw.resources} index={raw.resources.indexOf(r)} scope="home" label="Portal link" links templates={LINK_TEMPLATE} className="h-full">
+                <PortalCard label={<InlineText path={["home", "resources", raw.resources.indexOf(r), "label"]} value={r.label} scope="home" label="Portal link" />} href={r.href} tinted />
+              </EditableItem>
+            ))}
+            <PortalCard icon={Truck} label={<InlineText docKey="delivery" path={["title"]} value={delivery.title} scope="delivery-charges" label="Delivery Charges card" />} href="/delivery-charges" tinted />
           </div>
           <Link
             to="/delivery-courier-check"
@@ -449,7 +430,8 @@ function Index() {
             </span>
             <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </Link>
-          <SmartLink
+          {/* Up-Sell, Push-Sell and Acne Free Consultancy cards are hidden for TBB (src/lib/modules.ts) and kept for later. */}
+          {moduleOn("upSellCampaign") && <SmartLink
             href={home.special.href}
             className="group mt-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-forest p-6 text-primary-foreground shadow-lift"
           >
@@ -458,8 +440,8 @@ function Index() {
               {cardLabel("special")}
             </span>
             <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
-          </SmartLink>
-          <Link
+          </SmartLink>}
+          {moduleOn("pushSellCampaign") && <Link
             to="/push-sell-offer-campaign"
             className="group mt-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-forest p-6 text-primary-foreground shadow-lift transition-transform hover:-translate-y-0.5"
           >
@@ -471,8 +453,8 @@ function Index() {
               </span>
             </span>
             <ArrowUpRight className="size-6 shrink-0 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
-          </Link>
-          <Link
+          </Link>}
+          {moduleOn("acneConsultancy") && <Link
             to="/acne-free-consultancy"
             className="group mt-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl border border-primary/25 bg-primary-soft/70 p-6 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift active:scale-[0.99]"
           >
@@ -483,7 +465,7 @@ function Index() {
               {cardLabel("acneConsultancy")}
             </span>
             <ArrowUpRight className="size-6 text-gold transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
-          </Link>
+          </Link>}
           <div className="mt-4">
             <LinkScope path={["home", "breakPortal"]} value={raw.breakPortal} scope="home" label="Push-Sell Break Portal card">
               <PortalCard label={cardLabel("breakPortal")} href={home.breakPortal.href} wide glass="lavender" />

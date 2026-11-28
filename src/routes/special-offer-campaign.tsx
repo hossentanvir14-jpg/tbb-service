@@ -1,4 +1,5 @@
-import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { createFileRoute, useLocation, redirect } from "@tanstack/react-router";
+import { moduleOn } from "@/lib/modules";
 import { useEffect, useState } from "react";
 
 import { OfferCard } from "@/components/offers/OfferCard";
@@ -14,7 +15,7 @@ import type { SitePage } from "@/lib/site";
 import { searchIn } from "@/lib/push-sell";
 
 const TITLE = `${upSellTitle} — ${SITE_NAME}`;
-const DESC = "Up-Sell combo offers with prices and offer benefits for the পাইকারিঘর service team, with offer search and copy.";
+const DESC = "Up-Sell combo offers with prices and offer benefits for the service team, with offer search and copy.";
 
 // English-only search interface; offer content is shown exactly as stored.
 const UP_SELL_SEARCH: OfferSearchConfig = {
@@ -32,6 +33,10 @@ const UP_SELL_SEARCH: OfferSearchConfig = {
 };
 
 export const Route = createFileRoute("/special-offer-campaign")({
+  // Hidden module (src/lib/modules.ts): kept, but visitors are sent to Home.
+  beforeLoad: () => {
+    if (!moduleOn("upSellCampaign")) throw redirect({ to: "/", replace: true });
+  },
   head: () => ({
     meta: [
       { title: TITLE },

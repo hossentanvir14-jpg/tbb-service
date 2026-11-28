@@ -16,10 +16,13 @@ import {
 } from "@/lib/portal-search";
 import { KIND_ICON } from "./kind-icons";
 import { useSiteContent, usePushSell } from "@/components/cms/CmsProvider";
+import { moduleOn } from "@/lib/modules";
 
 /** English-only search window over all portal content (content itself stays as stored). */
-export const SEARCH_PLACEHOLDER = "Search products, categories, FAQs, offers or keywords...";
-const SCOPES = Object.keys(SCOPE_LABEL) as SearchScope[];
+const OFFERS_ON = moduleOn("pushSellCampaign");
+export const SEARCH_PLACEHOLDER = OFFERS_ON ? "Search products, categories, FAQs, offers or keywords..." : "Search products, categories, FAQs or keywords...";
+// The Offers scope only exists while the Push-Sell Offer Campaign is switched on (src/lib/modules.ts).
+const SCOPES = (Object.keys(SCOPE_LABEL) as SearchScope[]).filter((s) => OFFERS_ON || s !== "offer");
 const MODES: { value: SearchMode; label: string }[] = [
   { value: "keyword", label: "Search by Keyword" },
   { value: "name", label: "Search by Product Name" },
@@ -35,7 +38,8 @@ function iconFor(e: SearchEntry) {
 
 export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const { home, pages } = useSiteContent();
-  const { offers } = usePushSell();
+  const pushSell = usePushSell();
+  const offers = OFFERS_ON ? pushSell.offers : [];
   const index = useMemo(() => buildSearchIndex(home, pages, offers), [home, pages, offers]);
   const [q, setQ] = useState("");
   const [scope, setScope] = useState<SearchScope>("all");
@@ -76,7 +80,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="top-[8%] max-w-2xl translate-y-0 gap-0 overflow-hidden p-0 [&>button.absolute]:hidden">
         <DialogTitle className="sr-only">Search</DialogTitle>
-        <DialogDescription className="sr-only">Search products, categories, FAQs and offers across the portal.</DialogDescription>
+        <DialogDescription className="sr-only">Search products, categories and FAQs across the portal.</DialogDescription>
         <div className="border-b border-border px-4 pb-3">
           <div className="flex items-center gap-3">
             <Search className="size-5 shrink-0 text-muted-foreground" />
