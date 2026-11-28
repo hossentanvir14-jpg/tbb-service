@@ -208,6 +208,23 @@ export const PUBLIC_FAILS_PER_ORDER_HOUR = 5;
 /** Automatic Order Copy Creator limits per connection (an office may share one connection). */
 export const FORMATTER_PER_MINUTE = 20;
 export const FORMATTER_PER_HOUR = 300;
+export const FORMATTER_BATCH_LIMIT = 20;
+
+/** Normalizes a batch once, skips repeated orders and keeps invalid entries separate for clear feedback. */
+export function normalizeOrderBatch(inputs: string[]): { orders: string[]; duplicates: string[]; invalid: string[] } {
+  const orders: string[] = [];
+  const duplicates: string[] = [];
+  const invalid: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of inputs.map((value) => value.trim()).filter(Boolean)) {
+    const invoice = normalizePhone(raw) ? null : normalizeOrderQuery(raw);
+    if (!invoice) { invalid.push(raw); continue; }
+    if (seen.has(invoice)) { duplicates.push(invoice); continue; }
+    seen.add(invoice);
+    orders.push(invoice);
+  }
+  return { orders, duplicates, invalid };
+}
 
 export const RECENT_LIMIT = 10;
 /** Nuport's largest page size for customer orders. */

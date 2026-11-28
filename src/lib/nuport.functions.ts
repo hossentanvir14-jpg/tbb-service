@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { parsedFromNuport, type Parsed } from "./order-format";
 import { callerIp } from "./bulk-admin.server";
 import {
-  normalizeOrderQuery, normalizePhone, phoneMatchesOrder, FORMATTER_PER_HOUR, FORMATTER_PER_MINUTE, PUBLIC_FAILS_PER_ORDER_HOUR, PUBLIC_PER_HOUR, PUBLIC_PER_MINUTE,
+  normalizeOrderBatch, normalizeOrderQuery, normalizePhone, phoneMatchesOrder, FORMATTER_BATCH_LIMIT, FORMATTER_PER_HOUR, FORMATTER_PER_MINUTE, PUBLIC_FAILS_PER_ORDER_HOUR, PUBLIC_PER_HOUR, PUBLIC_PER_MINUTE,
   toPublicOrder, type PublicNuportOrder,
   belongsToCustomer, detectQuery, looksLikePhone, mapNuportOrder, matchesQuery, MAX_PAGES, PAGE_LIMIT, RECENT_LIMIT,
   SEARCHES_PER_MINUTE, sortNewestFirst, summarizeOrders, type CustomerSummary, type NuportOrder,
@@ -237,34 +237,86 @@ export const publicNuportLookup = createServerFn({ method: "POST" })
 
 /** Automatic Order Copy Creator: open to everyone on Delivery Partner Check (no sign-in), like the Courier Zone Checker.
  *  Only anonymous per-connection counters (hashed IP, `fmt:` rows) limit bulk scraping of customer details. */
+type FormatterOrderResult = { order: string; found: false; error?: string } | { order: string; found: true; parsed: Parsed };
+
+function formatterError(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  if (/key|Super Admin/i.test(message)) return "Order copy is unavailable right now. Please try again later.";
+  return message || "Nuport couldn't load this order right now. Please try again.";
+}
+
+/** Checks the shared anonymous limits before a batch and returns its anonymous lookup recorder. */
+async function formatterRateLimit(key: string, additional: number) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const ipHash = await hashIp(callerIp(), key);
+  const t = supabaseAdmin.from("nuport_public_lookups");
+  const minuteAgo = new Date(Date.now() - 60_000).toISOString();
+  const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
+  const [perMin, perHour] = await Promise.all([
+    t.select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).like("invoice", "fmt:%").gte("looked_up_at", minuteAgo),
+    t.select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).like("invoice", "fmt:%").gte("looked_up_at", hourAgo),
+  ]);
+  if (perMin.error || perHour.error) throw new Error("Order copy is unavailable right now. Please try again shortly.");
+  if ((perMin.count ?? 0) + additional > FORMATTER_PER_MINUTE || (perHour.count ?? 0) + additional > FORMATTER_PER_HOUR)
+    throw new Error("This batch would exceed the order-copy limit. Please wait a few minutes or enter fewer orders.");
+  return (invoice: string, ok: boolean) => supabaseAdmin.from("nuport_public_lookups").insert({ ip_hash: ipHash, invoice: `fmt:${invoice}`, ok }).then(({ error }) => {
+    if (error) console.warn("Could not count formatter lookup", error.message);
+  });
+}
+
+async function fetchFormatterOrder(invoice: string, key: string): Promise<FormatterOrderResult> {
+  const res = await nuportGet(`/orders/${encodeURIComponent(invoice)}`, key);
+  if (res.status === 404) return { order: invoice, found: false };
+  if (!res.ok) {
+    console.error("Nuport formatter lookup failed", res.status);
+    throw new Error("Nuport couldn't load this order right now. Please try again.");
+  }
+  const raw = await res.json().catch(() => null);
+  if (!matchesQuery(raw, invoice)) return { order: invoice, found: false };
+  return { order: invoice, found: true, parsed: parsedFromNuport(raw) };
+}
+
 export const nuportOrderForFormatter = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ order: z.string().max(60) }).parse(d))
   .handler(async ({ data }): Promise<{ found: false } | { found: true; parsed: Parsed }> => {
     const invoice = normalizeOrderQuery(data.order);
     if (!invoice || normalizePhone(data.order)) throw new Error("Please enter a valid Nuport Order ID, e.g. 100018612 or PKG-100018612.");
     const key = apiKey();
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const ipHash = await hashIp(callerIp(), key);
-    const t = supabaseAdmin.from("nuport_public_lookups");
-    const minuteAgo = new Date(Date.now() - 60_000).toISOString();
-    const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
-    const [perMin, perHour] = await Promise.all([
-      t.select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).like("invoice", "fmt:%").gte("looked_up_at", minuteAgo),
-      t.select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).like("invoice", "fmt:%").gte("looked_up_at", hourAgo),
-    ]);
-    if (perMin.error || perHour.error) throw new Error("Order copy is unavailable right now. Please try again shortly.");
-    if ((perMin.count ?? 0) >= FORMATTER_PER_MINUTE || (perHour.count ?? 0) >= FORMATTER_PER_HOUR)
-      throw new Error("Too many orders loaded in a short time. Please wait a few minutes and try again.");
-    const log = (ok: boolean) => supabaseAdmin.from("nuport_public_lookups").insert({ ip_hash: ipHash, invoice: `fmt:${invoice}`, ok }).then(({ error }) => {
-      if (error) console.warn("Could not count formatter lookup", error.message);
-    });
-    const res = await nuportGet(`/orders/${encodeURIComponent(invoice)}`, key).catch((e: Error) => {
-      throw new Error(/key|Super Admin/i.test(e.message) ? "Order copy is unavailable right now. Please try again later." : e.message);
-    });
-    if (res.status === 404) { await log(false); return { found: false }; }
-    if (!res.ok) { console.error("Nuport formatter lookup failed", res.status); throw new Error("Nuport couldn't load this order right now. Please try again."); }
-    const raw = await res.json().catch(() => null);
-    if (!matchesQuery(raw, invoice)) { await log(false); return { found: false }; }
-    await log(true);
-    return { found: true, parsed: parsedFromNuport(raw) };
+    const log = await formatterRateLimit(key, 1);
+    try {
+      const result = await fetchFormatterOrder(invoice, key);
+      await log(invoice, result.found);
+      return result.found ? { found: true, parsed: result.parsed } : { found: false };
+    } catch (error) {
+      throw new Error(formatterError(error));
+    }
+  });
+
+/** Loads a deduplicated batch with five concurrent Nuport requests; one bad order never hides the other results. */
+export const nuportOrdersForFormatter = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ orders: z.array(z.string().max(60)).min(1).max(50) }).parse(d))
+  .handler(async ({ data }): Promise<{ results: FormatterOrderResult[]; duplicates: string[]; invalid: string[] }> => {
+    const batch = normalizeOrderBatch(data.orders);
+    if (batch.orders.length > FORMATTER_BATCH_LIMIT) throw new Error(`You can load up to ${FORMATTER_BATCH_LIMIT} different orders at a time.`);
+    if (!batch.orders.length) return { results: [], duplicates: batch.duplicates, invalid: batch.invalid };
+    const key = apiKey();
+    const log = await formatterRateLimit(key, batch.orders.length);
+    const results = new Array<FormatterOrderResult>(batch.orders.length);
+    let next = 0;
+    const worker = async () => {
+      while (next < batch.orders.length) {
+        const index = next++;
+        const invoice = batch.orders[index];
+        if (!invoice) continue;
+        try {
+          const result = await fetchFormatterOrder(invoice, key);
+          results[index] = result;
+          await log(invoice, result.found);
+        } catch (error) {
+          results[index] = { order: invoice, found: false, error: formatterError(error) };
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(5, batch.orders.length) }, () => worker()));
+    return { results, duplicates: batch.duplicates, invalid: batch.invalid };
   });

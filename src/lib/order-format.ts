@@ -127,6 +127,8 @@ export type Parsed = {
   name: string;
   phone: string;
   address: string;
+  /** Nuport's own order status, shown beside (never inside) the preserved order-copy text. */
+  orderStatus: string | null;
   /** price = actual unit price from Nuport (after product-level discount); absent = official price list. */
   products: { name: ProductName; qty: number; price?: number }[];
   gifts: string[];
@@ -177,7 +179,7 @@ const labelOf = (s: string): Label | null => {
 };
 
 export function parseOrder(input: string): Parsed {
-  const p: Parsed = { orderId: "", name: "", phone: "", address: "", products: [], gifts: [], unclear: [], deliveryFee: null, discount: 0 };
+  const p: Parsed = { orderId: "", name: "", phone: "", address: "", orderStatus: null, products: [], gifts: [], unclear: [], deliveryFee: null, discount: 0 };
   const lines = decode(input.replace(/\r/g, "").replace(/\\n/g, "\n")).split("\n");
   const pkg = input.match(/\bPKG-\d+\b/i);
   if (pkg) p.orderId = pkg[0].toUpperCase();
@@ -459,6 +461,7 @@ export function parsedFromNuport(raw: unknown): Parsed {
     name: st(dist?.["name"]) || st(loc?.["contactPerson"]),
     phone: st(dist?.["phone"]) || st(loc?.["phone"]),
     address: typeof customerAddress === "string" ? customerAddress.trim() : "",
+    orderStatus: st(o["status"]) || null,
     products: [], gifts: [], unclear: [],
     deliveryFee: amt(o["deliveryCharge"]) > 0 ? amt(o["deliveryCharge"]) : null,
     deliveryFree: amt(o["deliveryCharge"]) === 0 && (o["isDeliveryFree"] === true || st(o["deliveryCharge"]) !== ""),

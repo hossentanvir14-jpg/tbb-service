@@ -51,6 +51,11 @@ describe("Nuport order -> order copy (Nuport is the only source of names and amo
     expect(result.text).toContain("Product list: Secret Hairpack, Secret Hair Oil 100 ml, Gift Facepack");
     expect(result.text).toContain("(390 + 800 – discount 179 TK) Delivery Charge Free\nTotal: 1011 TK");
   });
+  it("keeps Nuport's real status beside, not inside, the order copy", () => {
+    const parsed = parsedFromNuport(raw({ status: "READY_TO_SHIP" }));
+    expect(parsed.orderStatus).toBe("READY_TO_SHIP");
+    expect(formatOrder(parsed).text).not.toContain("READY_TO_SHIP");
+  });
   it("real order 100018612: Nuport names, free delivery, Nuport receivable as total", () => {
     const r = formatOrder(parsedFromNuport(raw()));
     expect(r.text).toContain("Order ID#100018612");
