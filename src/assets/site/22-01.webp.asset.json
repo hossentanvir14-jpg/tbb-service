@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "e67cbffb-4dc3-44d8-b2fb-55cde9403daa",
-  "project_id": "3941a46d-e987-4793-a2ea-90a9faf22b35",
-  "url": "/__l5e/assets-v1/e67cbffb-4dc3-44d8-b2fb-55cde9403daa/paikarighor-22-01.webp",
-  "r2_key": "a/v1/3941a46d-e987-4793-a2ea-90a9faf22b35/e67cbffb-4dc3-44d8-b2fb-55cde9403daa/paikarighor-22-01.webp",
-  "original_filename": "paikarighor-22-01.webp",
-  "size": 183814,
   "content_type": "image/webp",
-  "created_at": "2026-11-10T07:31:45Z"
+  "created_at": "2026-11-10T07:31:45Z",
+  "original_filename": "paikarighor-22-01.webp",
+  "project_id": "65fd90a8-c2d5-49d6-8e60-2a876532a163",
+  "r2_key": "a/v1/65fd90a8-c2d5-49d6-8e60-2a876532a163/e67cbffb-4dc3-44d8-b2fb-55cde9403daa/paikarighor-22-01.webp",
+  "size": 183814,
+  "url": "/__l5e/assets-v1/e67cbffb-4dc3-44d8-b2fb-55cde9403daa/paikarighor-22-01.webp",
+  "version": 1
 }
