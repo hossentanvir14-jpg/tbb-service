@@ -14,14 +14,14 @@ import { cn } from "@/lib/utils";
 
 const TITLE = "Employee Referral Campaign";
 const SCOPE = "referral-campaign";
-const DESC = "Refer qualified candidates to Paikarighor and earn ৳350 per successful referral, plus a ৳2,000 bonus for 10 successful referrals in one calendar month.";
+const DESC = "Refer qualified candidates to Tasneem Beauty Box and earn ৳350 per successful referral, plus a ৳2,000 bonus for 10 successful referrals in one calendar month.";
 
 export const Route = createFileRoute("/referral-campaign")({
   head: () => ({
     meta: [
       { title: `Refer & Earn — ${TITLE} — ${SITE_NAME}` },
       { name: "description", content: DESC },
-      { property: "og:title", content: `Refer & Earn with PKG — ${TITLE}` },
+      { property: "og:title", content: `Refer & Earn with TBB — ${TITLE}` },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

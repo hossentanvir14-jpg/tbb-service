@@ -4,11 +4,11 @@
   "showShortcut": true,
   "startDate": "",
   "endDate": "",
-  "kicker": "PKG Employee Referral Campaign",
-  "title": "REFER & EARN WITH PKG",
+  "kicker": "TBB Employee Referral Campaign",
+  "title": "REFER & EARN WITH TBB",
   "subtitle": "Refer Qualified Candidates, Build Our Team, and Earn Exciting Rewards!",
   "shortcutLabel": "Refer & Earn",
-  "popupTitle": "REFER & EARN WITH PKG",
+  "popupTitle": "REFER & EARN WITH TBB",
   "popupText": "Earn ৳350 for every successfully certified candidate you refer — and an extra ৳2,000 when you reach 10 in one calendar month.",
   "ctaLabel": "CLICK HERE NOW",
   "banner": "",
@@ -33,7 +33,7 @@
   "steps": [
     {
       "title": "Find a Qualified Candidate",
-      "body": "Identify a suitable candidate who is interested in joining Paikarighor."
+      "body": "Identify a suitable candidate who is interested in joining Tasneem Beauty Box."
     },
     {
       "title": "Prepare the Candidate's CV",
