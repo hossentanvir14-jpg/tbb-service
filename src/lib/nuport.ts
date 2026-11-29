@@ -208,22 +208,21 @@ export const PUBLIC_FAILS_PER_ORDER_HOUR = 5;
 /** Automatic Order Copy Creator limits per connection (an office may share one connection). */
 export const FORMATTER_PER_MINUTE = 20;
 export const FORMATTER_PER_HOUR = 300;
-export const FORMATTER_BATCH_LIMIT = 20;
 
-/** Normalizes a batch once, skips repeated orders and keeps invalid entries separate for clear feedback. */
-export function normalizeOrderBatch(inputs: string[]): { orders: string[]; duplicates: string[]; invalid: string[] } {
-  const orders: string[] = [];
-  const duplicates: string[] = [];
-  const invalid: string[] = [];
-  const seen = new Set<string>();
-  for (const raw of inputs.map((value) => value.trim()).filter(Boolean)) {
-    const invoice = normalizePhone(raw) ? null : normalizeOrderQuery(raw);
-    if (!invoice) { invalid.push(raw); continue; }
-    if (seen.has(invoice)) { duplicates.push(invoice); continue; }
-    seen.add(invoice);
-    orders.push(invoice);
-  }
-  return { orders, duplicates, invalid };
+export type FormatterOrderInput =
+  | { kind: "empty" }
+  | { kind: "multiple" }
+  | { kind: "invalid"; value: string }
+  | { kind: "order"; order: string };
+
+/** Accepts exactly one invoice; Shift+Enter may leave a blank line, but a second entry is refused. */
+export function normalizeFormatterOrderInput(input: string): FormatterOrderInput {
+  const entries = input.split(/[\n,;]+/).map((value) => value.trim()).filter(Boolean);
+  if (!entries.length) return { kind: "empty" };
+  if (entries.length > 1) return { kind: "multiple" };
+  const value = entries[0]!;
+  const order = normalizePhone(value) ? null : normalizeOrderQuery(value);
+  return order ? { kind: "order", order } : { kind: "invalid", value };
 }
 
 export const RECENT_LIMIT = 10;

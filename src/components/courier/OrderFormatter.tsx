@@ -5,8 +5,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useServerFn } from "@tanstack/react-start";
 import { formatOrder, type FormatResult } from "@/lib/order-format";
-import { nuportOrdersForFormatter } from "@/lib/nuport.functions";
-import { normalizeOrderBatch, statusLabel } from "@/lib/nuport";
+import { nuportOrderForFormatter } from "@/lib/nuport.functions";
+import { normalizeFormatterOrderInput, statusLabel } from "@/lib/nuport";
 import { applySuggestion, spellingSuggestions, type SpellingSuggestion } from "@/lib/place-spelling";
 import { SpellingHints } from "@/components/address/SpellingHints";
 
@@ -35,42 +35,44 @@ export function OrderFormatter() {
   const [rows, setRows] = useState<CopyRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const fetchOrders = useServerFn(nuportOrdersForFormatter);
+  const fetchOrder = useServerFn(nuportOrderForFormatter);
 
   async function run() {
-    const entries = input.split(/[\n,;]+/).map((value) => value.trim()).filter(Boolean);
-    if (!entries.length) return;
-    if (entries.length > 50) { setError("Please enter no more than 50 lines at once, including duplicates."); return; }
-    const batch = normalizeOrderBatch(entries);
-    if (batch.orders.length > 20) { setError("You can load up to 20 different orders at a time."); return; }
+    if (busy) return;
+    const entry = normalizeFormatterOrderInput(input);
+    if (entry.kind === "empty") return;
+    if (entry.kind === "multiple") {
+      setRows([]);
+      setNotice(null);
+      setError("Please enter only one Nuport Order ID.");
+      return;
+    }
 
-    setBusy(true); setRows([]); setError(null); setNotice(null);
-    const initial: CopyRow[] = batch.invalid.map((order) => ({ order, status: null, out: null, error: "This is not a valid Nuport Order ID.", hints: [] }));
+    setBusy(true);
+    setRows([]);
+    setError(null);
+    setNotice(null);
+    if (entry.kind === "invalid") {
+      setRows([{ order: entry.value, status: null, out: null, error: "This is not a valid Nuport Order ID.", hints: [] }]);
+      setError("Enter at least one valid Nuport Order ID.");
+      setBusy(false);
+      return;
+    }
+
     try {
-      if (!batch.orders.length) {
-        setRows(initial);
-        setError("Enter at least one valid Nuport Order ID.");
+      const result = await fetchOrder({ data: { order: entry.order } });
+      if (!result.found) {
+        setRows([{ order: entry.order, status: null, out: null, error: "Order not found in Nuport. Please check the Order ID.", hints: [] }]);
+        setNotice("0 order copies ready · 1 failed");
         return;
       }
-      const response = await fetchOrders({ data: { orders: batch.orders } });
-      const loaded: CopyRow[] = response.results.map((result) => {
-        if (!result.found) return { order: result.order, status: null, out: null, error: result.error ?? "Order not found in Nuport. Please check the Order ID.", hints: [] };
-        const out = formatOrder(result.parsed);
-        return { order: result.order, status: result.parsed.orderStatus, out, error: null, hints: addressHints(out.text) };
-      });
-      const allRows = [...initial, ...loaded];
-      setRows(allRows);
-      const duplicates = [...batch.duplicates, ...response.duplicates].filter((value, index, all) => all.indexOf(value) === index);
-      const success = loaded.filter((row) => row.out).length;
-      const failed = allRows.length - success;
-      const detail = [`${success} order ${success === 1 ? "copy" : "copies"} ready`];
-      if (failed) detail.push(`${failed} failed`);
-      if (duplicates.length) detail.push(`${duplicates.length} duplicate ${duplicates.length === 1 ? "entry" : "entries"} skipped`);
-      setNotice(detail.join(" · "));
-      if (success) toast.success(`${success} order ${success === 1 ? "copy" : "copies"} ready`);
+      const out = formatOrder(result.parsed);
+      setRows([{ order: entry.order, status: result.parsed.orderStatus, out, error: null, hints: addressHints(out.text) }]);
+      setNotice("1 order copy ready");
+      toast.success("1 order copy ready");
     } catch (e) {
       const message = e instanceof Error ? e.message : "";
-      setError(message || "Could not load these orders. Please try again.");
+      setError(message || "Could not load this order. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -79,8 +81,6 @@ export function OrderFormatter() {
   function updateRow(index: number, update: (row: CopyRow) => CopyRow) {
     setRows((all) => all.map((row, i) => i === index ? update(row) : row));
   }
-
-  const successful = rows.filter((row) => row.out);
 
   return (
     <section className="space-y-5">
@@ -91,22 +91,27 @@ export function OrderFormatter() {
       </div>
       <div className="grid items-start gap-6 md:grid-cols-2">
         <div className="space-y-3">
-          <label htmlFor="nuport-order-ids" className="text-sm font-medium">Nuport Order IDs <span className="font-normal text-muted-foreground">(up to 20)</span></label>
+          <label htmlFor="nuport-order-id" className="text-sm font-medium">Nuport Order ID</label>
           <textarea
-            id="nuport-order-ids"
-            aria-label="Nuport Order IDs"
+            id="nuport-order-id"
+            aria-label="Nuport Order ID"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) void run(); }}
-            placeholder={"One Order ID per line or separated by commas\ne.g. 100018612"}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                if (!busy && input.trim()) void run();
+              }
+            }}
+            placeholder={"Enter one Order ID\ne.g. 100018612"}
             rows={5}
             inputMode="text"
             className="w-full resize-y rounded-xl border border-input bg-background/60 p-4 text-base shadow-inner backdrop-blur transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
-          <p className="text-xs text-muted-foreground">Duplicate Order IDs are processed only once. Press Ctrl/⌘ + Enter to generate.</p>
+          <p className="text-xs text-muted-foreground">Press Enter to search. Press Shift + Enter for a new line.</p>
           <div className="flex gap-2">
             <Button onClick={run} disabled={busy || !input.trim()} className="flex-1 transition hover:-translate-y-0.5">
-              {busy ? <Loader2 className="animate-spin" /> : <Sparkles />} {busy ? "Loading Orders…" : "Generate Order Copy"}
+              {busy ? <Loader2 className="animate-spin" /> : <Sparkles />} {busy ? "Loading Order…" : "Generate Order Copy"}
             </Button>
             <Button variant="outline" disabled={busy} onClick={() => { setInput(""); setRows([]); setError(null); setNotice(null); }}>
               <RotateCcw /> Clear
@@ -114,15 +119,6 @@ export function OrderFormatter() {
           </div>
           {error && <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
           {notice && <p role="status" className="flex items-start gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm text-foreground"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />{notice}</p>}
-          {successful.length > 1 && (
-            <Button
-              variant="secondary"
-              className="w-full"
-              onClick={async () => { await navigator.clipboard.writeText(successful.map((row) => row.out!.text).join("\n\n")); toast.success("All Order Copies Copied"); }}
-            >
-              <Copy /> Copy All ({successful.length})
-            </Button>
-          )}
         </div>
         <div className="space-y-4">
           {rows.map((row, index) => (

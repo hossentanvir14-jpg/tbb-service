@@ -15,5 +15,6 @@
 - [ ] Admin accounts: Tanvir creates the account (tanvir.paikarighor@gmail.com) on this portal; it becomes Super Admin + IP Owner automatically; then invite the other admins — waiting on user
 - [ ] Official TBB logo for header and browser tab (temporary "TBB" lettermark in place) — waiting on user
 - [x] Employee Referral Campaign renamed to "Refer & Earn with TBB"; rewards and eligibility unchanged
-- [ ] Automatic Order Copy Creator: new key authenticated; 20-order batches, duplicate skipping, per-order errors, status and Copy All added — waiting on a current TBB Order ID for the final successful live-order check
+- [x] Automatic Order Copy Creator: one invoice per search, Enter to search, Shift+Enter for a new line; multi-order entry and Copy All removed
+- [ ] Automatic Order Copy Creator: final successful live-order check still needs a current TBB Order ID — user declined to supply one
 - [ ] Network gate: after publishing, add approved IPs and test restriction from approved/unapproved networks — waiting on user to publish

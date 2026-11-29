@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { parsedFromNuport, type Parsed } from "./order-format";
 import { callerIp } from "./bulk-admin.server";
 import {
-  normalizeOrderBatch, normalizeOrderQuery, normalizePhone, phoneMatchesOrder, FORMATTER_BATCH_LIMIT, FORMATTER_PER_HOUR, FORMATTER_PER_MINUTE, PUBLIC_FAILS_PER_ORDER_HOUR, PUBLIC_PER_HOUR, PUBLIC_PER_MINUTE,
+  normalizeFormatterOrderInput, normalizeOrderQuery, normalizePhone, phoneMatchesOrder, FORMATTER_PER_HOUR, FORMATTER_PER_MINUTE, PUBLIC_FAILS_PER_ORDER_HOUR, PUBLIC_PER_HOUR, PUBLIC_PER_MINUTE,
   toPublicOrder, type PublicNuportOrder,
   belongsToCustomer, detectQuery, looksLikePhone, mapNuportOrder, matchesQuery, MAX_PAGES, PAGE_LIMIT, RECENT_LIMIT,
   SEARCHES_PER_MINUTE, sortNewestFirst, summarizeOrders, type CustomerSummary, type NuportOrder,
@@ -279,8 +279,10 @@ async function fetchFormatterOrder(invoice: string, key: string): Promise<Format
 export const nuportOrderForFormatter = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ order: z.string().max(60) }).parse(d))
   .handler(async ({ data }): Promise<{ found: false } | { found: true; parsed: Parsed }> => {
-    const invoice = normalizeOrderQuery(data.order);
-    if (!invoice || normalizePhone(data.order)) throw new Error("Please enter a valid Nuport Order ID, e.g. 100018612 or PKG-100018612.");
+    const entry = normalizeFormatterOrderInput(data.order);
+    if (entry.kind === "multiple") throw new Error("Please enter only one Nuport Order ID.");
+    if (entry.kind !== "order") throw new Error("Please enter a valid Nuport Order ID, e.g. 100018612 or PKG-100018612.");
+    const invoice = entry.order;
     const key = apiKey();
     const log = await formatterRateLimit(key, 1);
     try {
@@ -290,33 +292,4 @@ export const nuportOrderForFormatter = createServerFn({ method: "POST" })
     } catch (error) {
       throw new Error(formatterError(error));
     }
-  });
-
-/** Loads a deduplicated batch with five concurrent Nuport requests; one bad order never hides the other results. */
-export const nuportOrdersForFormatter = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ orders: z.array(z.string().max(60)).min(1).max(50) }).parse(d))
-  .handler(async ({ data }): Promise<{ results: FormatterOrderResult[]; duplicates: string[]; invalid: string[] }> => {
-    const batch = normalizeOrderBatch(data.orders);
-    if (batch.orders.length > FORMATTER_BATCH_LIMIT) throw new Error(`You can load up to ${FORMATTER_BATCH_LIMIT} different orders at a time.`);
-    if (!batch.orders.length) return { results: [], duplicates: batch.duplicates, invalid: batch.invalid };
-    const key = apiKey();
-    const log = await formatterRateLimit(key, batch.orders.length);
-    const results = new Array<FormatterOrderResult>(batch.orders.length);
-    let next = 0;
-    const worker = async () => {
-      while (next < batch.orders.length) {
-        const index = next++;
-        const invoice = batch.orders[index];
-        if (!invoice) continue;
-        try {
-          const result = await fetchFormatterOrder(invoice, key);
-          results[index] = result;
-          await log(invoice, result.found);
-        } catch (error) {
-          results[index] = { order: invoice, found: false, error: formatterError(error) };
-        }
-      }
-    };
-    await Promise.all(Array.from({ length: Math.min(5, batch.orders.length) }, () => worker()));
-    return { results, duplicates: batch.duplicates, invalid: batch.invalid };
   });
