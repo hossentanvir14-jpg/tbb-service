@@ -1,7 +1,7 @@
 # Roadmap
 
 - [x] Admin Login: diagnosed paused Lovable Cloud and misleading network-denial errors; repair error reporting and failed-session cleanup
-- [ ] Admin Login: resume Cloud with permission, inspect hosted auth settings and verify a real admin session — blocked by paused backend
+- [ ] Admin Login: resume Cloud, inspect hosted auth settings and verify a real admin session — user approved resume, but workspace Cloud credits are exhausted
 
 - [x] Unified FAQ page: preserve all categories/lines; category navigation, search and accordions in TBB styling
 - [x] Persistent tag manager: validated add/edit/delete, category filter, CSV/XLSX/paste preview, upsert and export
