@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { detectClientIp } from "./ip-allowlist.server";
 import { parseIpEntry } from "./ip-allowlist";
+import { LOGIN_UNAVAILABLE, loginErrorMessage } from "./admin-login";
 
 type Ctx = { supabase: import("@supabase/supabase-js").SupabaseClient<import("@/integrations/supabase/types").Database>; userId: string };
 
@@ -39,6 +40,8 @@ export const verifyIpAccess = createServerFn({ method: "POST" }).middleware([req
     // Fail closed: if the check itself fails, access is denied.
     const out = r.error || !r.data ? null : (r.data as { allowed: boolean; reason: "owner" | "off" | "listed" | "not_listed" | "undetected"; label?: string | null });
     logIpDecision("session_check", { event: data.event, ip, user: context.userId, email, reason: out?.reason ?? "error", label: out?.label ?? null, allowed: !!out?.allowed });
+    // A service failure denies access but is not a network verdict; do not revoke valid sessions during an outage.
+    if (!out) return { allowed: false, reason: "error" as const, ip };
     if (!out?.allowed) {
       // Revoke the session on the sign-in service too, so its refresh token stops working.
       const token = (getRequestHeader("authorization") ?? "").replace(/^Bearer\s+/i, "");
@@ -61,6 +64,7 @@ export const signInWithIpCheck = createServerFn({ method: "POST" })
     const pre = await supabaseAdmin.rpc("ip_login_precheck", { _email: data.email, _ip: ip as string });
     const verdict = pre.error || !pre.data ? null : (pre.data as { allowed: boolean; reason?: string; restriction?: boolean; entry_id?: string | null; label?: string | null });
     logIpDecision("sign_in_precheck", { ip, email: data.email.toLowerCase(), restriction: verdict?.restriction ?? null, reason: verdict?.reason ?? "error", entryId: verdict?.entry_id ?? null, label: verdict?.label ?? null, allowed: !!verdict?.allowed });
+    if (!verdict) return { ok: false as const, restricted: false as const, error: LOGIN_UNAVAILABLE };
     if (!verdict?.allowed) return { ok: false as const, restricted: true as const };
     const url = process.env["SUPABASE_URL"];
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
@@ -70,7 +74,7 @@ export const signInWithIpCheck = createServerFn({ method: "POST" })
       global: { fetch: (input, init) => { const h = new Headers(init?.headers); if (h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization"); h.set("apikey", key); return fetch(input, { ...init, headers: h }); } },
     });
     const r = await auth.auth.signInWithPassword({ email: data.email, password: data.password });
-    if (r.error || !r.data.session) return { ok: false as const, restricted: false as const, error: r.error?.message ?? "Sign in failed" };
+    if (r.error || !r.data.session) return { ok: false as const, restricted: false as const, error: r.error ? loginErrorMessage(r.error) : "Sign in failed" };
     return { ok: true as const, accessToken: r.data.session.access_token, refreshToken: r.data.session.refresh_token };
   });
 

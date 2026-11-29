@@ -31,6 +31,8 @@ use the editor.
 
 ## Project rules
 
+- Admin login uses `admin-login.ts` to validate installed sessions before navigation and clear failed local sessions; service outages fail closed without being misreported as network denial or revoking valid sessions. Why: preserves accounts and distinguishes authentication failures from infrastructure outages.
+
 - A legacy stored favicon address is mapped to the PKG logo icon only at display time by `src/lib/branding.ts`; site name and custom icons stay as stored. Why: preserves stored content and history.
 
 - Courier, bulk-check, delivery-charge and referral-campaign rules: see `src/lib/AGENTS.md`.

@@ -2,6 +2,7 @@
 // This only drives the user experience; the database refuses admin access by itself when a session is not verified.
 import { supabase } from "@/integrations/supabase/client";
 import { verifyIpAccess } from "./ip-allowlist.functions";
+import { LOGIN_UNAVAILABLE } from "./admin-login";
 
 export type IpEvent = "sign_in" | "session" | "refresh";
 
@@ -16,6 +17,7 @@ export function ipDeniedMessage(_reason?: string, _ip?: string | null) {
 export async function ensureIpAccess(event: IpEvent) {
   const r = await verifyIpAccess({ data: { event } });
   if (!r.allowed) {
+    if (r.reason === "error") throw new Error(LOGIN_UNAVAILABLE);
     await supabase.auth.signOut();
     throw new Error(ipDeniedMessage(r.reason, r.ip));
   }
