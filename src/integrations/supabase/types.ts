@@ -23,6 +23,7 @@ export type Database = {
           document_key: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -54,6 +55,7 @@ export type Database = {
           document_key: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           document_key: string
           user_id: string
@@ -91,6 +93,7 @@ export type Database = {
           path: string[]
           scope: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           created_at?: string
@@ -133,19 +136,20 @@ export type Database = {
       cms_documents: {
         Row: {
           key: string
-          published: Json
+          published: NonNullable<Json>
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           key: string
-          published: Json
+          published: NonNullable<Json>
           title: string
           updated_at?: string
         }
         Update: {
           key?: string
-          published?: Json
+          published?: NonNullable<Json>
           title?: string
           updated_at?: string
         }
@@ -153,21 +157,22 @@ export type Database = {
       }
       cms_drafts: {
         Row: {
-          content: Json
+          content: NonNullable<Json>
           document_key: string
           revision: number
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
-          content: Json
+          content: NonNullable<Json>
           document_key: string
           revision?: number
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
-          content?: Json
+          content?: NonNullable<Json>
           document_key?: string
           revision?: number
           updated_at?: string
@@ -205,6 +210,7 @@ export type Database = {
           url: string
           width: number | null
         }
+        ComputedFields: never
         Insert: {
           alt?: string
           created_at?: string
@@ -252,6 +258,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           invited_at?: string | null
           invited_by?: string | null
@@ -287,21 +294,22 @@ export type Database = {
       }
       cms_versions: {
         Row: {
-          content: Json
+          content: NonNullable<Json>
           created_at: string
           created_by: string | null
           document_key: string
           id: string
         }
+        ComputedFields: never
         Insert: {
-          content: Json
+          content: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           document_key: string
           id?: string
         }
         Update: {
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           document_key?: string
@@ -335,6 +343,7 @@ export type Database = {
           outcome: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           detail?: string
@@ -369,6 +378,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           blocked_until?: string | null
           created_at?: string
@@ -401,6 +411,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           enabled?: boolean
           id?: boolean
@@ -425,6 +436,7 @@ export type Database = {
           user_id: string
           verified_at: string
         }
+        ComputedFields: never
         Insert: {
           expires_at: string
           ip: unknown
@@ -453,6 +465,7 @@ export type Database = {
           uploaded_by: string
           uploader_email: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_name: string
@@ -488,6 +501,7 @@ export type Database = {
           sub_status: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_eid?: string | null
           author_id: string
@@ -526,6 +540,7 @@ export type Database = {
           looked_up_at: string
           ok: boolean
         }
+        ComputedFields: never
         Insert: {
           id?: string
           invoice: string
@@ -551,6 +566,7 @@ export type Database = {
           status: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           found?: boolean
           id?: string
@@ -577,6 +593,7 @@ export type Database = {
           id: string
           sidebar_collapsed: boolean | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -614,6 +631,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           candidate_name: string
           candidate_phone: string
@@ -661,6 +679,7 @@ export type Database = {
           role: Database["public"]["Enums"]["cms_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           role: Database["public"]["Enums"]["cms_role"]
           user_id: string
@@ -676,9 +695,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      cms_accept_invite: { Args: never; Returns: boolean }
+      cms_accept_invite: { Args: Record<PropertyKey, never>; Returns: boolean }
       cms_actor_names: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           display_name: string
           id: string
@@ -688,13 +707,19 @@ export type Database = {
         Args: { group_index: number; link_position: number; new_page: Json }
         Returns: number
       }
-      cms_all_permissions: { Args: never; Returns: string[] }
+      cms_all_permissions: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       cms_array_change_permissions: {
         Args: { after_value: Json; before_value: Json }
         Returns: undefined
       }
       cms_can_edit: { Args: { k: string }; Returns: boolean }
-      cms_can_manage_referrals: { Args: never; Returns: boolean }
+      cms_can_manage_referrals: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       cms_check_tag_content: { Args: { site: Json }; Returns: undefined }
       cms_create_page: {
         Args: {
@@ -708,7 +733,7 @@ export type Database = {
         Returns: number
       }
       cms_current_role: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["cms_role"]
       }
       cms_delete_page: {
@@ -745,7 +770,10 @@ export type Database = {
         }
         Returns: undefined
       }
-      cms_my_permissions: { Args: never; Returns: string[] }
+      cms_my_permissions: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       cms_page_area: { Args: { kind: string; s: string }; Returns: string }
       cms_patch: {
         Args: {
@@ -838,8 +866,11 @@ export type Database = {
         Args: { _email: string; _ip: string }
         Returns: Json
       }
-      ip_require_manager: { Args: never; Returns: undefined }
-      ip_session_allowed: { Args: never; Returns: boolean }
+      ip_require_manager: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      ip_session_allowed: { Args: Record<PropertyKey, never>; Returns: boolean }
       ip_verify_session: {
         Args: {
           _email: string
